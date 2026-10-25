@@ -34,14 +34,25 @@ describe('MatchupsTab', () => {
   it('features my matchup by default and swaps in the card I click', () => {
     render(<MatchupsTab sessionId="sess" userId="m01" />)
     const featured = screen.getByTestId('featured-matchup')
-    expect(within(featured).getByRole('heading').textContent).toMatch(/Aaron.*vs.*Yale/)
+    expect(within(featured).getByRole('heading', { level: 3 }).textContent).toMatch(/Aaron.*vs.*Yale/)
     fireEvent.click(screen.getByRole('button', { name: /Kendall vs Gale/ }))
-    expect(within(screen.getByTestId('featured-matchup')).getByRole('heading').textContent).toMatch(/Kendall.*vs.*Gale/)
+    expect(within(screen.getByTestId('featured-matchup')).getByRole('heading', { level: 3 }).textContent).toMatch(/Kendall.*vs.*Gale/)
     // my own card is now in the grid, still marked as mine, and one click brings it back
     const grid = screen.getByTestId('other-matchups')
     expect(within(grid).getByTestId('user-matchup')).toBeInTheDocument()
     fireEvent.click(within(grid).getByRole('button', { name: /Aaron.*vs.*Yale/ }))
-    expect(within(screen.getByTestId('featured-matchup')).getByRole('heading').textContent).toMatch(/Aaron.*vs.*Yale/)
+    expect(within(screen.getByTestId('featured-matchup')).getByRole('heading', { level: 3 }).textContent).toMatch(/Aaron.*vs.*Yale/)
+  })
+
+  it('lists the other pairings compactly with the favourite win chance', () => {
+    render(<MatchupsTab sessionId="sess" userId="m01" />)
+    const grid = screen.getByTestId('other-matchups')
+    const row = within(grid).getByRole('button', { name: /Kendall vs Gale/ })
+    expect(within(row).getByTestId('projected-winner')).toHaveTextContent(/Gale.*60%/)
+    expect(within(row).queryByTestId('cat-PTS')).toBeNull()
+    expect(within(grid).getByText(/Bye week/)).toBeInTheDocument()
+    // the week select stays in the toolbar above the cards
+    expect(screen.getByLabelText('Week')).toBeInTheDocument()
   })
 
   it('can feature a bye card too', () => {
