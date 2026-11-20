@@ -170,7 +170,7 @@ scripts/macos/install.sh <session_id>   # login item for `make dev` + ESPN sync 
 scripts/macos/uninstall.sh              # removes both
 ```
 
-The login item skips itself while a terminal `make dev` already holds :5173. The scheduled job runs
+While a terminal `make dev` holds :5173 the login item waits, and takes over when that stops. The scheduled job runs
 `espn-sync <session_id> --game-logs` and posts a macOS notification with the result. Logs go to
 `~/Library/Logs/Courtside/`. The session id lives only in `~/Library/LaunchAgents`. To get a Dock
 app, open http://127.0.0.1:5173/fantasy once with the session loaded, then use Chrome's
