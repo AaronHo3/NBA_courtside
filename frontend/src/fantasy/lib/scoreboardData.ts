@@ -1,0 +1,117 @@
+import type { BoardRow, ScoreboardProps } from '../../components/game/Scoreboard'
+import type { BriefResponse, CategoryDef, MatchupOddsView, MatchupPairView, WeekResultView, WeekSideView } from '../api/types'
+import { categoryLabel, fmtCategoryValue, fmtNum, fmtPct } from './format'
+
+const CLOSE_BAND = 0.1
+
+type Leader = BoardRow['leader']
+
+function resultLeader(result: string | null | undefined): Leader {
+  if (result === 'WIN') return 'left'
+  if (result === 'LOSS') return 'right'
+  if (result === 'TIE') return 'tie'
+  return null
+}
+
+function hasStats(result: WeekResultView | null): result is WeekResultView {
+  if (!result) return false
+  const sides = [result.home, result.away].filter((s): s is WeekSideView => !!s)
+  return sides.some((s) => Object.values(s.values).some((v) => v !== null && v !== undefined))
+}
+
+function projectedFooter(odds: MatchupOddsView, userIsHome: boolean): string {
+  const [pWin, pOpp] = userIsHome ? [odds.p_win_a, odds.p_win_b] : [odds.p_win_b, odds.p_win_a]
+  const [mine, theirs] = userIsHome ? [odds.expected_a, odds.expected_b] : [odds.expected_b, odds.expected_a]
+  const toWin = pWin >= 0.5
+  return `projected: ${fmtPct(toWin ? pWin : pOpp)} to ${toWin ? 'win' : 'lose'}, ${fmtNum(mine, 1)}–${fmtNum(theirs, 1)}`
+}
+
+function actualRows(mine: WeekSideView | null, theirs: WeekSideView | null, categories: CategoryDef[]): BoardRow[] {
+  return categories.map((c) => ({
+    key: c.key,
+    label: categoryLabel(c.key, categories),
+    left: fmtCategoryValue(c.key, mine?.values[c.key]),
+    right: fmtCategoryValue(c.key, theirs?.values[c.key]),
+    leader: resultLeader(mine?.results[c.key]),
+  }))
+}
+
+function projectedRows(odds: MatchupOddsView, userIsHome: boolean, categories: CategoryDef[]): BoardRow[] {
+  return categories.flatMap((c) => {
+    const pHome = odds.cat_p_a[c.key]
+    if (pHome === undefined) return []
+    const p = userIsHome ? pHome : 1 - pHome
+    return [
+      {
+        key: c.key,
+        label: categoryLabel(c.key, categories),
+        left: fmtPct(p),
+        right: fmtPct(1 - p),
+        leader: p > 0.5 ? 'left' : p < 0.5 ? 'right' : 'tie',
+        close: Math.abs(p - 0.5) < CLOSE_BAND,
+      } satisfies BoardRow,
+    ]
+  })
+}
+
+/** Scoreboard props for one matchup; the user's side is always left (home stays left if the user is in neither). */
+export function scoreboardFromMatchup(
+  pair: MatchupPairView,
+  result: WeekResultView | null,
+  names: (id: string) => string,
+  userId: string,
+  categories: CategoryDef[],
+): ScoreboardProps {
+  const center = `WEEK ${pair.period}`
+  const { away_manager_id: awayId } = pair
+  const userIsAway = awayId !== null && awayId === userId
+  const userIsHome = !userIsAway
+  const highlight = pair.home_manager_id === userId || userIsAway ? 'left' : null
+
+  const leftId = userIsAway ? (awayId as string) : pair.home_manager_id
+  const rightId = userIsAway ? pair.home_manager_id : awayId
+  const odds = pair.odds
+  const footer = odds && rightId !== null ? projectedFooter(odds, userIsHome) : undefined
+
+  if (hasStats(result)) {
+    const [mine, theirs] = userIsAway ? [result.away, result.home] : [result.home, result.away]
+    return {
+      left: { label: names(leftId), score: mine?.cats_won ?? 0 },
+      right: rightId === null ? null : { label: names(rightId), score: theirs?.cats_won ?? 0 },
+      center,
+      rows: actualRows(mine, theirs, categories),
+      footer,
+      highlight,
+    }
+  }
+
+  const [mineExpected, theirsExpected] = odds ? (userIsHome ? [odds.expected_a, odds.expected_b] : [odds.expected_b, odds.expected_a]) : [null, null]
+  return {
+    left: { label: names(leftId), score: fmtNum(mineExpected, 1) },
+    right: rightId === null ? null : { label: names(rightId), score: fmtNum(theirsExpected, 1) },
+    center,
+    centerSub: 'projected',
+    rows: odds && rightId !== null ? projectedRows(odds, userIsHome, categories) : undefined,
+    footer,
+    highlight,
+  }
+}
+
+/** Scoreboard props for the daily brief: score is the count of categories each side currently leads. */
+export function scoreboardFromBrief(brief: BriefResponse, myName: string): ScoreboardProps {
+  const leads = (who: 'me' | 'them') => brief.categories.filter((c) => c.leader === who).length
+  return {
+    left: { label: myName, score: leads('me') },
+    right: brief.opponent === null ? null : { label: brief.opponent, score: leads('them') },
+    center: `WEEK ${brief.period}`,
+    rows: brief.categories.map((c) => ({
+      key: c.key,
+      label: c.label,
+      left: fmtCategoryValue(c.key, c.mine),
+      right: fmtCategoryValue(c.key, c.theirs),
+      leader: c.leader === 'me' ? 'left' : c.leader === 'them' ? 'right' : 'tie',
+      close: c.close,
+    })),
+    highlight: 'left',
+  }
+}
