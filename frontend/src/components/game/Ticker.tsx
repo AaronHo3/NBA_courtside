@@ -1,10 +1,13 @@
-import type { CSSProperties, JSX } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type JSX, type Ref } from 'react'
 
 /**
  * Ticker (spec: docs/superpowers/specs/2026-12-04-courtside-game-ui-design.md, "Shared components"
  * item 3): one strip of short alert items, scrolling slowly, paused on hover or focus. The track
- * renders the list twice for a seamless loop; the copy is `aria-hidden` and `inert`, so items are
- * reachable once. Under reduced motion the copy is hidden and the list wraps (see game.css).
+ * scrolls only when one copy of the list overflows the strip (measured with ResizeObserver; without
+ * it the ticker stays static). Then it renders the list twice for a seamless loop; the copy is
+ * `aria-hidden` and `inert`, so items are reachable once. While focus is inside, the strip goes
+ * static (wrapped, copy removed, scrollLeft reset) so the focused item is in view. Reduced motion
+ * is handled in game.css.
  * Plain `gx-` classes, no Tailwind.
  */
 
@@ -25,9 +28,17 @@ function durationSeconds(items: readonly TickerItem[]): number {
   return Math.max(MIN_SECONDS, Math.round((chars * APPROX_CHAR_PX) / PX_PER_SECOND))
 }
 
-function ItemList({ items, copy }: { items: readonly TickerItem[]; copy?: boolean }): JSX.Element {
+function ItemList({
+  items,
+  copy,
+  listRef,
+}: {
+  items: readonly TickerItem[]
+  copy?: boolean
+  listRef?: Ref<HTMLUListElement>
+}): JSX.Element {
   return (
-    <ul className="gx-ticker-list" aria-hidden={copy || undefined} inert={copy || undefined}>
+    <ul ref={listRef} className="gx-ticker-list" role="list" aria-hidden={copy || undefined} inert={copy || undefined}>
       {items.map((it) => (
         <li key={it.id} className="gx-ticker-item">
           {it.onSelect ? (
@@ -46,13 +57,49 @@ function ItemList({ items, copy }: { items: readonly TickerItem[]; copy?: boolea
 }
 
 export function Ticker({ items, label }: { items: TickerItem[]; label: string }): JSX.Element | null {
+  const stripRef = useRef<HTMLElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const [overflows, setOverflows] = useState(false)
+  const [focused, setFocused] = useState(false)
+
+  const measure = useCallback(() => {
+    const strip = stripRef.current
+    const list = listRef.current
+    if (strip && list) setOverflows(list.scrollWidth > strip.clientWidth)
+  }, [])
+
+  useLayoutEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return undefined
+    const strip = stripRef.current
+    const list = listRef.current
+    if (!strip || !list) return undefined
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(strip)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [measure, items.length])
+
+  useLayoutEffect(() => {
+    if (focused && stripRef.current) stripRef.current.scrollLeft = 0
+  }, [focused])
+
   if (items.length === 0) return null
+  const live = overflows && !focused
   const style = { '--gx-ticker-duration': `${durationSeconds(items)}s` } as CSSProperties
   return (
-    <section className="gx-ticker" aria-label={label}>
+    <section
+      ref={stripRef}
+      className={live ? 'gx-ticker gx-ticker--live' : 'gx-ticker'}
+      aria-label={label}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false)
+      }}
+    >
       <div className="gx-ticker-track" style={style}>
-        <ItemList items={items} />
-        <ItemList items={items} copy />
+        <ItemList items={items} listRef={listRef} />
+        {live ? <ItemList items={items} copy /> : null}
       </div>
     </section>
   )
