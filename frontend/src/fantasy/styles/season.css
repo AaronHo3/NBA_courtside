@@ -866,20 +866,6 @@ table.grid.fa-table tr.fa-detail-row > td {
 .power-board {
   max-width: 560px;
 }
-.power-board .gx-lb__btn {
-  all: unset;
-  cursor: pointer;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-}
-.power-board .gx-lb__btn:hover {
-  text-decoration: underline;
-}
-.power-board .gx-lb__btn:focus-visible {
-  outline: 2px solid var(--c-focus);
-  outline-offset: 2px;
-}
 
 /* Compare: two cards facing each other, then opposing need-weighted bars */
 .vs-cards {

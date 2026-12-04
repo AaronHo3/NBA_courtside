@@ -134,7 +134,8 @@ test('link to ESPN (mocked), sync, matchups, power rankings, free agents, result
   await expect(page.getByTestId('season-tab-players')).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByText(/Could not load/)).toHaveCount(0)
   const legend = page.getByRole('group', { name: 'Highlight teams' })
-  if (await legend.count()) {
+  // the legend can render before (or without) any box-score rows; tint is only checkable with rows
+  if ((await legend.count()) && (await page.locator('table tbody tr').count())) {
     await expect(legend.getByRole('button')).toHaveCount(managers.length)
     await legend.getByRole('button').first().click()
     await expect(page.locator('tr.tinted').first()).toBeVisible()

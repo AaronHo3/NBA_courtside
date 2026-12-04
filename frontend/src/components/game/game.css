@@ -209,9 +209,8 @@
 }
 
 .gx-card {
-  --gx-card-a: var(--gx-tier-unrated-a);
-  --gx-card-b: var(--gx-tier-unrated-b);
-  --gx-card-ink: var(--gx-tier-unrated-ink);
+  /* No --gx-card-* defaults here: this rule comes after the tier blocks at equal specificity and would
+     reset them. Every card gets a tier class (tierSlug(null) is "unrated"). */
   display: block;
   box-sizing: border-box;
   margin: 0;

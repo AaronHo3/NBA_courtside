@@ -262,6 +262,13 @@ sidebar link, true (instead of synthesised) italics for the `open` slot labels b
 font link now includes IBM Plex Sans Italic, and anti-aliasing of text inside native `<select>`
 controls. The CSV templates, session export/import, ESPN link and sync, season, performers and
 recap screens keep their Playwright coverage in `frontend/e2e/fantasy`.
+- Note (2026-12-04, game UI): the shared game components (`src/components/game`, `gx-` classes) are
+  unlayered and render inside `.fantasy-root`, where the prefixed fantasy element rules
+  (`.fantasy-root button`, `p`, …) would otherwise outrank them. Those element rules therefore exclude
+  `gx-` classes with a zero-specificity guard, e.g. `button:where(:not([class*="gx-"]))` in
+  `styles/base.css` and `styles/draft-side.css`, so every existing fantasy rule keeps its weight. New
+  fantasy element rules must carry the same guard; `e2e/fantasy/game-look.spec.ts` checks the
+  computed styles.
 
 ## DEC-32 — 2026-10-24 — Courtside redesign: one shell, shared tokens, copilot restyled by tokens only
 The copilot now renders inside the Courtside application shell (grouped sidebar: Overview, NBA
