@@ -1043,3 +1043,28 @@ table.grid.fa-table tr.fa-detail-row > td {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
+
+/* track record: one light per finished prediction */
+.track-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.track-lights {
+  display: flex;
+  gap: var(--s-1);
+  flex-wrap: wrap;
+}
+.track-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--c-surface-2, var(--c-surface));
+  border: 1px solid currentColor;
+}

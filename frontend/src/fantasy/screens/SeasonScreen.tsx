@@ -86,7 +86,7 @@ export function SeasonScreen() {
         {overview && tab === 'compare' && <CompareTab sessionId={sessionId} />}
         {overview && tab === 'schedule' && <ScheduleTab sessionId={sessionId} />}
         {overview && tab === 'punt' && <PuntTab sessionId={sessionId} />}
-        {overview && tab === 'results' && (linked ? <ResultsTab sessionId={sessionId} /> : <EmptyState title="Link the league to see ESPN results" />)}
+        {overview && tab === 'results' && (linked ? <ResultsTab sessionId={sessionId} userId={userId} /> : <EmptyState title="Link the league to see ESPN results" />)}
         {overview && tab === 'predictions' && (linked ? <PredictionsTab sessionId={sessionId} userId={userId} /> : <EmptyState title="Link the league to start the track record" />)}
       </section>
       <HowItWorks />

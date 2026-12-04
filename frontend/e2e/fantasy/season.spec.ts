@@ -155,6 +155,8 @@ test('link to ESPN (mocked), sync, matchups, power rankings, free agents, result
 
   // --- results (mocked ESPN scoreByStat) -----------------------------------------------------------
   await page.getByTestId('season-tab-results').click()
+  await expect(page.locator('.gx-board--tile').first()).toBeVisible() // Cards is the default view
+  await page.getByRole('button', { name: 'List' }).click()
   await expect(page.getByText('Actual (ESPN)')).toBeVisible()
   await expect(page.getByRole('cell', { name: '400' })).toBeVisible()
 

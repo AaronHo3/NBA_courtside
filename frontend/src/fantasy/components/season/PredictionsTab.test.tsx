@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { PredictionsResponse } from '../../api/types'
+import { TrackStrip } from './TrackStrip'
 import { PredictionsTable } from './PredictionsTable'
 
 const NAMES = { m01: 'Aaron', m02: 'Kendall', m03: 'Gale' }
@@ -27,5 +28,25 @@ describe('PredictionsTable', () => {
     expect(rows[1]).toHaveTextContent('bye')
     expect(rows[2]).toHaveTextContent('pending')
     expect(rows[2]).toHaveTextContent('open')
+  })
+
+  it('track strip shows one light per finished prediction with text marks', () => {
+    const wrong = { ...body.predictions[0], period: 2, home_manager_id: 'm02', away_manager_id: 'm03', predicted_winner: 'm02', actual_winner: 'm03', correct: false }
+    render(<TrackStrip predictions={[wrong, ...body.predictions]} names={NAMES} />)
+    const lights = screen.getAllByRole('img')
+    expect(lights).toHaveLength(2)
+    expect(lights[0]).toHaveTextContent('✓')
+    expect(lights[0]).toHaveClass('gx-lead')
+    expect(lights[0]).toHaveAttribute('aria-label', 'Week 1: predicted Aaron, 70%, correct')
+    expect(lights[0]).toHaveAttribute('title', 'Week 1: predicted Aaron, 70%, correct')
+    expect(lights[1]).toHaveTextContent('✗')
+    expect(lights[1]).toHaveClass('gx-trail')
+    expect(lights[1]).toHaveAttribute('aria-label', 'Week 2: predicted Kendall, 70%, wrong')
+    expect(screen.getByText('1 of 2 correct')).toBeInTheDocument()
+  })
+
+  it('the table renders the strip above it', () => {
+    render(<PredictionsTable body={body} names={NAMES} userId="m01" />)
+    expect(screen.getAllByRole('img')).toHaveLength(1)
   })
 })
