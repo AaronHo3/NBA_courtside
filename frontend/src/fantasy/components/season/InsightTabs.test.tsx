@@ -47,13 +47,32 @@ describe('season insight tabs', () => {
     useDraftStore.setState({ snapshotId: 'snap', drawerPlayerId: null })
   })
 
-  it('Today shows the headline, score, alerts and a compare link for each pickup', async () => {
-    render(<TodayTab sessionId="s" client={client({ seasonBrief: vi.fn().mockResolvedValue(brief) })} />)
+  it('today shows a scoreboard with the opponent', async () => {
+    render(<TodayTab sessionId="s" userId="m01" client={client({ seasonBrief: vi.fn().mockResolvedValue(brief) })} />)
     expect(await screen.findByText('Week 7 vs Rivals: tied 1-1')).toBeInTheDocument()
-    const score = screen.getByRole('table', { name: 'This week by category' })
-    expect(within(score).getByText('close')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Aday Mara' }))
+    expect(screen.getAllByText('Aaron').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Rivals').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('WEEK 7').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('close').length).toBeGreaterThan(0)
+  })
+
+  it('alerts are in the ticker', async () => {
+    render(<TodayTab sessionId="s" userId="m01" client={client({ seasonBrief: vi.fn().mockResolvedValue(brief) })} />)
+    await screen.findByText('Week 7 vs Rivals: tied 1-1')
+    const back = screen.getByRole('button', { name: /BACK/ })
+    expect(back).toHaveTextContent('Aday Mara (free agent) is back')
+    fireEvent.click(back)
     expect(useDraftStore.getState().drawerPlayerId).toBe('p3')
+    fireEvent.click(screen.getByRole('button', { name: /Kawhi Leonard · BOS/ }))
+    expect(useDraftStore.getState().drawerPlayerId).toBe('p2')
+  })
+
+  it('pickup add card opens the drawer and compare still links', async () => {
+    render(<TodayTab sessionId="s" userId="m01" client={client({ seasonBrief: vi.fn().mockResolvedValue(brief) })} />)
+    await screen.findByText('Week 7 vs Rivals: tied 1-1')
+    expect(screen.getByText('+2.48 need')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /^Jalen Smith/ }))
+    expect(useDraftStore.getState().drawerPlayerId).toBe('p4')
     fireEvent.click(screen.getByRole('button', { name: 'Compare' }))
     expect(window.location.hash).toContain('tab=compare')
     expect(window.location.hash).toContain('a=p4')

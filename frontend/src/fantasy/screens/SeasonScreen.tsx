@@ -79,7 +79,7 @@ export function SeasonScreen() {
         <Segmented<Tab> label="Season views" value={tab} onChange={pick} options={SEASON_TABS.map((t) => ({ id: t.id, label: t.label, testId: `season-tab-${t.id}` }))} />
         {!overview && overviewStatus === 'loading' && <LoadingState title="Simulating this week's matchups" />}
         {overview && tab === 'matchups' && (linked ? <MatchupsTab sessionId={sessionId} userId={userId} /> : <EmptyState title="Link the league to see ESPN pairings" />)}
-        {overview && tab === 'today' && <TodayTab sessionId={sessionId} />}
+        {overview && tab === 'today' && <TodayTab sessionId={sessionId} userId={userId} />}
         {overview && tab === 'power' && <PowerTab />}
         {overview && tab === 'players' && (linked ? <LeaguePlayersTab sessionId={sessionId} /> : <EmptyState title="Link the league to see every team's players" />)}
         {overview && tab === 'free-agents' && <FreeAgentsTab sessionId={sessionId} />}
