@@ -121,7 +121,7 @@ test('link to ESPN (mocked), sync, matchups, power rankings, free agents, result
   // --- matchups ---------------------------------------------------------------------------------
   await expect(page.getByTestId('user-matchup')).toBeVisible()
   await expect(page.getByTestId('user-matchup')).toContainText('70%')
-  await expect(page.getByText(/Bye week/)).toBeVisible()
+  await expect(page.getByTestId('other-matchups').getByRole('button', { name: /bye/ })).toBeVisible()
   await expect(page.getByTestId('roster-moves')).toContainText(/No roster moves in week \d+/)
 
   // --- power rankings (real backend) -------------------------------------------------------------

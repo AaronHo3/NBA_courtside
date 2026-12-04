@@ -82,6 +82,7 @@ function renderScreen() {
 
 beforeEach(() => {
   response = makeResponse([role, star])
+  window.localStorage.setItem('courtside.view.performers', 'list')
   window.history.replaceState(null, '', '/fantasy?session=s1#/performers?team=m02&week=3')
   useDraftStore.setState({ sessionId: 's1', state: makeState({ is_complete: true }) })
 })
@@ -140,5 +141,17 @@ describe('PerformersScreen', () => {
     expect(link).toHaveAttribute('href', '/players/201939')
     fireEvent.click(link)
     expect(await screen.findByTestId('profile-from')).toHaveTextContent('Performers|/fantasy?session=s1#/performers?team=m02&week=3')
+  })
+
+  it('shows the squad as cards by default and a card opens the drawer', async () => {
+    window.localStorage.removeItem('courtside.view.performers')
+    renderScreen()
+    const grid = await screen.findByTestId('player-card-grid')
+    expect(screen.queryAllByTestId('performer-row')).toHaveLength(0)
+    expect(within(grid).getAllByRole('listitem')).toHaveLength(3)
+    fireEvent.click(within(grid).getByRole('button', { name: /Role Player/ }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'List' }))
+    expect(screen.getAllByTestId('performer-row')).toHaveLength(3)
   })
 })
