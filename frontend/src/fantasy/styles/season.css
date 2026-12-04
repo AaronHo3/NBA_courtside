@@ -828,6 +828,7 @@ table.grid.fa-table tr.fa-detail-row > td {
 /* other pairings: scoreboard tiles, wider than the shared default so names and rows breathe */
 .matchup-tiles {
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  align-items: start;
 }
 .featured > .gx-board--jumbotron {
   margin-bottom: var(--s-3);
