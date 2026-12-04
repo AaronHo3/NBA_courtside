@@ -901,6 +901,41 @@ button.gx-ticker-link:focus-visible {
    ViewToggle (gx-toggle): added by the ViewToggle task.
    --------------------------------------------------------------------------------------------- */
 
+.gx-toggle {
+  display: inline-flex;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.gx-toggle__btn {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-ink-2);
+}
+
+.gx-toggle__btn + .gx-toggle__btn {
+  border-left: 1px solid var(--c-line-strong);
+}
+
+.gx-toggle__btn:hover {
+  color: var(--c-ink);
+}
+
+.gx-toggle__btn[aria-pressed='true'] {
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+.gx-toggle__btn:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: -2px;
+}
+
 /* ---------------------------------------------------------------------------------------------
    Reduced motion: card hover lift, score-digit fade and ticker scroll are all off, and the
    ticker becomes a static wrapped list. Component tasks add their rules here.
