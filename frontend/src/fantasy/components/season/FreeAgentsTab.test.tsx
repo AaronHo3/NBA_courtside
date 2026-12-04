@@ -1,11 +1,14 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useDraftStore } from '../../store/draftStore'
 import { useSeasonStore } from '../../store/seasonStore'
 import { makeFreeAgent as fa, makeOverview } from '../../test/seasonFixtures'
 import { FreeAgentsTab } from './FreeAgentsTab'
 
 const overview = makeOverview()
+
+afterEach(() => window.localStorage.clear())
 
 describe('FreeAgentsTab', () => {
   beforeEach(() => {
@@ -45,6 +48,60 @@ describe('FreeAgentsTab', () => {
       Element.prototype.scrollIntoView = original
       vi.unstubAllGlobals()
     }
+  })
+})
+
+describe('FreeAgentsTab cards view', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    const rich = (id: string, name: string) => ({ ...fa(id, name), z: { PTS: 0.4, REB: 1.2, AST: 0.9, STL: 0.1 }, player: { ...fa(id, name).player, per_game: { PTS: 20, REB: 9, AST: 5, STL: 1 }, ovr: 72 } })
+    useSeasonStore.setState({
+      overview: makeOverview({ league_categories: ['PTS', 'REB', 'AST', 'STL'].map((k) => ({ key: k, label: k, higher_is_better: true, kind: 'counting', numerator: null, denominator: null })) }),
+      freeAgents: { ids: overview.ids, items: [rich('a', 'First Guy'), rich('b', 'Second Guy')], synced_at: null },
+      faStatus: 'ready',
+      loadFreeAgents: async () => {},
+    })
+  })
+
+  it('list is the default and the table is unchanged', () => {
+    render(<FreeAgentsTab sessionId="sess" />)
+    expect(screen.getByRole('table')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('button', { name: /First Guy.*Fantasy OVR/ })).toBeNull()
+  })
+
+  it('cards view renders one card per row in order with the top three z categories as per-game values', () => {
+    render(<FreeAgentsTab sessionId="sess" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Cards' }))
+    expect(screen.queryByRole('table')).toBeNull()
+    const cards = screen.getAllByRole('button', { name: /(First|Second) Guy.*OVR/ })
+    expect(cards.map((c) => c.getAttribute('aria-label')?.split(',')[0])).toEqual([expect.stringContaining('First Guy'), expect.stringContaining('Second Guy')])
+    const first = cards[0]
+    expect(first).toHaveTextContent('free agent')
+    expect(first).toHaveTextContent('9')
+    expect(first).toHaveTextContent('REB')
+    expect(first).toHaveTextContent('AST')
+    expect(first).toHaveTextContent('PTS')
+    expect(first).not.toHaveTextContent('STL')
+    expect(first).not.toHaveTextContent('1.2')
+  })
+
+  it('a card opens the player drawer', () => {
+    const openDrawer = vi.fn()
+    useDraftStore.setState({ openDrawer })
+    render(<FreeAgentsTab sessionId="sess" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Cards' }))
+    fireEvent.click(screen.getAllByRole('button', { name: /Second Guy.*OVR/ })[0])
+    expect(openDrawer).toHaveBeenCalledWith('b')
+  })
+
+  it('choice persists after remount', () => {
+    const { unmount } = render(<FreeAgentsTab sessionId="sess" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Cards' }))
+    unmount()
+    render(<FreeAgentsTab sessionId="sess" />)
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Cards' })).toHaveAttribute('aria-pressed', 'true')
   })
 })
 

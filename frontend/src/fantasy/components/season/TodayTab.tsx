@@ -3,6 +3,7 @@ import { PlayerCard, type CardStat } from '../../../components/game/PlayerCard'
 import { Scoreboard } from '../../../components/game/Scoreboard'
 import { Ticker, type TickerItem } from '../../../components/game/Ticker'
 import type { AlertView, BriefPickupView, BriefResponse, CategoryDef, PlayerView } from '../../api/types'
+import { fantasyCardProps } from '../../lib/cardProps'
 import { categoryLabel, fmtCategoryValue, fmtSigned } from '../../lib/format'
 import { scoreboardFromBrief } from '../../lib/scoreboardData'
 import { setHashQuery } from '../../lib/hashQuery'
@@ -17,8 +18,6 @@ const ALERT_KIND: Record<AlertView['kind'], string> = {
   status_return: 'CLEARED',
   minutes_up: 'MINUTES ▲',
 }
-const RATING_LABEL = 'Fantasy OVR'
-const RATING_HELP = "Per-game value in this league's categories; 60+ means rosterable here."
 const MAX_STATS = 3
 
 interface TodayTabProps {
@@ -73,14 +72,7 @@ function topStats(p: PlayerView, categories: CategoryDef[]): CardStat[] {
 function BriefCard({ p, owner, stats, size, onOpen }: { p: PlayerView; owner?: string; stats?: CardStat[]; size?: 'full' | 'mini'; onOpen: () => void }) {
   return (
     <PlayerCard
-      name={p.name}
-      team={p.team}
-      espnId={p.espn_id}
-      positions={p.eligible_positions}
-      ovr={p.ovr}
-      ratingLabel={RATING_LABEL}
-      ratingHelp={RATING_HELP}
-      preseasonOvr={p.ovr_preseason}
+      {...fantasyCardProps(p)}
       owner={owner}
       stats={stats}
       size={size}

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { LeaguePerformerRow, LeaguePerformersResponse } from '../../api/types'
 import { useSeasonStore } from '../../store/seasonStore'
 import { makeOverview } from '../../test/seasonFixtures'
@@ -47,6 +47,8 @@ const response: LeaguePerformersResponse = {
   notes: [],
 }
 
+afterEach(() => window.localStorage.clear())
+
 describe('LeaguePlayersTab', () => {
   beforeEach(() => {
     useSeasonStore.setState({ overview: makeOverview(), leaguePerformers: response, leaguePerformersStatus: 'ready', leaguePerformersError: null, loadLeaguePerformers: async () => {} })
@@ -79,6 +81,52 @@ describe('LeaguePlayersTab', () => {
     expect(week.value).toBe('2')
     fireEvent.click(screen.getByTestId('lp-scope-season'))
     expect(screen.queryByLabelText('Week')).toBeNull()
+  })
+})
+
+describe('LeaguePlayersTab cards view', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    useSeasonStore.setState({ overview: makeOverview(), leaguePerformers: response, leaguePerformersStatus: 'ready', leaguePerformersError: null, loadLeaguePerformers: async () => {} })
+  })
+
+  it('list is the default and the table is unchanged', () => {
+    render(<LeaguePlayersTab sessionId="sess" />)
+    expect(screen.getAllByTestId('performer-row')).toHaveLength(3)
+    expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('cards view renders one card per row in rank order with owner and value, games and minutes', () => {
+    render(<LeaguePlayersTab sessionId="sess" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Cards' }))
+    expect(screen.queryAllByTestId('performer-row')).toHaveLength(0)
+    const cards = screen.getAllByRole('button', { name: /OVR/ })
+    expect(cards).toHaveLength(3)
+    expect(cards[0]).toHaveAccessibleName(/Star Player/)
+    expect(cards[1]).toHaveAccessibleName(/Their Guy/)
+    expect(cards[2]).toHaveAccessibleName(/Role Player/)
+    expect(cards[0]).toHaveTextContent('yours')
+    expect(cards[1]).toHaveTextContent('Them')
+    expect(cards[0]).toHaveTextContent('4.0')
+    expect(cards[0]).toHaveTextContent('Value/g')
+    expect(cards[0]).toHaveTextContent('GP')
+    expect(cards[0]).toHaveTextContent('MIN')
+  })
+
+  it('a card opens the performer detail', () => {
+    render(<LeaguePlayersTab sessionId="sess" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Cards' }))
+    fireEvent.click(screen.getAllByRole('button', { name: /OVR/ })[1])
+    expect(screen.getByTestId('performer-detail')).toBeInTheDocument()
+  })
+
+  it('choice persists after remount', () => {
+    const { unmount } = render(<LeaguePlayersTab sessionId="sess" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Cards' }))
+    unmount()
+    render(<LeaguePlayersTab sessionId="sess" />)
+    expect(screen.queryAllByTestId('performer-row')).toHaveLength(0)
+    expect(screen.getAllByRole('button', { name: /OVR/ })).toHaveLength(3)
   })
 })
 
