@@ -486,12 +486,13 @@
   font-size: 16px;
 }
 
+/* One line even for "PINK DIAMOND"; the full tier is also in the card's accessible name. */
 .gx-card--mini .gx-card-tier {
   padding: 0;
   border: 0;
-  font-size: 9px;
+  font-size: 8px;
   letter-spacing: 0;
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .gx-card--mini .gx-card-face {
@@ -544,6 +545,9 @@
 }
 
 .gx-card--row .gx-card-since,
+.gx-card--row .gx-card-upgraded,
+.gx-card--row .gx-card-dimmed-mark,
+.gx-card--row .gx-card-tags,
 .gx-card--row .gx-card-demo {
   grid-column: 2 / -1;
 }

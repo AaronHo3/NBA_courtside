@@ -139,9 +139,9 @@ export function PlayerCard(props: PlayerCardProps): JSX.Element {
         </span>
       )}
       {since && <span className={since.className}>{since.text}</span>}
-      {accent === 'upgraded' && <span className="gx-card-upgraded">▲ upgraded</span>}
-      {accent === 'dimmed' && <span className="gx-card-dimmed-mark">▼ below expectation</span>}
-      {tags.length > 0 && (
+      {showDetail && accent === 'upgraded' && <span className="gx-card-upgraded">▲ upgraded</span>}
+      {showDetail && accent === 'dimmed' && <span className="gx-card-dimmed-mark">▼ below expectation</span>}
+      {showDetail && tags.length > 0 && (
         <span className="gx-card-tags">
           {tags.map((tag) => (
             <span className={`gx-card-tag${tag.tone ? ` gx-card-tag--${tag.tone}` : ''}`} key={tag.text} title={tag.title}>

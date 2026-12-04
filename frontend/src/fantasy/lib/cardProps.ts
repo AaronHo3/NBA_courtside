@@ -2,7 +2,9 @@ import type { PlayerCardProps } from '../../components/game/PlayerCard'
 import type { PlayerView } from '../api/types'
 
 export const FANTASY_RATING_LABEL = 'Fantasy OVR'
-export const FANTASY_RATING_HELP = "Per-game value in this league's categories; 60+ means rosterable here."
+/** How the rating is made (spec: no hidden scoring). Mirrors services/fantasy/app/engine/rating.py and DEC-39. */
+export const FANTASY_RATING_HELP =
+  "Per-game value in this league's categories (summed category z-scores). Players in the rosterable pool are ranked by percentile to 60–99; everyone else maps to 40–59. 60+ means rosterable here."
 
 type CardIdentity = Pick<PlayerCardProps, 'name' | 'team' | 'espnId' | 'positions' | 'ovr' | 'ratingLabel' | 'ratingHelp' | 'preseasonOvr'>
 

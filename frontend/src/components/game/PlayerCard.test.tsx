@@ -61,6 +61,14 @@ describe('PlayerCard', () => {
     expect(screen.getByText('Amethyst')).toBeInTheDocument()
   })
 
+  it('mini cards show no markers or tags but keep them in the description', () => {
+    render(<PlayerCard {...base} size="mini" accent="upgraded" tags={[{ text: 'added wk 2', tone: 'good' }]} />)
+    expect(screen.queryByText('▲ upgraded')).toBeNull()
+    expect(screen.queryByText('added wk 2')).toBeNull()
+    const card = screen.getByRole('button', { name: /Amethyst/ })
+    expect(card).toHaveAccessibleDescription(/upgraded.*added wk 2/)
+  })
+
   it('shows at most three stats', () => {
     render(<PlayerCard {...base} stats={[...base.stats!, { label: 'PTS', value: '12.0' }]} />)
     expect(screen.queryByText('12.0')).toBeNull()

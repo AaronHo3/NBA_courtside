@@ -149,9 +149,12 @@ describe('PerformersScreen', () => {
     const grid = await screen.findByTestId('player-card-grid')
     expect(screen.queryAllByTestId('performer-row')).toHaveLength(0)
     expect(within(grid).getAllByRole('listitem')).toHaveLength(3)
+    // cards do not follow the Totals / Per game unit, so the table heading drops the unit chip
+    expect(within(screen.getByTestId('performers-table')).queryByTestId('unit-chip')).toBeNull()
     fireEvent.click(within(grid).getByRole('button', { name: /Role Player/ }))
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'List' }))
     expect(screen.getAllByTestId('performer-row')).toHaveLength(3)
+    expect(within(screen.getByTestId('performers-table')).getByTestId('unit-chip')).toBeInTheDocument()
   })
 })

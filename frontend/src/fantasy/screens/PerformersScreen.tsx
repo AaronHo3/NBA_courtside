@@ -360,7 +360,8 @@ export function PerformersScreen() {
           <section className="panel" aria-label="All players" data-testid="performers-table">
             <div className="panel-head">
               <h2>
-                All players <UnitChip perGame={perGame} />
+                {/* Cards show OVR and per-game stats whatever the unit, so the unit chip belongs to the list only. */}
+                All players {view === 'list' && <UnitChip perGame={perGame} />}
               </h2>
               <div className="panel-head__tools">
                 {view === 'list' && (
