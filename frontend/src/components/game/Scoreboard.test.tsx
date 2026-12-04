@@ -70,6 +70,30 @@ describe('Scoreboard', () => {
     expect(changed[0]).toHaveTextContent('3')
   })
 
+  it('replays the fade on every change', () => {
+    const { container, rerender } = render(<Scoreboard {...base} left={{ label: 'You', score: 3 }} />)
+    expect(container.querySelector('.gx-digits--changed')).toBeNull()
+    rerender(<Scoreboard {...base} left={{ label: 'You', score: 4 }} />)
+    const first = container.querySelector('.gx-digits--changed')
+    expect(first).toHaveTextContent('4')
+    rerender(<Scoreboard {...base} left={{ label: 'You', score: 5 }} />)
+    const second = container.querySelector('.gx-digits--changed')
+    expect(second).toHaveTextContent('5')
+    // a new element each change, so the CSS animation starts again
+    expect(second).not.toBe(first)
+  })
+
+  it('tolerates a NaN score', () => {
+    const { container, rerender } = render(<Scoreboard {...base} left={{ label: 'You', score: Number.NaN }} />)
+    expect(container.querySelectorAll('.gx-board-score')).toHaveLength(2)
+    rerender(<Scoreboard {...base} left={{ label: 'You', score: Number.NaN }} />)
+    expect(container.querySelector('.gx-digits--changed')).toBeNull()
+    for (const score of container.querySelectorAll('.gx-board-score')) {
+      expect(score).not.toHaveClass('gx-lead')
+      expect(score).not.toHaveClass('gx-trail')
+    }
+  })
+
   it('glow only here: the score elements and the centre label have gx-glow', () => {
     const { container } = render(<Scoreboard {...base} />)
     const scores = container.querySelectorAll('.gx-board-score')

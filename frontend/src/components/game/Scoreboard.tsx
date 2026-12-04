@@ -79,7 +79,7 @@ interface ScoreDigitsProps {
 function ScoreDigits({ value, className }: ScoreDigitsProps): JSX.Element {
   const [previous, setPrevious] = useState(value)
   const [changes, setChanges] = useState(0)
-  if (value !== previous) {
+  if (!Object.is(value, previous)) {
     setPrevious(value)
     setChanges((count) => count + 1)
   }
@@ -128,11 +128,11 @@ function cellClass(side: Side, leader: BoardRow['leader']): string {
 function Rows({ rows, leftLabel, rightLabel }: RowsProps): JSX.Element {
   return (
     <table className="gx-board-rows">
-      <thead className="gx-sr">
+      <thead>
         <tr>
-          <th scope="col">{leftLabel}</th>
-          <th scope="col">Category</th>
-          <th scope="col">{rightLabel}</th>
+          <th scope="col" className="gx-sr">{leftLabel}</th>
+          <th scope="col" className="gx-sr">Category</th>
+          <th scope="col" className="gx-sr">{rightLabel}</th>
         </tr>
       </thead>
       <tbody>
