@@ -990,7 +990,35 @@ table.grid.fa-table tr.fa-detail-row > td {
 .punt-meter {
   flex: 1;
   height: 14px;
-  accent-color: var(--good);
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  background: var(--surface-2);
+  border-radius: 7px;
+}
+.punt-meter::-webkit-meter-bar {
+  background: var(--surface-2);
+  border: 0;
+  border-radius: 7px;
+  height: 14px;
+}
+.punt-meter::-webkit-meter-optimum-value,
+.punt-meter::-webkit-meter-suboptimum-value,
+.punt-meter::-webkit-meter-even-less-good-value {
+  background: var(--good);
+  border-radius: 7px;
+}
+.punt-meter::-moz-meter-bar {
+  background: var(--good);
+  border-radius: 7px;
+}
+.vs-caption {
+  margin: var(--s-2) 0 0;
+  font-size: 13px;
+}
+.punt-plan-conceded {
+  margin: 0;
+  font-size: 13px;
 }
 .punt-plan-pct {
   font-variant-numeric: tabular-nums;

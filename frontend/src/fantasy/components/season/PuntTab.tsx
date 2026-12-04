@@ -34,24 +34,21 @@ function rankDetail(r: SeasonPuntResponse, keys: string[]): string {
   return keys.length ? keys.map((k) => `${k} ${r.needs.ranks[k]}`).join(' · ') + ` of ${r.needs.n_teams} teams` : 'no clear one'
 }
 
-function PlanPanel({ s, title }: { s: PuntScenarioView; title: string }) {
+function PlanPanel({ s, title, label }: { s: PuntScenarioView; title: string; label: string }) {
   const delta = s.delta_vs_baseline
-  const meterLabel = `${title}: chance to win a week`
+  const meterLabel = `${title}: chance to win a week, every category in play`
   return (
     <li className={`punt-plan${s.punt === null ? ' mine' : ''}`} data-testid="punt-plan">
       <h3 className="punt-plan-title">{title}</h3>
       <div className="punt-plan-meter">
-        <meter className="punt-meter" min={0} max={1} value={s.plan_win_prob} aria-label={meterLabel}>
-          {fmtPct(s.plan_win_prob)}
+        <meter className="punt-meter" min={0} max={1} value={s.win_prob} aria-label={meterLabel}>
+          {fmtPct(s.win_prob)}
         </meter>
-        <b className="punt-plan-pct">{fmtPct(s.plan_win_prob)}</b>
+        <b className="punt-plan-pct">{fmtPct(s.win_prob)}</b>
       </div>
-      <p className="muted punt-plan-note">{s.punt ? 'chance to win a week with it conceded every week' : 'chance to win a week, every category in play'}</p>
+      <p className="muted punt-plan-note">chance to win a week, every category in play</p>
+      {s.punt && <p className="punt-plan-conceded">If you concede {label} every week: <b>{fmtPct(s.plan_win_prob)}</b></p>}
       <dl className="punt-plan-facts">
-        <div>
-          <dt title="Average chance to win a week against every other team, every category in play">Win a week</dt>
-          <dd>{fmtPct(s.win_prob)}</dd>
-        </div>
         <div>
           <dt>vs now</dt>
           <dd className={delta > 0.0005 ? 'pos' : delta < -0.0005 ? 'neg' : 'muted'}>{signedPct(delta)}</dd>
@@ -77,7 +74,7 @@ function Punts({ r }: { r: SeasonPuntResponse }) {
       </StatRow>
       <ul className="punt-plans" aria-label="Punt plans">
         {r.scenarios.map((s) => (
-          <PlanPanel key={s.punt ?? 'balanced'} s={s} title={s.punt ? `Punt ${label(s.punt)}` : label(null)} />
+          <PlanPanel key={s.punt ?? 'balanced'} s={s} title={s.punt ? `Punt ${label(s.punt)}` : label(null)} label={label(s.punt)} />
         ))}
       </ul>
       <div className="table-wrap">

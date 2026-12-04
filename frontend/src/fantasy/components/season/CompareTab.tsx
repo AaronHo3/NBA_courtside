@@ -132,6 +132,7 @@ function Comparison({ r }: { r: SeasonCompareResponse }) {
         {card(pb)}
       </div>
       <VsBars r={r} a={pa} b={pb} cats={cats ?? []} />
+      <p className="muted vs-caption">Bar length is the size of the value; faded bars are negative.</p>
       <div className="table-wrap">
         <table className="grid" aria-label="Value">
           <thead>

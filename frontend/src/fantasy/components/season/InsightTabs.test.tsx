@@ -208,7 +208,7 @@ describe('season insight tabs', () => {
     expect(within(plans[0]).getByText('add Jalen Smith for Aday Mara')).toBeInTheDocument()
   })
 
-  it('punt meter value equals plan_win_prob', async () => {
+  it('punt meter value equals win_prob, with plan_win_prob as the conceded line', async () => {
     const r: SeasonPuntResponse = {
       ids: IDS,
       keys: ['PTS', 'BLK'],
@@ -220,9 +220,11 @@ describe('season insight tabs', () => {
     render(<PuntTab sessionId="s" client={client({ seasonPunt: vi.fn().mockResolvedValue(r) })} />)
     const plans = await screen.findAllByTestId('punt-plan')
     const meter = within(plans[1]).getByRole('meter', { name: /Punt .*week/i })
-    expect(meter).toHaveAttribute('value', '0.59')
+    expect(meter).toHaveAttribute('value', '0.67')
     expect(meter).toHaveAttribute('min', '0')
     expect(meter).toHaveAttribute('max', '1')
-    expect(plans[1]).toHaveTextContent('59%')
+    expect(plans[1]).toHaveTextContent('67%')
+    expect(plans[1]).toHaveTextContent(/If you concede (Blocks|BLK) every week: 59%/)
+    expect(plans[0]).not.toHaveTextContent(/concede/)
   })
 })
