@@ -99,10 +99,12 @@ interface PerformerTableProps<R extends PerformerRow> {
   team?: (r: R) => RowTeam | null
   /** Also show contribution in the other unit (per game beside totals, or totals beside per game). */
   bothUnits?: boolean
+  /** Grey out (but keep) rows of players no longer on the roster, with a "not on team" badge. */
+  highlightRoster?: boolean
 }
 
 /** Sortable table of every rostered player; the name opens a detail drawer with actual vs expected. */
-export function PerformerTable<R extends PerformerRow>({ rows, metric, selectedId = null, onSelect, openId, onOpenChange, categories, moves, perGame = false, back, team, bothUnits = false }: PerformerTableProps<R>) {
+export function PerformerTable<R extends PerformerRow>({ rows, metric, selectedId = null, onSelect, openId, onOpenChange, categories, moves, perGame = false, back, team, bothUnits = false, highlightRoster = false }: PerformerTableProps<R>) {
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'rank', desc: false })
   const [localOpen, setLocalOpen] = useState<string | null>(null)
   const open = openId === undefined ? localOpen : openId
@@ -152,7 +154,8 @@ export function PerformerTable<R extends PerformerRow>({ rows, metric, selectedI
               const over = overOf(r, perGame)
               const rowTeam = team?.(r) ?? null
               const tint = rowTeam?.color ?? null
-              const cls = [lead ? 'leader' : '', selectedId === r.player.player_id ? 'selected' : '', tint ? 'tinted' : ''].filter(Boolean).join(' ')
+              const gone = highlightRoster && r.on_roster === false
+              const cls = [lead ? 'leader' : '', selectedId === r.player.player_id ? 'selected' : '', tint ? 'tinted' : '', gone ? 'former' : ''].filter(Boolean).join(' ')
               const style: CSSProperties & Record<string, string> = {}
               if (onSelect) style.cursor = 'pointer'
               if (tint) style['--row-tint'] = tint
@@ -179,6 +182,11 @@ export function PerformerTable<R extends PerformerRow>({ rows, metric, selectedI
                           {t.kind === 'add' ? 'added' : 'dropped'} wk {t.period}
                         </Badge>
                       ))}
+                      {gone && (
+                        <Badge tone="neutral" title="no longer on this roster; the games he played for the team still count">
+                          not on team
+                        </Badge>
+                      )}
                       {r.flags.filter((f) => f !== 'small sample').map((f) => (
                         <Badge key={f} tone={f === 'no games' ? 'neutral' : 'warn'}>
                           {f}

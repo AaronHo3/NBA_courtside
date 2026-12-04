@@ -441,6 +441,18 @@ def _performer_row[R: (S.PerformerRow, S.LeaguePerformerRow)](
     return cls(rank=rank, player=_season_view(ranked, snap, state, pid), **fields)
 
 
+def _no_game_records(records: list[dict[str, Any]], roster: list[str], period: int | None) -> list[dict[str, Any]]:
+    """Zero-game rows for players on the roster now who have no stored games for the team in this selection
+    (e.g. a recent pickup), so the performers list shows the whole current roster. None when the selection has
+    no box scores at all: the screen then says no stats are in yet instead of listing a team of zeros."""
+    if not records:
+        return []
+    seen = {r["player_id"] for r in records}
+    return [
+        {"player_id": p, "period": period or 0, "games": 0, "minutes": 0.0, "stats": {}} for p in roster if p not in seen
+    ]
+
+
 def performers(ctx: AppContext, session_id: str, manager_id: str, period: int | None) -> S.PerformersResponse:
     meta, state = _session(ctx, session_id)
     if manager_id not in {m.id for m in state.league.managers}:
@@ -449,11 +461,17 @@ def performers(ctx: AppContext, session_id: str, manager_id: str, period: int | 
     available = ctx.store.periods_with_stats(session_id)
     records = ctx.store.period_player_stats(session_id, period=period, manager_id=manager_id)
     notes = _box_score_notes(available, records, period)
-    contributors, overperformers = rank_performers(snap, state, records)
+    roster = state.current_roster(manager_id)
+    contributors, overperformers = rank_performers(snap, state, records + _no_game_records(records, roster, period))
     units, rates = unit_sizes(snap, state.league)
     ranked = in_season(ctx, state, snap).snap
-    c_rows = [_performer_row(ranked, snap, state, r, i + 1, S.PerformerRow) for i, r in enumerate(contributors)]
-    o_rows = [_performer_row(ranked, snap, state, r, i + 1, S.PerformerRow) for i, r in enumerate(overperformers)]
+    roster = set(roster)
+
+    def row(r: dict[str, Any], rank: int) -> S.PerformerRow:
+        return _performer_row(ranked, snap, state, {**r, "on_roster": r["player_id"] in roster}, rank, S.PerformerRow)
+
+    c_rows = [row(r, i + 1) for i, r in enumerate(contributors)]
+    o_rows = [row(r, i + 1) for i, r in enumerate(overperformers)]
     notes += _unknown_notes(snap, records)
     return S.PerformersResponse(
         ids=svc.response_ids(state, snap, ctx.settings.default_seed),

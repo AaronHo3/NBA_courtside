@@ -257,6 +257,24 @@
   outline-offset: 2px;
 }
 
+/* Faded: greyed out but still in place (e.g. a player no longer on the team), with a tag that says
+   why. Full strength again on hover, focus or selection so the card is readable when looked at. */
+.gx-card--faded {
+  opacity: 0.45;
+  filter: grayscale(0.85);
+  transition:
+    transform var(--gx-fade-ms) ease-out,
+    opacity var(--gx-fade-ms) ease-out,
+    filter var(--gx-fade-ms) ease-out;
+}
+
+.gx-card--faded:hover,
+.gx-card--faded:focus-visible,
+.gx-card--faded.gx-card--selected {
+  opacity: 1;
+  filter: none;
+}
+
 .gx-card--upgraded {
   box-shadow:
     0 0 0 1px var(--gx-card-a),
