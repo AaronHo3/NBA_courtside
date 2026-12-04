@@ -836,6 +836,67 @@ button.gx-ticker-link:focus-visible {
    Leaderboard (gx-lb): added by the Leaderboard task.
    --------------------------------------------------------------------------------------------- */
 
+.gx-lb {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: var(--c-ink);
+}
+
+.gx-lb__row {
+  border-top: 1px solid var(--c-line);
+}
+
+.gx-lb__row:first-child {
+  border-top: 0;
+}
+
+.gx-lb__row--mine {
+  background: var(--c-amber-soft);
+}
+
+.gx-lb td,
+.gx-lb th[scope='row'] {
+  padding: 5px 6px;
+  text-align: left;
+  font-weight: inherit;
+}
+
+.gx-lb__rank {
+  width: 28px;
+  color: var(--c-ink-2);
+}
+
+.gx-lb__value,
+.gx-lb__move {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.gx-lb__value {
+  width: 60px;
+}
+
+.gx-lb__move {
+  width: 44px;
+  color: var(--c-ink-2);
+}
+
+.gx-lb__btn {
+  all: unset;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.gx-lb__btn:hover {
+  text-decoration: underline;
+}
+
+.gx-lb__btn:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
 /* ---------------------------------------------------------------------------------------------
    ViewToggle (gx-toggle): added by the ViewToggle task.
    --------------------------------------------------------------------------------------------- */
