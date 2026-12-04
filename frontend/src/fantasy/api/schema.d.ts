@@ -557,6 +557,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{session_id}/season/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Season Compare */
+        get: operations["season_compare_api_sessions__session_id__season_compare_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/season/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Season Alerts */
+        get: operations["season_alerts_api_sessions__session_id__season_alerts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/season/brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Season Brief */
+        get: operations["season_brief_api_sessions__session_id__season_brief_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/season/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Season Schedule */
+        get: operations["season_schedule_api_sessions__session_id__season_schedule_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sessions/{session_id}/season/punt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Season Punt */
+        get: operations["season_punt_api_sessions__session_id__season_punt_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -603,6 +688,45 @@ export interface components {
             /** Max Game Date */
             max_game_date: string | null;
         };
+        /** AlertView */
+        AlertView: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "returned" | "status_return" | "injury" | "minutes_up";
+            player: components["schemas"]["PlayerView"];
+            /** Owner Id */
+            owner_id: string | null;
+            /** Mine */
+            mine: boolean;
+            /** Message */
+            message: string;
+            /** Last Game */
+            last_game?: string | null;
+            /** Days Out */
+            days_out?: number | null;
+            /** Minutes Recent */
+            minutes_recent?: number | null;
+            /** Minutes Before */
+            minutes_before?: number | null;
+            /** Status Before */
+            status_before?: string | null;
+            /** Status After */
+            status_after?: string | null;
+        };
+        /** AlertsResponse */
+        AlertsResponse: {
+            ids: components["schemas"]["ResponseIds"];
+            /** Today */
+            today: string;
+            /** Status Since */
+            status_since: string | null;
+            /** Logs Through */
+            logs_through: string | null;
+            /** Items */
+            items: components["schemas"]["AlertView"][];
+        };
         /** BatchItem */
         BatchItem: {
             type: components["schemas"]["EventType"];
@@ -624,6 +748,61 @@ export interface components {
              * @default import
              */
             source: string;
+        };
+        /** BriefCategoryView */
+        BriefCategoryView: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Mine */
+            mine: number;
+            /** Theirs */
+            theirs: number;
+            /**
+             * Leader
+             * @enum {string}
+             */
+            leader: "me" | "them" | "tie";
+            /** Close */
+            close: boolean;
+        };
+        /** BriefPickupView */
+        BriefPickupView: {
+            add: components["schemas"]["PlayerView"];
+            drop: components["schemas"]["PlayerView"];
+            /** Need Gain */
+            need_gain: number;
+        };
+        /** BriefResponse */
+        BriefResponse: {
+            ids: components["schemas"]["ResponseIds"];
+            /** Date */
+            date: string;
+            /** Period */
+            period: number;
+            /** Opponent Id */
+            opponent_id: string | null;
+            /** Opponent */
+            opponent: string | null;
+            /** Record */
+            record: number[] | null;
+            /** Categories */
+            categories: components["schemas"]["BriefCategoryView"][];
+            /** Playing Today */
+            playing_today: components["schemas"]["PlayerView"][];
+            /** Slots */
+            slots: number;
+            /** Injured */
+            injured: components["schemas"]["PlayerView"][];
+            /** Alerts */
+            alerts: components["schemas"]["AlertView"][];
+            /** Pickups */
+            pickups: components["schemas"]["BriefPickupView"][];
+            /** Headline */
+            headline: string;
+            /** Lines */
+            lines: string[];
         };
         /** CandidateView */
         CandidateView: {
@@ -771,6 +950,35 @@ export interface components {
             standardization: {
                 [key: string]: unknown;
             };
+        };
+        /** ComparePlayerView */
+        ComparePlayerView: {
+            player: components["schemas"]["PlayerView"];
+            /** Owner Id */
+            owner_id: string | null;
+            /** On Ir */
+            on_ir: boolean;
+            /** Injury Status */
+            injury_status: string | null;
+            /** Percent Owned */
+            percent_owned: number | null;
+            /** Z */
+            z: {
+                [key: string]: number;
+            };
+            /** Value */
+            value: number;
+            /** Need Value */
+            need_value: number;
+            /** Preseason Value */
+            preseason_value: number;
+            season: components["schemas"]["ActualLineView"] | null;
+            last5: components["schemas"]["ActualLineView"] | null;
+            minutes: components["schemas"]["MinutesView"] | null;
+            /** Rate Games */
+            rate_games: number | null;
+            /** Rate Weight */
+            rate_weight: number | null;
         };
         /** CompareRequest */
         CompareRequest: {
@@ -1450,6 +1658,13 @@ export interface components {
             overrides: number;
             /** Players Adjusted */
             players_adjusted: number;
+            /** Rates K Games */
+            rates_k_games?: number | null;
+            /**
+             * Players Rate Blended
+             * @default 0
+             */
+            players_rate_blended: number;
         };
         /**
          * MinutesView
@@ -1565,6 +1780,15 @@ export interface components {
             overperformers: components["schemas"]["PerformerRow"][];
             /** Notes */
             notes: string[];
+        };
+        /** PeriodSpanView */
+        PeriodSpanView: {
+            /** Period */
+            period: number;
+            /** Start */
+            start: string;
+            /** End */
+            end: string;
         };
         /** PickRecordView */
         PickRecordView: {
@@ -1755,6 +1979,32 @@ export interface components {
             likely_targets: string[];
             /** Is Current */
             is_current: boolean;
+        };
+        /** PuntScenarioView */
+        PuntScenarioView: {
+            /** Punt */
+            punt: string | null;
+            /** Swaps */
+            swaps: components["schemas"]["PuntSwapView"][];
+            /** Win Prob */
+            win_prob: number;
+            /** Plan Win Prob */
+            plan_win_prob: number;
+            /** Expected Cats */
+            expected_cats: number;
+            /** Cat Win Prob */
+            cat_win_prob: {
+                [key: string]: number;
+            };
+            /** Delta Vs Baseline */
+            delta_vs_baseline: number;
+        };
+        /** PuntSwapView */
+        PuntSwapView: {
+            add: components["schemas"]["PlayerView"];
+            drop: components["schemas"]["PlayerView"];
+            /** Gain */
+            gain: number;
         };
         /** RecommendationResponse */
         RecommendationResponse: {
@@ -1952,11 +2202,69 @@ export interface components {
             /** Coverage Ratio */
             coverage_ratio: number;
         };
+        /** SchedulePlayerView */
+        SchedulePlayerView: {
+            player: components["schemas"]["PlayerView"];
+            /** Owner Id */
+            owner_id: string | null;
+            /** Games */
+            games: number[];
+            /** Total */
+            total: number;
+            /** Value */
+            value: number;
+            /** Weighted */
+            weighted: number;
+        };
+        /** ScheduleResponse */
+        ScheduleResponse: {
+            ids: components["schemas"]["ResponseIds"];
+            /** Label */
+            label: string;
+            /** Periods */
+            periods: components["schemas"]["PeriodSpanView"][];
+            /** Teams */
+            teams: components["schemas"]["ScheduleTeamView"][];
+            /** Mine */
+            mine: components["schemas"]["SchedulePlayerView"][];
+            /** Free Agents */
+            free_agents: components["schemas"]["SchedulePlayerView"][];
+            /** Notes */
+            notes: string[];
+        };
+        /** ScheduleTeamView */
+        ScheduleTeamView: {
+            /** Team */
+            team: string;
+            /** Games */
+            games: number[];
+            /** Total */
+            total: number;
+        };
         /**
          * ScoringFormat
          * @enum {string}
          */
         ScoringFormat: "h2h_each_category" | "h2h_most_categories" | "roto";
+        /** SeasonCompareResponse */
+        SeasonCompareResponse: {
+            ids: components["schemas"]["ResponseIds"];
+            /** Keys */
+            keys: string[];
+            needs: components["schemas"]["TeamNeedsView"];
+            /** Players */
+            players: components["schemas"]["ComparePlayerView"][];
+            /** Delta */
+            delta: {
+                [key: string]: number;
+            };
+            /** Value Delta */
+            value_delta: number;
+            /** Need Delta */
+            need_delta: number;
+            /** Verdict */
+            verdict: string;
+        };
         /** SeasonOverview */
         SeasonOverview: {
             ids: components["schemas"]["ResponseIds"];
@@ -1988,6 +2296,18 @@ export interface components {
             matchups: components["schemas"]["MatchupPairView"][];
             user_matchup: components["schemas"]["MatchupPairView"] | null;
             minutes?: components["schemas"]["MinutesMetaView"] | null;
+        };
+        /** SeasonPuntResponse */
+        SeasonPuntResponse: {
+            ids: components["schemas"]["ResponseIds"];
+            /** Keys */
+            keys: string[];
+            baseline: components["schemas"]["PuntScenarioView"];
+            /** Scenarios */
+            scenarios: components["schemas"]["PuntScenarioView"][];
+            needs: components["schemas"]["TeamNeedsView"];
+            /** Notes */
+            notes: string[];
         };
         /** SessionCreate */
         SessionCreate: {
@@ -2153,6 +2473,26 @@ export interface components {
             overlap: number;
             /** Confidence */
             confidence: string;
+        };
+        /**
+         * TeamNeedsView
+         * @description Where the user's team ranks per category (1 = best) and the weight each category gets.
+         */
+        TeamNeedsView: {
+            /** Ranks */
+            ranks: {
+                [key: string]: number;
+            };
+            /** N Teams */
+            n_teams: number;
+            /** Weak */
+            weak: string[];
+            /** Strong */
+            strong: string[];
+            /** Weights */
+            weights: {
+                [key: string]: number;
+            };
         };
         /** TeamPowerView */
         TeamPowerView: {
@@ -3397,6 +3737,170 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PerformersResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    season_compare_api_sessions__session_id__season_compare_get: {
+        parameters: {
+            query: {
+                a: string;
+                b: string;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonCompareResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    season_alerts_api_sessions__session_id__season_alerts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlertsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    season_brief_api_sessions__session_id__season_brief_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BriefResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    season_schedule_api_sessions__session_id__season_schedule_get: {
+        parameters: {
+            query?: {
+                start?: number | null;
+                end?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    season_punt_api_sessions__session_id__season_punt_get: {
+        parameters: {
+            query?: {
+                swaps?: number;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeasonPuntResponse"];
                 };
             };
             /** @description Validation Error */

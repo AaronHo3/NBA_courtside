@@ -380,3 +380,30 @@ projected minutes takes his actual rates. Sd scales with each stat. The switch i
 `Strategy.in_season_minutes`, the adjusted snapshot id gains `+rate:<hash>`, and
 `MinutesMetaView` reports `rates_k_games` and `players_rate_blended`. Performers and actual lines keep
 the preseason projection as the expectation (DEC-29, DEC-33), and draft paths never see it.
+
+## DEC-38 — 2026-12-04 — Season insight screens: compare, brief, alerts, schedule planner, punt finder
+Five read-only season endpoints (`app/season/insights.py` over pure modules), all ranking on the
+in-season snapshot (DEC-34, DEC-37) and reading stored state only; none fetches.
+- `season/compare?a=&b=` (`compare.py`): two players side by side, per-game z per category, plain
+  value and *need-weighted* value. Need is the user's per-category rank among teams (sum of per-game
+  z over non-IR players): last place weighs 1.5, first 0.5. Season and last-5 actual lines come from
+  the stored logs (missing stays missing), with the minutes and rate-blend basis.
+- `season/alerts` (`alerts.py`): from the logs, a game after ≥8 days without one (or a first game
+  ≥14 days after opening night) within the last 4 days is a return, and last-3 minutes ≥6 above the
+  earlier mean is a minutes jump. From ESPN status, `live_status.write_live_status` now keeps the
+  last file of an earlier US day as `players.prev.parquet`, and OUT→active / active→injured
+  changes against it become alerts. Only the user's players and free agents within 1.0 per-game
+  value of his weakest player are listed.
+- `season/brief` and CLI `brief <session>` (`brief.py`): ESPN's live category score for the current
+  week, players with a game today against the active slots, injuries, the top alerts and the best
+  need-weighted pickup, as a headline plus short lines. `scripts/macos/nightly-sync.sh` posts it
+  as the notification after each scheduled sync (falls back to the sync summary).
+- `season/schedule` (`playoffs.py`): games per NBA team per matchup period, by default the playoff
+  weeks (`matchup_period_count`+1 .. 22), with the user's roster and the best free agents by
+  value × games. Teams come from ESPN's live status when present.
+- `season/punt` (`punt.py`): a normal approximation of the weekly simulation (Poisson counting
+  stats with the usage factor, binomial shooting) scores a roster against every opponent in a few
+  array sums. For "balanced" and for each category, up to N free-agent swaps are chosen greedily
+  to maximise the average chance of winning a week *while conceding that category*, then every plan
+  is scored with all categories in play, so a punt ranks well only when it truly wins more weeks.
+  Trades are not modelled.

@@ -6,6 +6,7 @@ The projection snapshot stays immutable; this small table is the only thing that
 from __future__ import annotations
 
 import os
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,29 @@ from app.projections.snapshot import Snapshot
 
 LIVE_COLUMNS: tuple[str, ...] = ("espn_id", "injury_status", "percent_owned", "team", "fetched_at")
 NO_TEAM = "NO_TEAM"
+PREVIOUS = "players.prev.parquet"  # the last status written on an earlier US day, for status alerts
+
+
+def _us_day(stamp: object) -> str | None:
+    try:
+        return (datetime.fromisoformat(str(stamp)) - timedelta(hours=6)).date().isoformat()
+    except ValueError:
+        return None
+
+
+def _rotate_previous(target: Path, incoming: pd.DataFrame) -> None:
+    """Keep the current file as the previous day's status when the incoming one is from a later US day."""
+    if not target.exists() or incoming.empty:
+        return
+    try:
+        old = pd.read_parquet(target, columns=["fetched_at"])
+    except (OSError, ValueError):
+        return
+    if old.empty:
+        return
+    before, after = _us_day(old["fetched_at"].iloc[0]), _us_day(incoming["fetched_at"].iloc[0])
+    if before and after and before < after:
+        os.replace(target, target.with_name(PREVIOUS))
 
 
 def write_live_status(live_dir: Path, league_id: int, players: pd.DataFrame) -> Path:
@@ -27,6 +51,7 @@ def write_live_status(live_dir: Path, league_id: int, players: pd.DataFrame) -> 
     target = out_dir / "players.parquet"
     tmp = out_dir / "players.parquet.tmp"
     frame = players.loc[:, list(LIVE_COLUMNS)].reset_index(drop=True)
+    _rotate_previous(target, frame)
     frame.to_parquet(tmp, index=False)
     os.replace(tmp, target)
     return target
@@ -37,6 +62,11 @@ def read_live_status(live_dir: Path, league_id: int) -> pd.DataFrame | None:
     if not path.exists():
         return None
     return pd.read_parquet(path)
+
+
+def read_previous_status(live_dir: Path, league_id: int) -> pd.DataFrame | None:
+    path = live_dir / str(league_id) / PREVIOUS
+    return pd.read_parquet(path) if path.exists() else None
 
 
 def status_overlay(snap: Snapshot, live: pd.DataFrame | None) -> dict[str, dict[str, Any]]:

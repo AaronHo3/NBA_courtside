@@ -6,9 +6,11 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
 
+from app.api import insight_schemas as I
 from app.api import schemas as S
 from app.api.deps import AppContext, get_context
 from app.api.routes import _error
+from app.season import insights
 from app.season import service as season
 from app.season.service import SeasonError
 
@@ -95,7 +97,9 @@ def season_predictions(session_id: str, ctx: AppContext = Depends(get_context)):
 
 
 @router.get("/sessions/{session_id}/season/moves", response_model=S.RosterMovesResponse)
-def season_moves(session_id: str, period: int | None = Query(default=None, ge=1, le=22), ctx: AppContext = Depends(get_context)):
+def season_moves(
+    session_id: str, period: int | None = Query(default=None, ge=1, le=22), ctx: AppContext = Depends(get_context)
+):
     return _run(season.roster_moves, ctx, session_id, period)
 
 
@@ -116,3 +120,42 @@ def season_performers(
     ctx: AppContext = Depends(get_context),
 ):
     return _run(season.performers, ctx, session_id, manager_id, period)
+
+
+# --- insight screens (DEC-38): read stored state only ----------------------------------------------
+
+
+@router.get("/sessions/{session_id}/season/compare", response_model=I.SeasonCompareResponse)
+def season_compare(
+    session_id: str,
+    a: str = Query(min_length=1),
+    b: str = Query(min_length=1),
+    ctx: AppContext = Depends(get_context),
+):
+    return _run(insights.compare, ctx, session_id, a, b)
+
+
+@router.get("/sessions/{session_id}/season/alerts", response_model=I.AlertsResponse)
+def season_alerts(session_id: str, ctx: AppContext = Depends(get_context)):
+    return _run(insights.alerts, ctx, session_id)
+
+
+@router.get("/sessions/{session_id}/season/brief", response_model=I.BriefResponse)
+def season_brief(session_id: str, ctx: AppContext = Depends(get_context)):
+    return _run(insights.brief, ctx, session_id)
+
+
+@router.get("/sessions/{session_id}/season/schedule", response_model=I.ScheduleResponse)
+def season_schedule(
+    session_id: str,
+    start: int | None = Query(default=None, ge=1, le=22),
+    end: int | None = Query(default=None, ge=1, le=22),
+    limit: int = Query(default=25, ge=1, le=100),
+    ctx: AppContext = Depends(get_context),
+):
+    return _run(insights.schedule, ctx, session_id, start, end, limit)
+
+
+@router.get("/sessions/{session_id}/season/punt", response_model=I.SeasonPuntResponse)
+def season_punt(session_id: str, swaps: int = Query(default=2, ge=0, le=3), ctx: AppContext = Depends(get_context)):
+    return _run(insights.punt, ctx, session_id, swaps)

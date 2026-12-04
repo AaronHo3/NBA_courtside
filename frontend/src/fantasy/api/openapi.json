@@ -1711,6 +1711,281 @@
      }
     }
    }
+  },
+  "/api/sessions/{session_id}/season/compare": {
+   "get": {
+    "summary": "Season Compare",
+    "operationId": "season_compare_api_sessions__session_id__season_compare_get",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     },
+     {
+      "name": "a",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 1,
+       "title": "A"
+      }
+     },
+     {
+      "name": "b",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 1,
+       "title": "B"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SeasonCompareResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sessions/{session_id}/season/alerts": {
+   "get": {
+    "summary": "Season Alerts",
+    "operationId": "season_alerts_api_sessions__session_id__season_alerts_get",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AlertsResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sessions/{session_id}/season/brief": {
+   "get": {
+    "summary": "Season Brief",
+    "operationId": "season_brief_api_sessions__session_id__season_brief_get",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BriefResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sessions/{session_id}/season/schedule": {
+   "get": {
+    "summary": "Season Schedule",
+    "operationId": "season_schedule_api_sessions__session_id__season_schedule_get",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     },
+     {
+      "name": "start",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "maximum": 22,
+         "minimum": 1
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Start"
+      }
+     },
+     {
+      "name": "end",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "maximum": 22,
+         "minimum": 1
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "End"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 25,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScheduleResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sessions/{session_id}/season/punt": {
+   "get": {
+    "summary": "Season Punt",
+    "operationId": "season_punt_api_sessions__session_id__season_punt_get",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     },
+     {
+      "name": "swaps",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 3,
+       "minimum": 0,
+       "default": 2,
+       "title": "Swaps"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SeasonPuntResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -1830,6 +2105,166 @@
     ],
     "title": "ActualsMetaView"
    },
+   "AlertView": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "returned",
+       "status_return",
+       "injury",
+       "minutes_up"
+      ],
+      "title": "Kind"
+     },
+     "player": {
+      "$ref": "#/components/schemas/PlayerView"
+     },
+     "owner_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Id"
+     },
+     "mine": {
+      "type": "boolean",
+      "title": "Mine"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "last_game": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Game"
+     },
+     "days_out": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Days Out"
+     },
+     "minutes_recent": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes Recent"
+     },
+     "minutes_before": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes Before"
+     },
+     "status_before": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status Before"
+     },
+     "status_after": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status After"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "player",
+     "owner_id",
+     "mine",
+     "message"
+    ],
+    "title": "AlertView"
+   },
+   "AlertsResponse": {
+    "properties": {
+     "ids": {
+      "$ref": "#/components/schemas/ResponseIds"
+     },
+     "today": {
+      "type": "string",
+      "title": "Today"
+     },
+     "status_since": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status Since"
+     },
+     "logs_through": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Logs Through"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/AlertView"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ids",
+     "today",
+     "status_since",
+     "logs_through",
+     "items"
+    ],
+    "title": "AlertsResponse"
+   },
    "BatchItem": {
     "properties": {
      "type": {
@@ -1890,6 +2325,189 @@
      "items"
     ],
     "title": "BatchRequest"
+   },
+   "BriefCategoryView": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "mine": {
+      "type": "number",
+      "title": "Mine"
+     },
+     "theirs": {
+      "type": "number",
+      "title": "Theirs"
+     },
+     "leader": {
+      "type": "string",
+      "enum": [
+       "me",
+       "them",
+       "tie"
+      ],
+      "title": "Leader"
+     },
+     "close": {
+      "type": "boolean",
+      "title": "Close"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "label",
+     "mine",
+     "theirs",
+     "leader",
+     "close"
+    ],
+    "title": "BriefCategoryView"
+   },
+   "BriefPickupView": {
+    "properties": {
+     "add": {
+      "$ref": "#/components/schemas/PlayerView"
+     },
+     "drop": {
+      "$ref": "#/components/schemas/PlayerView"
+     },
+     "need_gain": {
+      "type": "number",
+      "title": "Need Gain"
+     }
+    },
+    "type": "object",
+    "required": [
+     "add",
+     "drop",
+     "need_gain"
+    ],
+    "title": "BriefPickupView"
+   },
+   "BriefResponse": {
+    "properties": {
+     "ids": {
+      "$ref": "#/components/schemas/ResponseIds"
+     },
+     "date": {
+      "type": "string",
+      "title": "Date"
+     },
+     "period": {
+      "type": "integer",
+      "title": "Period"
+     },
+     "opponent_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Opponent Id"
+     },
+     "opponent": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Opponent"
+     },
+     "record": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "integer"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Record"
+     },
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/BriefCategoryView"
+      },
+      "type": "array",
+      "title": "Categories"
+     },
+     "playing_today": {
+      "items": {
+       "$ref": "#/components/schemas/PlayerView"
+      },
+      "type": "array",
+      "title": "Playing Today"
+     },
+     "slots": {
+      "type": "integer",
+      "title": "Slots"
+     },
+     "injured": {
+      "items": {
+       "$ref": "#/components/schemas/PlayerView"
+      },
+      "type": "array",
+      "title": "Injured"
+     },
+     "alerts": {
+      "items": {
+       "$ref": "#/components/schemas/AlertView"
+      },
+      "type": "array",
+      "title": "Alerts"
+     },
+     "pickups": {
+      "items": {
+       "$ref": "#/components/schemas/BriefPickupView"
+      },
+      "type": "array",
+      "title": "Pickups"
+     },
+     "headline": {
+      "type": "string",
+      "title": "Headline"
+     },
+     "lines": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Lines"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ids",
+     "date",
+     "period",
+     "opponent_id",
+     "opponent",
+     "record",
+     "categories",
+     "playing_today",
+     "slots",
+     "injured",
+     "alerts",
+     "pickups",
+     "headline",
+     "lines"
+    ],
+    "title": "BriefResponse"
    },
    "CandidateView": {
     "properties": {
@@ -2347,6 +2965,139 @@
      "standardization"
     ],
     "title": "CategoryProfile"
+   },
+   "ComparePlayerView": {
+    "properties": {
+     "player": {
+      "$ref": "#/components/schemas/PlayerView"
+     },
+     "owner_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Id"
+     },
+     "on_ir": {
+      "type": "boolean",
+      "title": "On Ir"
+     },
+     "injury_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Injury Status"
+     },
+     "percent_owned": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Percent Owned"
+     },
+     "z": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Z"
+     },
+     "value": {
+      "type": "number",
+      "title": "Value"
+     },
+     "need_value": {
+      "type": "number",
+      "title": "Need Value"
+     },
+     "preseason_value": {
+      "type": "number",
+      "title": "Preseason Value"
+     },
+     "season": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ActualLineView"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "last5": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ActualLineView"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MinutesView"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "rate_games": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate Games"
+     },
+     "rate_weight": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate Weight"
+     }
+    },
+    "type": "object",
+    "required": [
+     "player",
+     "owner_id",
+     "on_ir",
+     "injury_status",
+     "percent_owned",
+     "z",
+     "value",
+     "need_value",
+     "preseason_value",
+     "season",
+     "last5",
+     "minutes",
+     "rate_games",
+     "rate_weight"
+    ],
+    "title": "ComparePlayerView"
    },
    "CompareRequest": {
     "properties": {
@@ -4303,6 +5054,22 @@
      "players_adjusted": {
       "type": "integer",
       "title": "Players Adjusted"
+     },
+     "rates_k_games": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rates K Games"
+     },
+     "players_rate_blended": {
+      "type": "integer",
+      "title": "Players Rate Blended",
+      "default": 0
      }
     },
     "type": "object",
@@ -4687,6 +5454,29 @@
      "notes"
     ],
     "title": "PerformersResponse"
+   },
+   "PeriodSpanView": {
+    "properties": {
+     "period": {
+      "type": "integer",
+      "title": "Period"
+     },
+     "start": {
+      "type": "string",
+      "title": "Start"
+     },
+     "end": {
+      "type": "string",
+      "title": "End"
+     }
+    },
+    "type": "object",
+    "required": [
+     "period",
+     "start",
+     "end"
+    ],
+    "title": "PeriodSpanView"
    },
    "PickRecordView": {
     "properties": {
@@ -5316,6 +6106,83 @@
     ],
     "title": "PuntScenario"
    },
+   "PuntScenarioView": {
+    "properties": {
+     "punt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Punt"
+     },
+     "swaps": {
+      "items": {
+       "$ref": "#/components/schemas/PuntSwapView"
+      },
+      "type": "array",
+      "title": "Swaps"
+     },
+     "win_prob": {
+      "type": "number",
+      "title": "Win Prob"
+     },
+     "plan_win_prob": {
+      "type": "number",
+      "title": "Plan Win Prob"
+     },
+     "expected_cats": {
+      "type": "number",
+      "title": "Expected Cats"
+     },
+     "cat_win_prob": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Cat Win Prob"
+     },
+     "delta_vs_baseline": {
+      "type": "number",
+      "title": "Delta Vs Baseline"
+     }
+    },
+    "type": "object",
+    "required": [
+     "punt",
+     "swaps",
+     "win_prob",
+     "plan_win_prob",
+     "expected_cats",
+     "cat_win_prob",
+     "delta_vs_baseline"
+    ],
+    "title": "PuntScenarioView"
+   },
+   "PuntSwapView": {
+    "properties": {
+     "add": {
+      "$ref": "#/components/schemas/PlayerView"
+     },
+     "drop": {
+      "$ref": "#/components/schemas/PlayerView"
+     },
+     "gain": {
+      "type": "number",
+      "title": "Gain"
+     }
+    },
+    "type": "object",
+    "required": [
+     "add",
+     "drop",
+     "gain"
+    ],
+    "title": "PuntSwapView"
+   },
    "RecommendationResponse": {
     "properties": {
      "ids": {
@@ -5922,6 +6789,136 @@
     ],
     "title": "RosterView"
    },
+   "SchedulePlayerView": {
+    "properties": {
+     "player": {
+      "$ref": "#/components/schemas/PlayerView"
+     },
+     "owner_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner Id"
+     },
+     "games": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Games"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "value": {
+      "type": "number",
+      "title": "Value"
+     },
+     "weighted": {
+      "type": "number",
+      "title": "Weighted"
+     }
+    },
+    "type": "object",
+    "required": [
+     "player",
+     "owner_id",
+     "games",
+     "total",
+     "value",
+     "weighted"
+    ],
+    "title": "SchedulePlayerView"
+   },
+   "ScheduleResponse": {
+    "properties": {
+     "ids": {
+      "$ref": "#/components/schemas/ResponseIds"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "periods": {
+      "items": {
+       "$ref": "#/components/schemas/PeriodSpanView"
+      },
+      "type": "array",
+      "title": "Periods"
+     },
+     "teams": {
+      "items": {
+       "$ref": "#/components/schemas/ScheduleTeamView"
+      },
+      "type": "array",
+      "title": "Teams"
+     },
+     "mine": {
+      "items": {
+       "$ref": "#/components/schemas/SchedulePlayerView"
+      },
+      "type": "array",
+      "title": "Mine"
+     },
+     "free_agents": {
+      "items": {
+       "$ref": "#/components/schemas/SchedulePlayerView"
+      },
+      "type": "array",
+      "title": "Free Agents"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ids",
+     "label",
+     "periods",
+     "teams",
+     "mine",
+     "free_agents",
+     "notes"
+    ],
+    "title": "ScheduleResponse"
+   },
+   "ScheduleTeamView": {
+    "properties": {
+     "team": {
+      "type": "string",
+      "title": "Team"
+     },
+     "games": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Games"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "team",
+     "games",
+     "total"
+    ],
+    "title": "ScheduleTeamView"
+   },
    "ScoringFormat": {
     "type": "string",
     "enum": [
@@ -5930,6 +6927,61 @@
      "roto"
     ],
     "title": "ScoringFormat"
+   },
+   "SeasonCompareResponse": {
+    "properties": {
+     "ids": {
+      "$ref": "#/components/schemas/ResponseIds"
+     },
+     "keys": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Keys"
+     },
+     "needs": {
+      "$ref": "#/components/schemas/TeamNeedsView"
+     },
+     "players": {
+      "items": {
+       "$ref": "#/components/schemas/ComparePlayerView"
+      },
+      "type": "array",
+      "title": "Players"
+     },
+     "delta": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Delta"
+     },
+     "value_delta": {
+      "type": "number",
+      "title": "Value Delta"
+     },
+     "need_delta": {
+      "type": "number",
+      "title": "Need Delta"
+     },
+     "verdict": {
+      "type": "string",
+      "title": "Verdict"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ids",
+     "keys",
+     "needs",
+     "players",
+     "delta",
+     "value_delta",
+     "need_delta",
+     "verdict"
+    ],
+    "title": "SeasonCompareResponse"
    },
    "SeasonOverview": {
     "properties": {
@@ -6057,6 +7109,50 @@
      "user_matchup"
     ],
     "title": "SeasonOverview"
+   },
+   "SeasonPuntResponse": {
+    "properties": {
+     "ids": {
+      "$ref": "#/components/schemas/ResponseIds"
+     },
+     "keys": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Keys"
+     },
+     "baseline": {
+      "$ref": "#/components/schemas/PuntScenarioView"
+     },
+     "scenarios": {
+      "items": {
+       "$ref": "#/components/schemas/PuntScenarioView"
+      },
+      "type": "array",
+      "title": "Scenarios"
+     },
+     "needs": {
+      "$ref": "#/components/schemas/TeamNeedsView"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ids",
+     "keys",
+     "baseline",
+     "scenarios",
+     "needs",
+     "notes"
+    ],
+    "title": "SeasonPuntResponse"
    },
    "SessionCreate": {
     "properties": {
@@ -6467,6 +7563,52 @@
      "confidence"
     ],
     "title": "TeamMatchView"
+   },
+   "TeamNeedsView": {
+    "properties": {
+     "ranks": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Ranks"
+     },
+     "n_teams": {
+      "type": "integer",
+      "title": "N Teams"
+     },
+     "weak": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Weak"
+     },
+     "strong": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Strong"
+     },
+     "weights": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Weights"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ranks",
+     "n_teams",
+     "weak",
+     "strong",
+     "weights"
+    ],
+    "title": "TeamNeedsView",
+    "description": "Where the user's team ranks per category (1 = best) and the weight each category gets."
    },
    "TeamPowerView": {
     "properties": {

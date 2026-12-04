@@ -287,6 +287,22 @@ def _print_espn_week(ctx, session_id: str, period: int | None) -> int:
     return 0
 
 
+def cmd_brief(ns: argparse.Namespace) -> int:
+    """The morning brief: headline on the first line, then one short line per point (DEC-38)."""
+    from app.season import insights
+    from app.season.service import SeasonError
+
+    try:
+        b = insights.brief(build_context(settings), ns.session_id)
+    except SeasonError as e:
+        print(f"error ({e.code}): {e.message}")
+        return 1
+    print(b.headline)
+    for line in b.lines:
+        print(line)
+    return 0
+
+
 def cmd_performance(ns: argparse.Namespace) -> int:
     """Actual vs projected lines for the user's roster this period (appends the CSV tracker) and the hottest free agents."""
     from app.season.live_status import status_overlay
@@ -430,6 +446,9 @@ def main(argv: list[str] | None = None) -> int:
     es.add_argument("session_id")
     es.add_argument("--game-logs", action="store_true", help="also refresh this season's NBA game logs")
     es.set_defaults(fn=cmd_espn_sync)
+    br = sub.add_parser("brief", help="this week's score, today's games, injuries, alerts and the best pickup")
+    br.add_argument("session_id")
+    br.set_defaults(fn=cmd_brief)
     pf = sub.add_parser("performance")
     pf.add_argument("session_id")
     pf.add_argument("--period", type=int)
