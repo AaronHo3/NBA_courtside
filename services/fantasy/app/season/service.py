@@ -828,11 +828,11 @@ def free_agents(
         drop = ranked.index.get(f.best_drop) if f.best_drop else None
         items.append(
             S.FreeAgentView(
-                player=svc.player_view(ranked, ranked.index[f.player_id], state),
+                player=svc.player_view(ranked, ranked.index[f.player_id], state, preseason=snap),
                 score=f.score,
                 z=f.z,
                 drop_z=f.drop_z,
-                best_drop=svc.player_view(ranked, drop, state) if drop is not None else None,
+                best_drop=svc.player_view(ranked, drop, state, preseason=snap) if drop is not None else None,
                 drop_value=f.drop_value,
                 swap_delta=f.swap_delta,
                 injury_status=f.injury_status,

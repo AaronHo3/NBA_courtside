@@ -407,3 +407,17 @@ in-season snapshot (DEC-34, DEC-37) and reading stored state only; none fetches.
   to maximise the average chance of winning a week *while conceding that category*, then every plan
   is scored with all categories in play, so a punt ranks well only when it truly wins more weeks.
   Trades are not modelled.
+
+## DEC-39 — 2026-12-04 — Fantasy OVR rating and tiers on every player view
+`PlayerView` carries `ovr` (40-99), `tier` and `ovr_preseason` (`app/engine/rating.py`), computed
+from per-game value (standardized, summed over categories) for the league config. The draftable
+pool maps to 60-99 by percentile of per-game value; everyone else maps to 40-59. Gold (60+) and
+above is therefore rosterable.
+- Tiers: 95+ Pink Diamond, 90 Diamond, 85 Amethyst, 80 Ruby, 75 Sapphire, 70 Emerald, 60 Gold,
+  50 Silver, below 50 Bronze.
+- Snapshot per endpoint: views that rank on the in-season snapshot (free agents, compare, brief,
+  schedule, punt via `Ctx.view`) rate `ovr`/`tier` on it and pass the session (preseason) snapshot
+  so `ovr_preseason` shows the movement; it is `None` when the player is absent there. Performers
+  and roster moves use the session snapshot and pass no preseason. Calls with no session state
+  (some draft routes) leave all three `None`.
+- Spec: `docs/superpowers/specs/2026-12-04-courtside-game-ui-design.md`.

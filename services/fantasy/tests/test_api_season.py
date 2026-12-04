@@ -554,6 +554,38 @@ def test_free_agents_endpoint_excludes_owned(client, complete_session):
     assert any(it["player"]["player_id"] == first["player"]["player_id"] for it in q["items"])
 
 
+def test_free_agents_carry_ovr_and_preseason(client, complete_session):
+    from app.engine.rating import TIERS
+
+    sid = complete_session
+    linked_and_synced(client, sid, week1())
+    items = client.get(f"/api/sessions/{sid}/season/free-agents", params={"limit": 15}).json()["items"]
+    tiers = {name for _, name in TIERS}
+    assert items
+    for it in items:
+        p = it["player"]
+        assert 40 <= p["ovr"] <= 99 and p["tier"] in tiers
+        assert isinstance(p["ovr_preseason"], int) and 40 <= p["ovr_preseason"] <= 99
+
+
+def test_ovr_preseason_none_when_missing():
+    from types import SimpleNamespace
+
+    from app.demo.generate import generate_demo_snapshot
+    from app.league.config import demo_league_config
+    from app.recommend.service import player_view
+
+    snap, pre = generate_demo_snapshot(n_players=80), generate_demo_snapshot(n_players=60)
+    state = SimpleNamespace(league=demo_league_config(), picks={})
+    i = 70
+    assert snap.players[i].player_id not in pre.index
+    view = player_view(snap, i, state, preseason=pre)
+    assert view.ovr is not None and view.tier is not None and view.ovr_preseason is None
+    assert player_view(snap, 0, state, preseason=pre).ovr_preseason is not None
+    bare = player_view(snap, 0)
+    assert bare.ovr is None and bare.tier is None and bare.ovr_preseason is None
+
+
 def test_free_agents_endpoint_returns_drop_z_on_the_add_scale(client, complete_session):
     sid = complete_session
     linked_and_synced(client, sid, week1())

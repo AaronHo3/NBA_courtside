@@ -162,6 +162,9 @@ class PlayerView(BaseModel):
     per_game_sd: dict[str, float]
     drafted_by: str | None = None
     drafted_overall: int | None = None
+    ovr: int | None = None  # 40-99 fantasy rating from per-game value (DEC-39); None without a league
+    tier: str | None = None
+    ovr_preseason: int | None = None  # same scale on the preseason snapshot, when the view ranks in-season
 
 
 class CategoryDelta(BaseModel):
