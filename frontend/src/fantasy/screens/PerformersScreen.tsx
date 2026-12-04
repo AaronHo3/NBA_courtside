@@ -380,7 +380,7 @@ export function PerformersScreen() {
             </div>
             {view === 'cards' ? (
               <>
-                <PerformerCards rows={data.contributors} categories={data.categories} owner={managerId === state.league.user_manager_id ? 'yours' : teamName} selectedId={selectedId} onOpen={select} />
+                <PerformerCards rows={data.contributors} categories={data.categories} owner={managerId === state.league.user_manager_id ? 'yours' : teamName} moves={moveTags} selectedId={selectedId} onOpen={select} />
                 {openRow && <PerformerDrawer row={openRow} onClose={() => setOpenId(null)} categories={data.categories} back={back} />}
               </>
             ) : (

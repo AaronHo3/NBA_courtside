@@ -112,4 +112,22 @@ describe('PlayerCard', () => {
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.getByRole('group', { name: /Aday Mara.*87.*Amethyst/ })).toBeInTheDocument()
   })
+
+  it('marks an upgraded card with text, not only colour', () => {
+    render(<PlayerCard {...base} accent="upgraded" />)
+    expect(screen.getByText('▲ upgraded')).toBeInTheDocument()
+    expect(screen.getByRole('button').className).toContain('gx-card--upgraded')
+  })
+
+  it('marks a dimmed card with a text marker', () => {
+    render(<PlayerCard {...base} accent="dimmed" />)
+    expect(screen.queryByText('▲ upgraded')).toBeNull()
+    expect(screen.getByText('▼ below expectation')).toBeInTheDocument()
+    expect(screen.getByRole('button').className).toContain('gx-card--dimmed')
+  })
+
+  it('shows tags as text chips', () => {
+    render(<PlayerCard {...base} tags={[{ text: 'added wk 2', tone: 'good' }]} />)
+    expect(screen.getByText('added wk 2').className).toContain('gx-card-tag--good')
+  })
 })

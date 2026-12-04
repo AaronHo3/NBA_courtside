@@ -58,4 +58,11 @@ describe('PerformerCards', () => {
     fireEvent.click(screen.getByRole('button', { name: /Cold Case/ }))
     expect(onOpen).toHaveBeenCalledWith('c')
   })
+
+  it('shows roster moves on the card as text tags', () => {
+    render(<PerformerCards rows={rows} categories={CATS} owner="yours" selectedId={null} onOpen={vi.fn()} moves={{ a: [{ kind: 'add', period: 2 }], c: [{ kind: 'drop', period: 3 }] }} />)
+    expect(within(screen.getByRole('button', { name: /Hot Hand/ })).getByText('added wk 2')).toBeInTheDocument()
+    expect(within(screen.getByRole('button', { name: /Cold Case/ })).getByText('dropped wk 3')).toBeInTheDocument()
+    expect(within(screen.getByRole('button', { name: /Steady Eddie/ })).queryByText(/wk/)).toBeNull()
+  })
 })

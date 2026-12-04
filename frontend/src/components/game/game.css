@@ -258,12 +258,67 @@
   outline-offset: 2px;
 }
 
+.gx-card--upgraded {
+  box-shadow:
+    0 0 0 1px var(--gx-card-a),
+    0 0 14px 2px color-mix(in srgb, var(--gx-card-a) 65%, transparent);
+}
+
 .gx-card--upgraded .gx-card-in {
   box-shadow: inset 0 0 0 1px var(--c-pos);
 }
 
+/* Dimmed: the tier border is washed out toward the surface and the inside gets a thin neutral ring.
+   The text stays at full contrast. */
 .gx-card--dimmed {
-  background: var(--c-line-strong);
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--gx-card-a) 28%, var(--c-surface)),
+    color-mix(in srgb, var(--gx-card-b) 28%, var(--c-surface))
+  );
+}
+
+.gx-card--dimmed .gx-card-in {
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+}
+
+.gx-card-upgraded {
+  align-self: flex-start;
+  color: var(--c-pos);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.gx-card-dimmed-mark {
+  align-self: flex-start;
+  color: var(--c-neg);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.gx-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.gx-card-tag {
+  padding: 0 6px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 999px;
+  color: var(--c-ink-2);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.gx-card-tag--good {
+  border-color: var(--c-pos);
+  color: var(--c-pos);
+}
+
+.gx-card-tag--bad {
+  border-color: var(--c-neg);
+  color: var(--c-neg);
 }
 
 .gx-card-in {

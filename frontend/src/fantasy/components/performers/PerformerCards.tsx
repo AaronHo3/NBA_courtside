@@ -1,6 +1,7 @@
-import type { CardStat } from '../../../components/game/PlayerCard'
+import type { CardStat, CardTag } from '../../../components/game/PlayerCard'
 import type { CategoryDef, PerformerRow } from '../../api/types'
 import { categoryLabel, fmtNum } from '../../lib/format'
+import type { MoveTags } from './PerformerTable'
 import { PlayerCardGrid } from '../season/PlayerCardGrid'
 
 /** Over/under expectation (units per game) beyond which a card is marked upgraded or dimmed. */
@@ -32,17 +33,27 @@ function statsFor(row: PerformerRow, categories: CategoryDef[]): CardStat[] {
   ]
 }
 
+function tagsFor(moves: MoveTags | undefined, id: string): CardTag[] {
+  return (moves?.[id] ?? []).map((m) =>
+    m.kind === 'add'
+      ? { text: `added wk ${m.period}`, tone: 'good' as const, title: `picked up in week ${m.period}; only games while rostered count` }
+      : { text: `dropped wk ${m.period}`, tone: 'bad' as const, title: `dropped in week ${m.period}; games before the drop still count for this team` },
+  )
+}
+
 interface PerformerCardsProps {
   /** Rows already in contribution order. */
   rows: PerformerRow[]
   categories: CategoryDef[]
   owner: string
+  /** Roster moves by player id; shown on the card as "added wk N" / "dropped wk N". */
+  moves?: MoveTags
   selectedId: string | null
   onOpen: (playerId: string) => void
 }
 
 /** The team's performers as a squad of player cards, in the order given. */
-export function PerformerCards({ rows, categories, owner, selectedId, onOpen }: PerformerCardsProps) {
-  const items = rows.map((r) => ({ player: r.player, owner, stats: statsFor(r, categories), accent: accentFor(r) }))
+export function PerformerCards({ rows, categories, owner, moves, selectedId, onOpen }: PerformerCardsProps) {
+  const items = rows.map((r) => ({ player: r.player, owner, stats: statsFor(r, categories), accent: accentFor(r), tags: tagsFor(moves, r.player.player_id) }))
   return <PlayerCardGrid items={items} onOpen={onOpen} selectedId={selectedId} label="Team performers" />
 }

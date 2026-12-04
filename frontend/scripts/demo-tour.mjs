@@ -212,6 +212,8 @@ await pause(1500)
 await shot('performers')
 await scroll(900)
 await shot('performers-heatmap')
+await scroll(900)
+await shot('performers-squad')
 
 if (!SHORT) {
   await go('/')

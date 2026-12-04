@@ -14,6 +14,13 @@ export interface CardStat {
   value: string
 }
 
+/** A short labelled flag under the stats, e.g. "added wk 2". Tone adds colour; the text always carries the meaning. */
+export interface CardTag {
+  text: string
+  tone?: 'good' | 'bad'
+  title?: string
+}
+
 export interface PlayerCardProps {
   name: string
   team: string | null | undefined
@@ -29,7 +36,9 @@ export interface PlayerCardProps {
   /** Up to three are shown. */
   stats?: CardStat[]
   preseasonOvr?: number | null
+  /** 'upgraded' adds a glow and a "▲ upgraded" marker; 'dimmed' mutes the tier border and adds a "▼ below expectation" marker. */
   accent?: 'upgraded' | 'dimmed'
+  tags?: CardTag[]
   /** Shows the "demo" flag. */
   demo?: boolean
   size?: CardSize
@@ -70,7 +79,7 @@ function cardDescription(parts: ReadonlyArray<string | null | undefined | false>
 }
 
 export function PlayerCard(props: PlayerCardProps): JSX.Element {
-  const { name, team, espnId, positions, ovr, ratingLabel, ratingHelp, owner, stats = [], preseasonOvr, accent, demo, size = 'full', selected, onOpen } = props
+  const { name, team, espnId, positions, ovr, ratingLabel, ratingHelp, owner, stats = [], preseasonOvr, accent, tags = [], demo, size = 'full', selected, onOpen } = props
   const helpId = useId()
   const rated = hasRating(ovr)
   const tier = tierFor(ovr)
@@ -85,6 +94,8 @@ export function PlayerCard(props: PlayerCardProps): JSX.Element {
       showDetail && meta,
       shownStats.map((stat) => `${stat.label} ${stat.value}`).join(', '),
       since?.text,
+      accent === 'upgraded' && 'upgraded',
+      tags.map((tag) => tag.text).join(', '),
       demo && 'demo',
     ],
     ratingLabel,
@@ -127,6 +138,17 @@ export function PlayerCard(props: PlayerCardProps): JSX.Element {
         </span>
       )}
       {since && <span className={since.className}>{since.text}</span>}
+      {accent === 'upgraded' && <span className="gx-card-upgraded">▲ upgraded</span>}
+      {accent === 'dimmed' && <span className="gx-card-dimmed-mark">▼ below expectation</span>}
+      {tags.length > 0 && (
+        <span className="gx-card-tags">
+          {tags.map((tag) => (
+            <span className={`gx-card-tag${tag.tone ? ` gx-card-tag--${tag.tone}` : ''}`} key={tag.text} title={tag.title}>
+              {tag.text}
+            </span>
+          ))}
+        </span>
+      )}
       {demo && <span className="gx-card-demo">demo</span>}
       <span id={helpId} className="gx-sr">{description}</span>
     </span>

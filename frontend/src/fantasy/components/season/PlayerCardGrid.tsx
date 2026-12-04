@@ -1,4 +1,4 @@
-import { PlayerCard, type CardStat } from '../../../components/game/PlayerCard'
+import { PlayerCard, type CardStat, type CardTag } from '../../../components/game/PlayerCard'
 import type { PlayerView } from '../../api/types'
 import { fantasyCardProps } from '../../lib/cardProps'
 
@@ -8,6 +8,7 @@ export interface PlayerCardItem {
   owner: string
   stats: CardStat[]
   accent?: 'upgraded' | 'dimmed'
+  tags?: CardTag[]
 }
 
 interface PlayerCardGridProps {
@@ -29,6 +30,7 @@ export function PlayerCardGrid({ items, onOpen, selectedId, label }: PlayerCardG
             owner={item.owner}
             stats={item.stats}
             accent={item.accent}
+            tags={item.tags}
             selected={selectedId === undefined ? undefined : selectedId === item.player.player_id}
             onOpen={() => onOpen(item.player.player_id)}
           />
