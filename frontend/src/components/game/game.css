@@ -495,8 +495,232 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
-   Scoreboard (gx-board): added by the Scoreboard task.
+   Scoreboard (gx-board)
+   A dark panel (--c-page, darker than --c-surface in the dark theme): two sides with big mono
+   scores, a centre label, then category rows. Amber glow only on the two scores and the centre
+   label; a score that leads is teal, one that trails coral (the board rules below beat the glow
+   colour), tied scores stay amber. Leader/trailer also carries visually hidden "leads"/"tied" text.
+   Contrast on --c-page (dark #121314 / light #f4f2ee), all ≥ 4.5:1:
+     --c-ink-2 8.8 / 8.2, --c-ink-3 6.7 / 5.5, --c-pos 7.6 / 5.0, --c-neg 6.1 / 5.1,
+     --c-amber 8.6 / 5.1.
    --------------------------------------------------------------------------------------------- */
+
+.gx-board {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 10px;
+  background: var(--c-page);
+  color: var(--c-ink);
+  font-family: var(--font-sans);
+  transition: transform var(--gx-fade-ms) ease-out;
+}
+
+.gx-board--open:hover {
+  transform: translateY(var(--gx-lift));
+}
+
+.gx-board-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+.gx-board-hit {
+  cursor: pointer;
+}
+
+/* stretch the button's hit area over the whole board */
+.gx-board-hit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+}
+
+.gx-board-hit:focus-visible {
+  outline: none;
+}
+
+.gx-board-hit:focus-visible::after {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.gx-board-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.gx-board-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--c-ink-3);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.gx-board-side--you .gx-board-name {
+  color: var(--c-ink);
+  font-weight: 600;
+}
+
+.gx-board-score {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.gx-board-score.gx-lead {
+  color: var(--c-pos);
+}
+
+.gx-board-score.gx-trail {
+  color: var(--c-neg);
+}
+
+.gx-board-bye {
+  color: var(--c-ink-3);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.gx-board-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.gx-board-week {
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.gx-board-sub {
+  color: var(--c-ink-3);
+  white-space: nowrap;
+}
+
+.gx-board-rows {
+  width: 100%;
+  margin: 8px 0 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.gx-board-row > td,
+.gx-board-row > th {
+  padding: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--c-line);
+  text-align: center;
+}
+
+.gx-board-val {
+  width: 40%;
+  color: var(--c-ink-2);
+}
+
+.gx-board-val.gx-lead {
+  color: var(--c-pos);
+}
+
+.gx-board-val.gx-trail {
+  color: var(--c-neg);
+}
+
+.gx-board-cat {
+  color: var(--c-ink-3);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.gx-board-close {
+  margin-left: 4px;
+  padding: 0 5px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 999px;
+  color: var(--c-ink-2);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.gx-board-foot {
+  margin: 8px 0 0;
+  color: var(--c-ink-3);
+  font-size: 12px;
+  text-align: center;
+}
+
+@keyframes gx-digit-in {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.gx-digits--changed {
+  animation: gx-digit-in var(--gx-fade-ms) ease-out;
+}
+
+/* tile: many small contests in a grid */
+.gx-board--tile {
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.gx-board--tile .gx-board-hit::after {
+  border-radius: 8px;
+}
+
+.gx-board--tile .gx-board-score {
+  font-size: 24px;
+}
+
+.gx-board--tile .gx-board-name,
+.gx-board--tile .gx-board-center {
+  font-size: 11px;
+}
+
+.gx-board--tile .gx-board-rows {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.gx-board--tile .gx-board-row > td,
+.gx-board--tile .gx-board-row > th {
+  padding: 2px 0;
+}
+
+.gx-board--tile .gx-board-foot {
+  margin-top: 6px;
+  font-size: 11px;
+}
 
 /* ---------------------------------------------------------------------------------------------
    Ticker (gx-ticker): added by the Ticker task.
