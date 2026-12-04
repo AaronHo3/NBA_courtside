@@ -8,7 +8,7 @@ const items: TickerItem[] = [
   { id: 'b', kind: 'OUT', text: 'Kawhi Leonard' },
 ]
 
-/** jsdom has no layout: fake widths on the strip (clientWidth) and the list (scrollWidth). */
+/** jsdom has no layout: fake widths on the strip (clientWidth) and the hidden probe (offsetWidth). */
 function mockLayout(stripWidth: number, listWidth: number): void {
   vi.stubGlobal(
     'ResizeObserver',
@@ -19,7 +19,12 @@ function mockLayout(stripWidth: number, listWidth: number): void {
     },
   )
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(stripWidth)
-  vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(listWidth)
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(listWidth)
+}
+
+/** Lists excluding the hidden measuring probe. */
+function visible(container: HTMLElement): HTMLUListElement[] {
+  return [...container.querySelectorAll<HTMLUListElement>('ul:not(.gx-ticker-probe)')]
 }
 
 describe('Ticker', () => {
@@ -43,7 +48,7 @@ describe('Ticker', () => {
 
   it('kind label shown', () => {
     render(<Ticker items={items} label="Alerts" />)
-    expect(screen.getByText('BACK')).toBeInTheDocument()
+    expect(screen.getAllByText('BACK')[0]).toBeInTheDocument()
   })
 
   it('select fires', async () => {
@@ -56,20 +61,20 @@ describe('Ticker', () => {
   it('a short list renders one copy and does not scroll', () => {
     mockLayout(800, 200)
     const { container } = render(<Ticker items={items} label="Alerts" />)
-    expect(container.querySelectorAll('ul')).toHaveLength(1)
+    expect(visible(container)).toHaveLength(1)
     expect(container.querySelector('.gx-ticker--live')).toBeNull()
   })
 
   it('without ResizeObserver the ticker stays static', () => {
     const { container } = render(<Ticker items={items} label="Alerts" />)
-    expect(container.querySelectorAll('ul')).toHaveLength(1)
+    expect(visible(container)).toHaveLength(1)
     expect(container.querySelector('.gx-ticker--live')).toBeNull()
   })
 
   it('an overflowing list renders an aria-hidden, inert copy and scrolls', () => {
     mockLayout(200, 600)
     const { container } = render(<Ticker items={items} label="Alerts" />)
-    const lists = container.querySelectorAll('ul')
+    const lists = visible(container)
     expect(lists).toHaveLength(2)
     expect(lists[0]).not.toHaveAttribute('aria-hidden')
     expect(lists[1]).toHaveAttribute('aria-hidden', 'true')
@@ -84,7 +89,7 @@ describe('Ticker', () => {
     const strip = screen.getByRole('region', { name: 'Alerts' })
     strip.scrollLeft = 40
     act(() => button.focus())
-    expect(container.querySelectorAll('ul')).toHaveLength(1)
+    expect(visible(container)).toHaveLength(1)
     expect(container.querySelector('.gx-ticker--live')).toBeNull()
     expect(strip.scrollLeft).toBe(0)
     fireEvent.blur(button, { relatedTarget: document.body })

@@ -31,14 +31,16 @@ function durationSeconds(items: readonly TickerItem[]): number {
 function ItemList({
   items,
   copy,
+  probe,
   listRef,
 }: {
   items: readonly TickerItem[]
   copy?: boolean
+  probe?: boolean
   listRef?: Ref<HTMLUListElement>
 }): JSX.Element {
   return (
-    <ul ref={listRef} className="gx-ticker-list" role="list" aria-hidden={copy || undefined} inert={copy || undefined}>
+    <ul ref={listRef} className={probe ? 'gx-ticker-list gx-ticker-probe' : 'gx-ticker-list'} role="list" aria-hidden={copy || undefined} inert={copy || undefined}>
       {items.map((it) => (
         <li key={it.id} className="gx-ticker-item">
           {it.onSelect ? (
@@ -56,29 +58,37 @@ function ItemList({
   )
 }
 
+/** Width available to content: clientWidth (includes padding) minus horizontal padding. */
+function contentWidth(el: HTMLElement): number {
+  const cs = getComputedStyle(el)
+  const pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)
+  return el.clientWidth - pad
+}
+
 export function Ticker({ items, label }: { items: TickerItem[]; label: string }): JSX.Element | null {
   const stripRef = useRef<HTMLElement>(null)
-  const listRef = useRef<HTMLUListElement>(null)
+  const probeRef = useRef<HTMLUListElement>(null)
   const [overflows, setOverflows] = useState(false)
   const [focused, setFocused] = useState(false)
 
+  // Measured on a hidden nowrap probe, so the answer never depends on the visible layout mode.
   const measure = useCallback(() => {
     const strip = stripRef.current
-    const list = listRef.current
-    if (strip && list) setOverflows(list.scrollWidth > strip.clientWidth)
+    const probe = probeRef.current
+    if (strip && probe) setOverflows(probe.offsetWidth > contentWidth(strip))
   }, [])
 
   useLayoutEffect(() => {
     if (typeof ResizeObserver === 'undefined') return undefined
     const strip = stripRef.current
-    const list = listRef.current
-    if (!strip || !list) return undefined
+    const probe = probeRef.current
+    if (!strip || !probe) return undefined
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(strip)
-    observer.observe(list)
+    observer.observe(probe)
     return () => observer.disconnect()
-  }, [measure, items.length])
+  }, [measure, items])
 
   useLayoutEffect(() => {
     if (focused && stripRef.current) stripRef.current.scrollLeft = 0
@@ -98,9 +108,10 @@ export function Ticker({ items, label }: { items: TickerItem[]; label: string })
       }}
     >
       <div className="gx-ticker-track" style={style}>
-        <ItemList items={items} listRef={listRef} />
+        <ItemList items={items} />
         {live ? <ItemList items={items} copy /> : null}
       </div>
+      <ItemList items={items} copy probe listRef={probeRef} />
     </section>
   )
 }
