@@ -78,7 +78,7 @@ class Ctx:
         return (self.status.get(pid, {}).get("injury_status") or "").upper()
 
     def view(self, pid: str) -> S.PlayerView:
-        return svc.player_view(self.snap, self.snap.index[pid], self.state)
+        return svc.player_view(self.snap, self.snap.index[pid], self.state, preseason=self.base)
 
     def name(self, pid: str) -> str:
         return self.snap.players[self.snap.index[pid]].name

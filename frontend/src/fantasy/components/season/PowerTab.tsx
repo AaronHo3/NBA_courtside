@@ -4,6 +4,7 @@ import { categoryLabel, fmtNum, fmtPct, fmtSigned } from '../../lib/format'
 import { probabilityTone } from '../../lib/scale'
 import { useSeasonStore } from '../../store/seasonStore'
 import { Diverging, DivergingPair } from '../charts/Diverging'
+import { Leaderboard, type LeaderRow } from '../../../components/game/Leaderboard'
 import { Heatmap, type HeatLead } from '../charts/Heatmap'
 import { ChartFrame } from '../ui/ChartFrame'
 import { Icon } from '../ui/Icon'
@@ -58,9 +59,15 @@ export function PowerTab() {
     },
     { key: 'ir', label: 'IR', numeric: true, sortValue: (id) => byId.get(id)?.n_ir, render: (id) => String(byId.get(id)?.n_ir || '') },
   ]
+  const board: LeaderRow[] = [...overview.power]
+    .sort((x, y) => x.rank - y.rank)
+    .map((t) => ({ id: t.manager_id, rank: t.rank, name: t.name, value: `${fmtNum(t.expected_cats, 1)} cats`, movement: hasMovement ? overview.movement[t.manager_id] ?? 0 : undefined, mine: t.is_user }))
   const lowerNote = (higher: boolean) => (higher ? '' : ' · lower is better')
   return (
     <div className="stack power-tab">
+      <section className="power-board" data-testid="power-board" aria-label="Power leaderboard">
+        <Leaderboard rows={board} valueLabel="Expected categories per week" caption="Power leaderboard: teams by expected categories won per week" onSelect={setSelected} />
+      </section>
       <ChartFrame
         title="Power rankings"
         description="Expected categories won per week against the league-average opponent, over 600 simulated weeks with common random numbers. Each cell is the chance of winning that category. Click a header to sort; pick a team to compare it with yours."

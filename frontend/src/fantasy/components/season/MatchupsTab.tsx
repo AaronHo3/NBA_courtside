@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { MatchupPairView } from '../../api/types'
+import { Scoreboard } from '../../../components/game/Scoreboard'
+import { scoreboardFromMatchup } from '../../lib/scoreboardData'
 import { useSeasonStore } from '../../store/seasonStore'
 import { Icon } from '../ui/Icon'
 import { EmptyState } from '../ui/States'
@@ -11,7 +13,7 @@ import { RosterMoves } from './RosterMoves'
 const key = (m: MatchupPairView) => `${m.period}:${m.home_manager_id}`
 const PERIODS = Array.from({ length: 22 }, (_, i) => i + 1)
 
-/** The featured card is mine by default; the other pairings are a compact list, and clicking one swaps it into the main frame. */
+/** The featured pairing is mine by default (a jumbotron above its detail card); the other pairings are scoreboard tiles, and clicking one swaps it into the main frame. */
 export function MatchupsTab({ sessionId, userId }: { sessionId: string; userId: string }) {
   const overview = useSeasonStore((s) => s.overview)
   const results = useSeasonStore((s) => s.results)
@@ -39,12 +41,10 @@ export function MatchupsTab({ sessionId, userId }: { sessionId: string; userId: 
   const mine = overview.matchups.find((m) => m.home_manager_id === userId || m.away_manager_id === userId) ?? null
   const featured = overview.matchups.find((m) => key(m) === selectedKey) ?? mine ?? overview.matchups[0] ?? null
   const others = overview.matchups.filter((m) => m !== featured)
-  const label = (m: MatchupPairView) => {
-    const home = overview.manager_names[m.home_manager_id] ?? m.home_manager_id
-    return m.away_manager_id ? `${home} vs ${overview.manager_names[m.away_manager_id] ?? m.away_manager_id}` : `${home} (bye)`
-  }
   const actualFor = (m: MatchupPairView) =>
     results && results.period === m.period ? results.results.find((r) => r.home.manager_id === m.home_manager_id || r.away?.manager_id === m.home_manager_id) ?? null : null
+  const board = (m: MatchupPairView) =>
+    scoreboardFromMatchup(m, actualFor(m), (id) => overview.manager_names[id] ?? id, userId, overview.league_categories)
   return (
     <div className="stack">
       <div className="filter-bar">
@@ -77,6 +77,8 @@ export function MatchupsTab({ sessionId, userId }: { sessionId: string; userId: 
       </div>
       {featured ? (
         <div data-testid="featured-matchup" className="featured">
+          {/* No category rows here: MatchupCard below already shows them (projected bars, actual totals). */}
+          <Scoreboard variant="jumbotron" {...board(featured)} rows={undefined} />
           <MatchupCard pair={featured} names={overview.manager_names} categories={overview.league_categories} userId={userId} actual={actualFor(featured)} />
         </div>
       ) : (
@@ -86,26 +88,11 @@ export function MatchupsTab({ sessionId, userId }: { sessionId: string; userId: 
         <>
           <div className="section-title">
             <h2>Other matchups</h2>
-            <span className="muted">favourite and its win chance · click one to feature it</span>
+            <span className="muted">click one to feature it</span>
           </div>
-          <div className="matchup-list" data-testid="other-matchups">
+          <div className="gx-grid matchup-tiles" data-testid="other-matchups">
             {others.map((m) => (
-              <div
-                key={key(m)}
-                role="button"
-                tabIndex={0}
-                aria-label={`Feature ${label(m)}`}
-                className="matchup-pick"
-                onClick={() => setSelectedKey(key(m))}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    setSelectedKey(key(m))
-                  }
-                }}
-              >
-                <MatchupCard pair={m} names={overview.manager_names} categories={overview.league_categories} userId={userId} compact />
-              </div>
+              <Scoreboard key={key(m)} variant="tile" {...board(m)} onOpen={() => setSelectedKey(key(m))} />
             ))}
           </div>
         </>

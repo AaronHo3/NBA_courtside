@@ -368,7 +368,7 @@ details.engine summary {
 .recent-list > li.mine:first-child {
   animation: none;
 }
-button,
+button:where(:not([class*="gx-"])),
 .segmented button,
 .tabs button,
 .picker-row,

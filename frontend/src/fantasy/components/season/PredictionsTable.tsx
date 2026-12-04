@@ -2,6 +2,7 @@ import type { PredictionsResponse } from '../../api/types'
 import { fmtDate, fmtNum, fmtPct } from '../../lib/format'
 import { Badge } from '../common/Badge'
 import { StatCard, StatRow } from '../ui/StatCard'
+import { TrackStrip } from './TrackStrip'
 
 interface PredictionsTableProps {
   body: PredictionsResponse
@@ -26,6 +27,7 @@ export function PredictionsTable({ body, names, userId }: PredictionsTableProps)
         <StatCard label="Brier score" value={hasBrier ? fmtNum(s.brier, 3) : '—'} detail="0.25 = coin flip, lower is better" />
         <StatCard label="Matchups projected" value={s.n_predicted} detail="frozen when each week starts" />
       </StatRow>
+      <TrackStrip predictions={body.predictions} names={names} />
       <div className="table-wrap tall">
         <table className="grid" aria-label="Projection track record">
           <thead>

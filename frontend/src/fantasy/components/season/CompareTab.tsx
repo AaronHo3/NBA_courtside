@@ -1,10 +1,12 @@
 import { api as defaultApi, type ApiClient } from '../../api/client'
-import type { ActualLineView, ComparePlayerView, SeasonCompareResponse } from '../../api/types'
+import type { ActualLineView, CategoryDef, ComparePlayerView, SeasonCompareResponse } from '../../api/types'
 import { categoryLabel, fmtNum, fmtRate, fmtSigned } from '../../lib/format'
 import { replaceHashQuery, useHashQuery } from '../../lib/hashQuery'
 import { useInsight } from '../../lib/useInsight'
 import { useDraftStore } from '../../store/draftStore'
 import { useSeasonStore } from '../../store/seasonStore'
+import { PlayerCard } from '../../../components/game/PlayerCard'
+import { fantasyCardProps } from '../../lib/cardProps'
 import { PlayerIdentity } from '../ui/PlayerIdentity'
 import { EmptyState, ErrorState, LoadingState } from '../ui/States'
 import { PlayerSearch } from './PlayerSearch'
@@ -65,17 +67,72 @@ function lineCells(line: ActualLineView | null | undefined) {
   )
 }
 
+const signed = (v: number) => fmtSigned(v, 2)
+
+/** Need-weighted per-game value for one category: z × the weight your team's rank puts on it. */
+function weighted(p: ComparePlayerView, r: SeasonCompareResponse, k: string): number {
+  return (p.z[k] ?? 0) * (r.needs.weights[k] ?? 1)
+}
+
+function sideClass(mine: number, theirs: number): string {
+  return mine > theirs ? 'gx-lead' : mine < theirs ? 'gx-trail' : ''
+}
+
+/** Opposing bars per category, sized by need-weighted value on one shared scale; the leader side is teal, the other coral. */
+function VsBars({ r, a, b, cats }: { r: SeasonCompareResponse; a: ComparePlayerView; b: ComparePlayerView; cats: CategoryDef[] }) {
+  const rows = r.keys.map((k) => ({ k, va: weighted(a, r, k), vb: weighted(b, r, k) }))
+  const scale = Math.max(0.0001, ...rows.flatMap((x) => [Math.abs(x.va), Math.abs(x.vb)]))
+  const pct = (v: number) => `${(Math.abs(v) / scale) * 100}%`
+  const weak = new Set(r.needs.weak)
+  return (
+    <ul className="vs-bars" aria-label="Need-weighted value by category">
+      {rows.map(({ k, va, vb }) => (
+        <li key={k} className="vs-row" data-testid={`vs-row-${k}`} aria-label={`${categoryLabel(k, cats)}: ${a.player.name} ${signed(va)}, ${b.player.name} ${signed(vb)}`}>
+          <span className="vs-val vs-val-a gx-digits" aria-hidden="true">{signed(va)}</span>
+          <span className="vs-track vs-track-a" aria-hidden="true">
+            <span data-testid={`vs-bar-${k}-a`} className={`vs-bar ${sideClass(va, vb)}${va < 0 ? ' vs-neg' : ''}`} style={{ width: pct(va) }} />
+          </span>
+          <span className="vs-cat" aria-hidden="true">
+            {categoryLabel(k, cats)}
+            {weak.has(k) && <span className="vs-need">need</span>}
+          </span>
+          <span className="vs-track vs-track-b" aria-hidden="true">
+            <span data-testid={`vs-bar-${k}-b`} className={`vs-bar ${sideClass(vb, va)}${vb < 0 ? ' vs-neg' : ''}`} style={{ width: pct(vb) }} />
+          </span>
+          <span className="vs-val vs-val-b gx-digits" aria-hidden="true">{signed(vb)}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function Comparison({ r }: { r: SeasonCompareResponse }) {
   const overview = useSeasonStore((s) => s.overview)
   const names = overview?.manager_names ?? {}
   const cats = overview?.league_categories
   const [pa, pb] = r.players
   const weak = new Set(r.needs.weak)
+  const openDrawer = useDraftStore((s) => s.openDrawer)
+  const card = (p: ComparePlayerView) => (
+    <PlayerCard
+      {...fantasyCardProps(p.player)}
+      owner={owner(p, names)}
+      stats={[{ label: 'For your team', value: fmtSigned(p.need_value, 2) }]}
+      onOpen={() => openDrawer(p.player.player_id)}
+    />
+  )
   return (
     <>
       <p className="compare-verdict" data-testid="compare-verdict">
         {r.verdict}
       </p>
+      <div className="vs-cards">
+        {card(pa)}
+        <span className="vs-badge" aria-hidden="true">VS</span>
+        {card(pb)}
+      </div>
+      <VsBars r={r} a={pa} b={pb} cats={cats ?? []} />
+      <p className="muted vs-caption">Bar length is the size of the value; faded bars are negative.</p>
       <div className="table-wrap">
         <table className="grid" aria-label="Value">
           <thead>

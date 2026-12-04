@@ -55,6 +55,16 @@ def test_compare_two_players_on_the_team_needs(client, season, monkeypatch):
     assert a["player"]["name"] in body["verdict"] or b["player"]["name"] in body["verdict"]
 
 
+def test_compare_players_carry_ovr(client, season):
+    sid = season
+    mine, fa = roster_and_free_agent(client, sid)
+    body = client.get(f"/api/sessions/{sid}/season/compare", params={"a": fa, "b": mine}).json()
+    for entry in body["players"]:
+        p = entry["player"]
+        assert 40 <= p["ovr"] <= 99 and p["tier"]
+        assert isinstance(p["ovr_preseason"], int)
+
+
 def test_compare_rejects_unknown_and_identical_players(client, season):
     mine, _ = roster_and_free_agent(client, season)
     url = f"/api/sessions/{season}/season/compare"

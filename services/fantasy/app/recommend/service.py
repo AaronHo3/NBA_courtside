@@ -12,6 +12,7 @@ from app.draft.events import DraftState
 from app.engine.categories import PRIM_IDX, PRIMITIVES, category_values, totals
 from app.engine.layer_a import Candidate, LayerAResult, RankingContext, rank_layer_a, standardized
 from app.engine.lineup import evaluate_roster, roster_slots
+from app.engine.rating import ratings
 from app.league.config import CategoryKind, LeagueConfig
 from app.league.strategy import Strategy
 from app.projections.snapshot import Snapshot
@@ -35,14 +36,23 @@ def per_game_dict(snap: Snapshot, i: int) -> dict[str, float]:
     return {k: round(float(snap.per_game[i, PRIM_IDX[k]]), 3) for k in PRIMITIVES}
 
 
-def player_view(snap: Snapshot, i: int, state: DraftState | None = None) -> S.PlayerView:
+def player_view(
+    snap: Snapshot, i: int, state: DraftState | None = None, preseason: Snapshot | None = None
+) -> S.PlayerView:
     p = snap.players[i]
     drafted_by, overall = None, None
+    ovr = tier = ovr_pre = None
     if state is not None:
         for rec in state.picks.values():
             if rec.player_id == p.player_id:
                 drafted_by, overall = rec.manager_id, rec.overall
                 break
+        own = ratings(snap, state.league).get(p.player_id)
+        if own is not None:
+            ovr, tier = own.ovr, own.tier
+        if preseason is not None:
+            pre = ratings(preseason, state.league).get(p.player_id)
+            ovr_pre = pre.ovr if pre is not None else None
     adp, rank = float(snap.adp[i]), float(snap.rank[i])
     return S.PlayerView(
         player_id=p.player_id,
@@ -64,6 +74,9 @@ def player_view(snap: Snapshot, i: int, state: DraftState | None = None) -> S.Pl
         per_game_sd={k: round(float(snap.per_game_sd[i, PRIM_IDX[k]]), 3) for k in PRIMITIVES},
         drafted_by=drafted_by,
         drafted_overall=overall,
+        ovr=ovr,
+        tier=tier,
+        ovr_preseason=ovr_pre,
     )
 
 

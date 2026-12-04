@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useViewMode, ViewToggle } from '../../components/game/ViewToggle'
 import { api } from '../api/client'
 import type { PerformerRow, PerformersResponse } from '../api/types'
 import { Diverging } from '../components/charts/Diverging'
 import { Heatmap } from '../components/charts/Heatmap'
 import { Scatter } from '../components/charts/Scatter'
+import { PerformerCards } from '../components/performers/PerformerCards'
+import { PerformerDrawer } from '../components/performers/PerformerDrawer'
 import { Explainer } from '../components/performers/Explainer'
 import { type BackLink, FeatureCard } from '../components/performers/FeatureCards'
 import { PerformerTable, type Metric, type MoveTags } from '../components/performers/PerformerTable'
@@ -55,6 +58,7 @@ export function PerformersScreen() {
   const [metric, setMetric] = useState<Metric>('contribution')
   const [unit, setUnit] = useState<Unit>('total')
   const perGame = unit === 'per_game'
+  const [view, setView] = useViewMode('performers', 'cards')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [data, setData] = useState<PerformersResponse | null>(null)
@@ -117,6 +121,7 @@ export function PerformersScreen() {
   const totalExpected = withBaseline.reduce((a, r) => a + (r.expected_contribution ?? 0), 0)
   const totalOver = withBaseline.reduce((a, r) => a + (r.over_expected ?? 0), 0)
   const totalGames = data ? data.contributors.reduce((a, r) => a + r.games, 0) : 0
+  const openRow = openId && data ? data.contributors.find((r) => r.player.player_id === openId) ?? null : null
   const select = (id: string) => {
     setSelectedId(id)
     setOpenId(id)
@@ -355,20 +360,33 @@ export function PerformersScreen() {
           <section className="panel" aria-label="All players" data-testid="performers-table">
             <div className="panel-head">
               <h2>
-                All players <UnitChip perGame={perGame} />
+                {/* Cards show OVR and per-game stats whatever the unit, so the unit chip belongs to the list only. */}
+                All players {view === 'list' && <UnitChip perGame={perGame} />}
               </h2>
-              <Segmented<Metric>
-                variant="pill"
-                label="Ranking"
-                value={metric}
-                onChange={setMetric}
-                options={[
-                  { id: 'contribution', label: 'By contribution' },
-                  { id: 'over_expected', label: 'By performance vs expected' },
-                ]}
-              />
+              <div className="panel-head__tools">
+                {view === 'list' && (
+                  <Segmented<Metric>
+                    variant="pill"
+                    label="Ranking"
+                    value={metric}
+                    onChange={setMetric}
+                    options={[
+                      { id: 'contribution', label: 'By contribution' },
+                      { id: 'over_expected', label: 'By performance vs expected' },
+                    ]}
+                  />
+                )}
+                <ViewToggle mode={view} onChange={setView} />
+              </div>
             </div>
-            <PerformerTable rows={rows} metric={metric} selectedId={selectedId} onSelect={setSelectedId} openId={openId} onOpenChange={setOpenId} categories={data.categories} moves={moveTags} perGame={perGame} back={back} />
+            {view === 'cards' ? (
+              <>
+                <PerformerCards rows={data.contributors} categories={data.categories} owner={managerId === state.league.user_manager_id ? 'yours' : teamName} moves={moveTags} selectedId={selectedId} onOpen={select} />
+                {openRow && <PerformerDrawer row={openRow} onClose={() => setOpenId(null)} categories={data.categories} back={back} />}
+              </>
+            ) : (
+              <PerformerTable rows={rows} metric={metric} selectedId={selectedId} onSelect={setSelectedId} openId={openId} onOpenChange={setOpenId} categories={data.categories} moves={moveTags} perGame={perGame} back={back} />
+            )}
             {nMoves > 0 && (
               <p className="table-note">
                 <span className="badge ok">added wk N</span> and <span className="badge error">dropped wk N</span> mark this team's roster moves {scope === 'week' ? 'this week' : 'this season'}; a dropped player keeps the games he played while rostered.

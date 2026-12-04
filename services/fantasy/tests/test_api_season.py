@@ -554,6 +554,38 @@ def test_free_agents_endpoint_excludes_owned(client, complete_session):
     assert any(it["player"]["player_id"] == first["player"]["player_id"] for it in q["items"])
 
 
+def test_free_agents_carry_ovr_and_preseason(client, complete_session):
+    from app.engine.rating import TIERS
+
+    sid = complete_session
+    linked_and_synced(client, sid, week1())
+    items = client.get(f"/api/sessions/{sid}/season/free-agents", params={"limit": 15}).json()["items"]
+    tiers = {name for _, name in TIERS}
+    assert items
+    for it in items:
+        p = it["player"]
+        assert 40 <= p["ovr"] <= 99 and p["tier"] in tiers
+        assert isinstance(p["ovr_preseason"], int) and 40 <= p["ovr_preseason"] <= 99
+
+
+def test_ovr_preseason_none_when_missing():
+    from types import SimpleNamespace
+
+    from app.demo.generate import generate_demo_snapshot
+    from app.league.config import demo_league_config
+    from app.recommend.service import player_view
+
+    snap, pre = generate_demo_snapshot(n_players=80), generate_demo_snapshot(n_players=60)
+    state = SimpleNamespace(league=demo_league_config(), picks={})
+    i = 70
+    assert snap.players[i].player_id not in pre.index
+    view = player_view(snap, i, state, preseason=pre)
+    assert view.ovr is not None and view.tier is not None and view.ovr_preseason is None
+    assert player_view(snap, 0, state, preseason=pre).ovr_preseason is not None
+    bare = player_view(snap, 0)
+    assert bare.ovr is None and bare.tier is None and bare.ovr_preseason is None
+
+
 def test_free_agents_endpoint_returns_drop_z_on_the_add_scale(client, complete_session):
     sid = complete_session
     linked_and_synced(client, sid, week1())
@@ -1253,3 +1285,48 @@ def test_league_performers_one_row_per_player_with_every_owner_counted(client, c
     assert week["scope"] == "week" and next(x for x in week["rows"] if x["player"]["player_id"] == traded)["games"] == 2
     empty = client.get(f"/api/sessions/{sid}/season/performers/league", params={"period": 5}).json()
     assert empty["rows"] == [] and any("no ESPN box scores" in n for n in empty["notes"])
+
+
+def test_performers_and_moves_rate_in_season_with_session_as_preseason(client, complete_session, monkeypatch):
+    """DEC-39: performers, league performers and roster moves rate players like every other season page:
+    on the in-season snapshot, with the session snapshot as ``ovr_preseason``."""
+    from app.engine.rating import ratings
+    from app.season import service as season
+
+    sid = complete_session
+    install_fakes(client, league_from_state(client, sid, matchups=week1()))
+    link(client, sid)
+    st = client.get(f"/api/sessions/{sid}/state").json()
+    install_boxscore(client, {1: boxscore_from_state(client, sid, 1, games=3)})
+    assert client.post(f"/api/sessions/{sid}/espn/sync", json={}).status_code == 200
+    client.app.state.ctx.store.append(
+        sid,
+        EventType.roster_changed,
+        {
+            "moves": [{"manager_id": "m01", "added": [demo(600)], "dropped": [st["current_rosters"]["m01"][0]]}],
+            "effective_at": "2026-10-23T05:24:59+00:00",
+        },
+        source="espn",
+    )
+    ctx = client.app.state.ctx
+    meta, state = season._session(ctx, sid)
+    base = season._snapshot(ctx, meta)
+    # an in-season snapshot whose values are reversed, so its ratings differ from the session's
+    shifted = replace(base, snapshot_id=base.snapshot_id + "-inseason", per_game=base.per_game[::-1].copy())
+    real = season.in_season
+    monkeypatch.setattr(season, "in_season", lambda c, s, snap: replace(real(c, s, snap), snap=shifted))
+    now, pre = ratings(shifted, state.league), ratings(base, state.league)
+    assert any(now[p].ovr != pre[p].ovr for p in now)
+
+    def check(views):
+        assert views
+        for v in views:
+            pid = v["player_id"]
+            assert (v["ovr"], v["tier"], v["ovr_preseason"]) == (now[pid].ovr, now[pid].tier, pre[pid].ovr)
+
+    team = client.get(f"/api/sessions/{sid}/season/performers", params={"manager_id": "m01"}).json()
+    check([x["player"] for x in team["contributors"] + team["overperformers"]])
+    league = client.get(f"/api/sessions/{sid}/season/performers/league").json()
+    check([x["player"] for x in league["rows"]])
+    moves = client.get(f"/api/sessions/{sid}/season/moves").json()
+    check([m["player"] for m in moves["moves"]])

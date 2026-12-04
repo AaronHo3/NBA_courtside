@@ -1,4 +1,8 @@
 import { useEffect } from 'react'
+import { Scoreboard } from '../../../components/game/Scoreboard'
+import { ViewToggle, useViewMode } from '../../../components/game/ViewToggle'
+import type { MatchupPairView, WeekResultView } from '../../api/types'
+import { scoreboardFromMatchup } from '../../lib/scoreboardData'
 import { categoryLabel, fmtCategoryValue, fmtNum, fmtPct } from '../../lib/format'
 import { useSeasonStore } from '../../store/seasonStore'
 import { Icon } from '../ui/Icon'
@@ -7,7 +11,7 @@ import { EmptyState, ErrorState } from '../ui/States'
 const PERIODS = Array.from({ length: 22 }, (_, i) => i + 1)
 
 /** ESPN's actual category totals per pairing, with the model's pre-week odds underneath in a visibly different style. */
-export function ResultsTab({ sessionId }: { sessionId: string }) {
+export function ResultsTab({ sessionId, userId }: { sessionId: string; userId: string }) {
   const overview = useSeasonStore((s) => s.overview)
   const period = useSeasonStore((s) => s.period)
   const results = useSeasonStore((s) => s.results)
@@ -19,10 +23,18 @@ export function ResultsTab({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     void loadResults(sessionId, p)
   }, [sessionId, p, loadResults])
+  const [view, setView] = useViewMode('results', 'cards')
   if (!overview) return null
   const cats = overview.league_categories
   const names = overview.manager_names
   const projected = new Map((results?.projected ?? []).map((m) => [`${m.home_manager_id}|${m.away_manager_id ?? ''}`, m.odds]))
+  const pairFor = (r: WeekResultView): MatchupPairView =>
+    results?.projected.find((m) => m.home_manager_id === r.home.manager_id || (r.away !== null && m.home_manager_id === r.away.manager_id)) ?? {
+      period: results?.period ?? p,
+      home_manager_id: r.home.manager_id,
+      away_manager_id: r.away?.manager_id ?? null,
+      odds: null,
+    }
   return (
     <div className="stack">
       <div className="filter-bar">
@@ -47,11 +59,19 @@ export function ResultsTab({ sessionId }: { sessionId: string }) {
             <span className="swatch projected" aria-hidden="true" /> projected before the week
           </span>
         </span>
+        <ViewToggle mode={view} onChange={setView} />
         <span className="status">{status === 'loading' ? 'Loading…' : ''}</span>
       </div>
       {error && <ErrorState title="Could not load results">{error}</ErrorState>}
+      {view === 'cards' && results && results.results.length > 0 && (
+        <div className="gx-grid matchup-tiles" data-testid="result-tiles">
+          {results.results.map((r) => (
+            <Scoreboard key={`${r.home.manager_id}-${r.away?.manager_id ?? 'bye'}`} variant="tile" {...scoreboardFromMatchup(pairFor(r), r, (id) => names[id] ?? id, userId, cats)} />
+          ))}
+        </div>
+      )}
       <div className="results-grid">
-        {results?.results.map((r) => {
+        {view === 'list' && results?.results.map((r) => {
           const odds = projected.get(`${r.home.manager_id}|${r.away?.manager_id ?? ''}`)
           return (
             <div key={`${r.home.manager_id}-${r.away?.manager_id ?? 'bye'}`} className="table-wrap result-card">

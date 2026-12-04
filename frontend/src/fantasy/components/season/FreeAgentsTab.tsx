@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import type { ActualsScope, FreeAgentView, Strategy } from '../../api/types'
-import { fmtNum, PRIMITIVE_POSITIONS } from '../../lib/format'
+import { type CardStat } from '../../../components/game/PlayerCard'
+import { useViewMode, ViewToggle } from '../../../components/game/ViewToggle'
+import type { ActualsScope, CategoryDef, FreeAgentView, Strategy } from '../../api/types'
+import { categoryLabel, fmtCategoryValue, fmtNum, PRIMITIVE_POSITIONS } from '../../lib/format'
 import { readHashQuery, setHashQuery } from '../../lib/hashQuery'
 import { useDraftStore } from '../../store/draftStore'
 import { useSeasonStore } from '../../store/seasonStore'
@@ -9,6 +11,7 @@ import { Icon } from '../ui/Icon'
 import { Segmented } from '../ui/Segmented'
 import { EmptyState, ErrorState } from '../ui/States'
 import { FreeAgentsSkeleton, FreeAgentsTable } from './FreeAgentsTable'
+import { PlayerCardGrid } from './PlayerCardGrid'
 import { SwapPanel } from './SwapPanel'
 
 type RankBy = 'projection' | 'actual-week' | 'actual-season'
@@ -19,6 +22,16 @@ const RANKS: Array<{ id: RankBy; label: string }> = [
 ]
 const DEBOUNCE_MS = 150
 const DAY_MS = 86_400_000
+const CARD_STATS = 3
+
+/** The three categories this player helps in most (highest z), shown as his per-game numbers. */
+function topCategoryStats(f: FreeAgentView, categories: CategoryDef[]): CardStat[] {
+  return Object.entries(f.z)
+    .filter(([key]) => categories.some((c) => c.key === key) && f.player.per_game?.[key] != null)
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, CARD_STATS)
+    .map(([key]) => ({ label: categoryLabel(key, categories), value: fmtCategoryValue(key, f.player.per_game[key]) }))
+}
 
 const rankFromHash = (): RankBy => {
   const r = readHashQuery(window.location.hash).rank
@@ -49,6 +62,7 @@ export function FreeAgentsTab({ sessionId }: { sessionId: string }) {
   const openDrawer = useDraftStore((s) => s.openDrawer)
   const strategy = useDraftStore((s) => s.state?.strategy ?? null)
   const setStrategy = useDraftStore((s) => s.setStrategy)
+  const [view, setView] = useViewMode('free-agents', 'list')
   const [q, setQ] = useState('')
   const [position, setPosition] = useState('')
   const [hideOut, setHideOut] = useState(true)
@@ -134,6 +148,7 @@ export function FreeAgentsTab({ sessionId }: { sessionId: string }) {
             <Icon name="close" size={12} /> Reset filters
           </button>
         )}
+        <ViewToggle mode={view} onChange={setView} />
         <span className={`fa-logs${stale ? ' stale' : ''}`} data-testid="fa-logs" data-stale={stale}>
           <span data-testid="logs-status" title={hasLogs ? `NBA game logs through ${gameLogs?.max_game_date ?? '—'}` : 'No game logs stored yet'}>
             <Freshness label="Game logs" at={gameLogs?.fetched_at ?? null} detail={hasLogs ? `through ${gameLogs?.max_game_date ?? '—'}${stale ? ' · stale' : ''}` : undefined} />
@@ -180,13 +195,17 @@ export function FreeAgentsTab({ sessionId }: { sessionId: string }) {
               {statusText}
               {actualMode ? ' · ranked by actual value' : ' · ranked by value against your roster'}
             </span>
-            {!actualMode && (
+            {!actualMode && view === 'list' && (
               <button type="button" className="small ghost" aria-pressed={advanced} onClick={() => setAdvanced((a) => !a)} data-testid="fa-advanced">
                 <Icon name="list" size={12} /> Advanced table
               </button>
             )}
           </div>
-          <FreeAgentsTable items={visible} categories={cats} selectedId={selected?.player.player_id ?? null} onSelect={select} onOpen={(id) => openDrawer(id)} mode={actualMode ? 'actual' : 'projection'} actuals={actualsMeta} advanced={advanced} />
+          {view === 'cards' ? (
+            <PlayerCardGrid items={visible.map((f) => ({ player: f.player, owner: 'free agent', stats: topCategoryStats(f, cats) }))} onOpen={select} selectedId={selected?.player.player_id ?? null} label="Free agents" />
+          ) : (
+            <FreeAgentsTable items={visible} categories={cats} selectedId={selected?.player.player_id ?? null} onSelect={select} onOpen={(id) => openDrawer(id)} mode={actualMode ? 'actual' : 'projection'} actuals={actualsMeta} advanced={advanced} />
+          )}
         </div>
       )}
       {selected && overview && (

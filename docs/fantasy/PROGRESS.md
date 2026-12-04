@@ -278,3 +278,7 @@ Real data: `make refresh && make build-snapshot`. Ports 8000/5173 may be busy on
   current owner plus ownership stints);
   `LeaguePlayersTab` reuses `PerformerTable` with a fantasy-team column and per-team row tints
   toggled from a legend (`lib/managerColors.ts`). Tests: API, store, table, tab, nav, colours, e2e.
+- 2026-12-04: game-UI phase 1-2 done: shared game components (PlayerCard, ViewToggle, rating tiers),
+  fantasy OVR and tier on every card, My league tabs (Matchups, Today, Power, Free agents, Results,
+  All players) as scoreboards and card grids with a Cards/List toggle, and Performers as a squad of
+  player cards (default Cards; the table is the List view, charts and key-player cards unchanged).

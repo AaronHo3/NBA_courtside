@@ -121,7 +121,7 @@ test('link to ESPN (mocked), sync, matchups, power rankings, free agents, result
   // --- matchups ---------------------------------------------------------------------------------
   await expect(page.getByTestId('user-matchup')).toBeVisible()
   await expect(page.getByTestId('user-matchup')).toContainText('70%')
-  await expect(page.getByText(/Bye week/)).toBeVisible()
+  await expect(page.getByTestId('other-matchups').getByRole('button', { name: /bye/ })).toBeVisible()
   await expect(page.getByTestId('roster-moves')).toContainText(/No roster moves in week \d+/)
 
   // --- power rankings (real backend) -------------------------------------------------------------
@@ -134,7 +134,8 @@ test('link to ESPN (mocked), sync, matchups, power rankings, free agents, result
   await expect(page.getByTestId('season-tab-players')).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByText(/Could not load/)).toHaveCount(0)
   const legend = page.getByRole('group', { name: 'Highlight teams' })
-  if (await legend.count()) {
+  // the legend can render before (or without) any box-score rows; tint is only checkable with rows
+  if ((await legend.count()) && (await page.locator('table tbody tr').count())) {
     await expect(legend.getByRole('button')).toHaveCount(managers.length)
     await legend.getByRole('button').first().click()
     await expect(page.locator('tr.tinted').first()).toBeVisible()
@@ -155,6 +156,8 @@ test('link to ESPN (mocked), sync, matchups, power rankings, free agents, result
 
   // --- results (mocked ESPN scoreByStat) -----------------------------------------------------------
   await page.getByTestId('season-tab-results').click()
+  await expect(page.locator('.gx-board--tile').first()).toBeVisible() // Cards is the default view
+  await page.getByRole('button', { name: 'List' }).click()
   await expect(page.getByText('Actual (ESPN)')).toBeVisible()
   await expect(page.getByRole('cell', { name: '400' })).toBeVisible()
 

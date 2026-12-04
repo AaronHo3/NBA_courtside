@@ -1,11 +1,16 @@
 import { type CSSProperties, useEffect, useMemo, useState } from 'react'
 import type { LeaguePerformerRow } from '../../api/types'
+import { type CardStat } from '../../../components/game/PlayerCard'
+import { useViewMode, ViewToggle } from '../../../components/game/ViewToggle'
+import { fmtNum } from '../../lib/format'
 import { managerColors } from '../../lib/managerColors'
 import { useSeasonStore } from '../../store/seasonStore'
+import { PerformerDrawer } from '../performers/PerformerDrawer'
 import { PerformerTable, type RowTeam } from '../performers/PerformerTable'
 import { Icon } from '../ui/Icon'
 import { Segmented } from '../ui/Segmented'
 import { EmptyState, ErrorState, LoadingState } from '../ui/States'
+import { PlayerCardGrid } from './PlayerCardGrid'
 
 type Scope = 'week' | 'season'
 type Unit = 'total' | 'per_game'
@@ -21,6 +26,12 @@ function ownerHistory(r: LeaguePerformerRow, nameOf: (id: string) => string): Pi
   return { detail: stints.join(' · '), title: `${r.games} games counted: ${games}` }
 }
 
+const cardStats = (r: LeaguePerformerRow): CardStat[] => [
+  { label: 'Value/g', value: fmtNum(r.contribution_per_game, 1) },
+  { label: 'GP', value: String(r.games) },
+  { label: 'MIN', value: fmtNum(r.games > 0 ? r.minutes / r.games : null, 0) },
+]
+
 const UNIT_CAPTION = 'Units: category standard deviations × games (one unit ≈ one average starter-game in one category). Same numbers as the Performers page.'
 
 /** Every rostered player in the league on one contribution ranking, with each row's fantasy team; pick teams to colour their rows. */
@@ -29,6 +40,8 @@ export function LeaguePlayersTab({ sessionId }: { sessionId: string }) {
   const status = useSeasonStore((s) => s.leaguePerformersStatus)
   const error = useSeasonStore((s) => s.leaguePerformersError)
   const load = useSeasonStore((s) => s.loadLeaguePerformers)
+  const [view, setView] = useViewMode('league-players', 'list')
+  const [openId, setOpenId] = useState<string | null>(null)
   const [scope, setScope] = useState<Scope>('week')
   const [period, setPeriod] = useState<number | null>(null)
   const [unit, setUnit] = useState<Unit>('total')
@@ -58,6 +71,8 @@ export function LeaguePlayersTab({ sessionId }: { sessionId: string }) {
       return next
     })
   const nameOf = (id: string) => (id === data?.user_manager_id ? 'you' : managers[id] ?? id)
+  const ownerLine = (r: LeaguePerformerRow) => (r.owner_id === null ? 'free agent' : r.owner_id === data?.user_manager_id ? 'yours' : team(r).name)
+  const openRow = openId ? rows.find((r) => r.player.player_id === openId) ?? null : null
   const team = (r: LeaguePerformerRow): RowTeam => ({
     id: r.owner_id,
     name: r.owner_id ? managers[r.owner_id] ?? r.owner_id : 'Free agent',
@@ -94,6 +109,7 @@ export function LeaguePlayersTab({ sessionId }: { sessionId: string }) {
             </select>
           </span>
         )}
+        {view === 'list' && (
         <Segmented<Unit>
           variant="pill"
           label="Units"
@@ -104,9 +120,11 @@ export function LeaguePlayersTab({ sessionId }: { sessionId: string }) {
             { id: 'per_game', label: 'Per game', testId: 'lp-unit-per-game' },
           ]}
         />
+        )}
+        <ViewToggle mode={view} onChange={setView} />
         <span className="status">{status === 'loading' ? 'Loading…' : data ? `Source: ${data.source}` : ''}</span>
       </div>
-      {managerIds.length > 0 && (
+      {view === 'list' && managerIds.length > 0 && (
         <div className="team-legend-bar">
           <div className="team-legend" role="group" aria-label="Highlight teams">
             {managerIds.map((id) => {
@@ -135,7 +153,14 @@ export function LeaguePlayersTab({ sessionId }: { sessionId: string }) {
       {data && inSync && rows.length === 0 && <EmptyState title="No box scores for this selection yet">{data.notes.join(' ') || 'Sync the league after games have been played; weekly stats fill in as ESPN applies them.'}</EmptyState>}
       {data && rows.length > 0 && (
         <>
-          <PerformerTable rows={rows} metric="contribution" categories={data.categories} perGame={perGame} team={team} bothUnits />
+          {view === 'cards' ? (
+            <>
+              <PlayerCardGrid items={rows.map((r) => ({ player: r.player, owner: ownerLine(r), stats: cardStats(r) }))} onOpen={setOpenId} label="All players" />
+              {openRow && <PerformerDrawer row={openRow} onClose={() => setOpenId(null)} categories={data.categories} />}
+            </>
+          ) : (
+            <PerformerTable rows={rows} metric="contribution" categories={data.categories} perGame={perGame} team={team} bothUnits />
+          )}
           <p className="table-note">
             Rank is by contribution across the whole league{perGame ? ', shown per game played' : ''}. {UNIT_CAPTION} Every game that counted for any team is included; a player who changed hands shows his current team with the earlier stints underneath. Games played while on waivers are not in ESPN's box scores.
           </p>

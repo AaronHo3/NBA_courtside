@@ -1864,6 +1864,12 @@ export interface components {
             drafted_by?: string | null;
             /** Drafted Overall */
             drafted_overall?: number | null;
+            /** Ovr */
+            ovr?: number | null;
+            /** Tier */
+            tier?: string | null;
+            /** Ovr Preseason */
+            ovr_preseason?: number | null;
         };
         /** PredictionSummary */
         PredictionSummary: {

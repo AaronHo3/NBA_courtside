@@ -262,6 +262,13 @@ sidebar link, true (instead of synthesised) italics for the `open` slot labels b
 font link now includes IBM Plex Sans Italic, and anti-aliasing of text inside native `<select>`
 controls. The CSV templates, session export/import, ESPN link and sync, season, performers and
 recap screens keep their Playwright coverage in `frontend/e2e/fantasy`.
+- Note (2026-12-04, game UI): the shared game components (`src/components/game`, `gx-` classes) are
+  unlayered and render inside `.fantasy-root`, where the prefixed fantasy element rules
+  (`.fantasy-root button`, `p`, …) would otherwise outrank them. Those element rules therefore exclude
+  `gx-` classes with a zero-specificity guard, e.g. `button:where(:not([class*="gx-"]))` in
+  `styles/base.css` and `styles/draft-side.css`, so every existing fantasy rule keeps its weight. New
+  fantasy element rules must carry the same guard; `e2e/fantasy/game-look.spec.ts` checks the
+  computed styles.
 
 ## DEC-32 — 2026-10-24 — Courtside redesign: one shell, shared tokens, copilot restyled by tokens only
 The copilot now renders inside the Courtside application shell (grouped sidebar: Overview, NBA
@@ -407,3 +414,19 @@ in-season snapshot (DEC-34, DEC-37) and reading stored state only; none fetches.
   to maximise the average chance of winning a week *while conceding that category*, then every plan
   is scored with all categories in play, so a punt ranks well only when it truly wins more weeks.
   Trades are not modelled.
+
+## DEC-39 — 2026-12-04 — Fantasy OVR rating and tiers on every player view
+`PlayerView` carries `ovr` (40-99), `tier` and `ovr_preseason` (`app/engine/rating.py`), computed
+from per-game value (standardized, summed over categories) for the league config. The draftable
+pool maps to 60-99 by percentile of per-game value; everyone else maps to 40-59. Gold (60+) and
+above is therefore rosterable.
+- Tiers: 95+ Pink Diamond, 90 Diamond, 85 Amethyst, 80 Ruby, 75 Sapphire, 70 Emerald, 60 Gold,
+  50 Silver, below 50 Bronze.
+- Snapshot per endpoint: every season view (free agents, compare, brief, schedule, punt via
+  `Ctx.view`, and performers, league performers and roster moves via `_season_view`) rates
+  `ovr`/`tier` on the in-season snapshot and passes the session (preseason) snapshot so
+  `ovr_preseason` shows the movement; it is `None` when the player is absent there. A player
+  therefore shows the same OVR on every season page. Performers still compute contribution and
+  expectation on the session snapshot (DEC-33); only the player view is rated in-season. Calls with
+  no session state (some draft routes) leave all three `None`.
+- Spec: `docs/superpowers/specs/2026-12-04-courtside-game-ui-design.md`.

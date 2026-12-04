@@ -31,33 +31,49 @@ const overview: SeasonOverview = {
 describe('MatchupsTab', () => {
   beforeEach(() => useSeasonStore.setState({ overview, period: 1 }))
 
-  it('features my matchup by default and swaps in the card I click', () => {
+  it('featured jumbotron shows my side left', () => {
     render(<MatchupsTab sessionId="sess" userId="m01" />)
     const featured = screen.getByTestId('featured-matchup')
+    const board = within(featured).getByRole('group', { name: /^WEEK 1: Aaron .*, Yale / })
+    expect(board.className).toMatch(/gx-board--jumbotron/)
     expect(within(featured).getByRole('heading', { level: 3 }).textContent).toMatch(/Aaron.*vs.*Yale/)
-    fireEvent.click(screen.getByRole('button', { name: /Kendall vs Gale/ }))
-    expect(within(screen.getByTestId('featured-matchup')).getByRole('heading', { level: 3 }).textContent).toMatch(/Kendall.*vs.*Gale/)
-    // my own card is now in the grid, still marked as mine, and one click brings it back
-    const grid = screen.getByTestId('other-matchups')
-    expect(within(grid).getByTestId('user-matchup')).toBeInTheDocument()
-    fireEvent.click(within(grid).getByRole('button', { name: /Aaron.*vs.*Yale/ }))
-    expect(within(screen.getByTestId('featured-matchup')).getByRole('heading', { level: 3 }).textContent).toMatch(/Aaron.*vs.*Yale/)
   })
 
-  it('lists the other pairings compactly with the favourite win chance', () => {
+  it('featured jumbotron has no category rows (MatchupCard shows them) but keeps score, centre and footer', () => {
+    render(<MatchupsTab sessionId="sess" userId="m01" />)
+    const jumbo = screen.getByTestId('featured-matchup').querySelector('.gx-board--jumbotron') as HTMLElement
+    expect(jumbo.querySelector('.gx-board-rows')).toBeNull()
+    expect(jumbo.querySelectorAll('.gx-board-score')).toHaveLength(2)
+    expect(jumbo.querySelector('.gx-board-sub')).toHaveTextContent('projected')
+    expect(jumbo.querySelector('.gx-board-foot')).toHaveTextContent(/projected: 70% to win/)
+    // tiles keep their rows
+    expect(screen.getByTestId('other-matchups').querySelector('.gx-board--tile .gx-board-rows')).not.toBeNull()
+  })
+
+  it('other pairings are tiles and clicking one features it', () => {
     render(<MatchupsTab sessionId="sess" userId="m01" />)
     const grid = screen.getByTestId('other-matchups')
-    const row = within(grid).getByRole('button', { name: /Kendall vs Gale/ })
-    expect(within(row).getByTestId('projected-winner')).toHaveTextContent(/Gale.*60%/)
-    expect(within(row).queryByTestId('cat-PTS')).toBeNull()
-    expect(within(grid).getByText(/Bye week/)).toBeInTheDocument()
-    // the week select stays in the toolbar above the cards
+    expect(grid.querySelectorAll('.gx-board--tile')).toHaveLength(2)
+    expect(within(grid).queryByRole('button', { name: /Aaron/ })).toBeNull()
+    fireEvent.click(within(grid).getByRole('button', { name: /Kendall.*Gale/ }))
+    const featured = screen.getByTestId('featured-matchup')
+    expect(within(featured).getByRole('heading', { level: 3 }).textContent).toMatch(/Kendall.*vs.*Gale/)
+    expect(within(featured).getByRole('group', { name: /^WEEK 1: Kendall .*, Gale / })).toBeInTheDocument()
+    // my own pairing is now a tile, and one click brings it back
+    fireEvent.click(within(screen.getByTestId('other-matchups')).getByRole('button', { name: /Aaron.*Yale/ }))
+    expect(within(screen.getByTestId('featured-matchup')).getByRole('heading', { level: 3 }).textContent).toMatch(/Aaron.*vs.*Yale/)
     expect(screen.getByLabelText('Week')).toBeInTheDocument()
+  })
+
+  it('a bye pairing is a tile with no opponent', () => {
+    render(<MatchupsTab sessionId="sess" userId="m01" />)
+    const bye = within(screen.getByTestId('other-matchups')).getByRole('button', { name: /Ari.*bye/ })
+    expect(bye).toBeInTheDocument()
   })
 
   it('can feature a bye card too', () => {
     render(<MatchupsTab sessionId="sess" userId="m01" />)
-    fireEvent.click(screen.getByRole('button', { name: /Ari/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Ari.*bye/ }))
     expect(screen.getByTestId('featured-matchup')).toHaveTextContent(/Bye week/)
   })
 })
