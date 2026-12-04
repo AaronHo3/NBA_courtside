@@ -422,9 +422,11 @@ pool maps to 60-99 by percentile of per-game value; everyone else maps to 40-59.
 above is therefore rosterable.
 - Tiers: 95+ Pink Diamond, 90 Diamond, 85 Amethyst, 80 Ruby, 75 Sapphire, 70 Emerald, 60 Gold,
   50 Silver, below 50 Bronze.
-- Snapshot per endpoint: views that rank on the in-season snapshot (free agents, compare, brief,
-  schedule, punt via `Ctx.view`) rate `ovr`/`tier` on it and pass the session (preseason) snapshot
-  so `ovr_preseason` shows the movement; it is `None` when the player is absent there. Performers
-  and roster moves use the session snapshot and pass no preseason. Calls with no session state
-  (some draft routes) leave all three `None`.
+- Snapshot per endpoint: every season view (free agents, compare, brief, schedule, punt via
+  `Ctx.view`, and performers, league performers and roster moves via `_season_view`) rates
+  `ovr`/`tier` on the in-season snapshot and passes the session (preseason) snapshot so
+  `ovr_preseason` shows the movement; it is `None` when the player is absent there. A player
+  therefore shows the same OVR on every season page. Performers still compute contribution and
+  expectation on the session snapshot (DEC-33); only the player view is rated in-season. Calls with
+  no session state (some draft routes) leave all three `None`.
 - Spec: `docs/superpowers/specs/2026-12-04-courtside-game-ui-design.md`.

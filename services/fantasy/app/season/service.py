@@ -422,13 +422,23 @@ def _unknown_notes(snap, records: list[dict[str, Any]]) -> list[str]:
     return [f"not in the projection snapshot (no baseline, not ranked): {', '.join(unknown)}"] if unknown else []
 
 
+def _season_view(ranked, snap, state: DraftState, pid: str) -> S.PlayerView:
+    """A player view rated on the in-season snapshot with the session snapshot as ``preseason``, as
+    ``insights.Ctx.view`` does, so a player's OVR is the same on every season page (DEC-39)."""
+    i = ranked.index.get(pid)
+    if i is None:
+        return svc.player_view(snap, snap.index[pid], state, preseason=snap)
+    return svc.player_view(ranked, i, state, preseason=snap)
+
+
 def _performer_row[R: (S.PerformerRow, S.LeaguePerformerRow)](
-    snap, state: DraftState, row: dict[str, Any], rank: int, cls: type[R]
+    ranked, snap, state: DraftState, row: dict[str, Any], rank: int, cls: type[R]
 ) -> R:
-    """A ``rank_performers`` row (plus any extra fields, e.g. ``manager_id``) as the given response model."""
+    """A ``rank_performers`` row (plus any extra fields, e.g. ``manager_id``) as the given response model.
+    Contribution and baseline come from the session snapshot (DEC-33); the player view is rated in-season."""
     fields = dict(row)
     pid = fields.pop("player_id")
-    return cls(rank=rank, player=svc.player_view(snap, snap.index[pid], state), **fields)
+    return cls(rank=rank, player=_season_view(ranked, snap, state, pid), **fields)
 
 
 def performers(ctx: AppContext, session_id: str, manager_id: str, period: int | None) -> S.PerformersResponse:
@@ -441,8 +451,9 @@ def performers(ctx: AppContext, session_id: str, manager_id: str, period: int | 
     notes = _box_score_notes(available, records, period)
     contributors, overperformers = rank_performers(snap, state, records)
     units, rates = unit_sizes(snap, state.league)
-    c_rows = [_performer_row(snap, state, r, i + 1, S.PerformerRow) for i, r in enumerate(contributors)]
-    o_rows = [_performer_row(snap, state, r, i + 1, S.PerformerRow) for i, r in enumerate(overperformers)]
+    ranked = in_season(ctx, state, snap).snap
+    c_rows = [_performer_row(ranked, snap, state, r, i + 1, S.PerformerRow) for i, r in enumerate(contributors)]
+    o_rows = [_performer_row(ranked, snap, state, r, i + 1, S.PerformerRow) for i, r in enumerate(overperformers)]
     notes += _unknown_notes(snap, records)
     return S.PerformersResponse(
         ids=svc.response_ids(state, snap, ctx.settings.default_seed),
@@ -486,6 +497,7 @@ def league_performers(ctx: AppContext, session_id: str, period: int | None) -> S
     notes = _box_score_notes(available, records, period)
     # one row per player: ``aggregate`` sums his period rows whichever team they counted for
     contributors, _ = rank_performers(snap, state, records)
+    ranked = in_season(ctx, state, snap).snap
     stints = _owner_stints(records)
     owner_now = {pid: m for m, roster in state.current_rosters().items() for pid in roster}
     rows = [{**r, "owner_id": owner_now.get(r["player_id"]), "owners": stints.get(r["player_id"], [])} for r in contributors]
@@ -503,7 +515,7 @@ def league_performers(ctx: AppContext, session_id: str, period: int | None) -> S
         benchmark_rates=rates,
         managers={m.id: m.name for m in state.league.managers},
         user_manager_id=state.league.user_manager_id,
-        rows=[_performer_row(snap, state, r, i + 1, S.LeaguePerformerRow) for i, r in enumerate(rows)],
+        rows=[_performer_row(ranked, snap, state, r, i + 1, S.LeaguePerformerRow) for i, r in enumerate(rows)],
         notes=notes,
     )
 
@@ -600,6 +612,7 @@ def roster_moves(ctx: AppContext, session_id: str, period: int | None) -> S.Rost
 
     meta, state = _session(ctx, session_id)
     snap = _snapshot(ctx, meta)
+    ranked = in_season(ctx, state, snap).snap
     names = {m.id: m.name for m in state.league.managers}
     rows: list[S.RosterMoveView] = []
     for ev in ctx.store.events(session_id):
@@ -619,8 +632,7 @@ def roster_moves(ctx: AppContext, session_id: str, period: int | None) -> S.Rost
             src = str(m.get("source_ref") or ev.source)
             for kind, ids, other in (("add", m.get("added", []), dropped_by), ("drop", m.get("dropped", []), added_by)):
                 for pid in ids:
-                    i = snap.index.get(pid)
-                    if i is None:
+                    if pid not in snap.index:
                         continue
                     trade = other.get(pid) not in (None, mid)
                     rows.append(
@@ -628,7 +640,7 @@ def roster_moves(ctx: AppContext, session_id: str, period: int | None) -> S.Rost
                             manager_id=mid,
                             manager_name=names.get(mid, mid),
                             kind=kind,
-                            player=svc.player_view(snap, i, state),
+                            player=_season_view(ranked, snap, state, pid),
                             effective_at=stamp,
                             period=per,
                             source=src,
