@@ -861,3 +861,157 @@ table.grid.fa-table tr.fa-detail-row > td {
   padding-top: 72px;
   font-weight: 600;
 }
+
+/* Power: leaderboard sits above the heatmap */
+.power-board {
+  max-width: 560px;
+}
+.power-board .gx-lb__btn {
+  all: unset;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+}
+.power-board .gx-lb__btn:hover {
+  text-decoration: underline;
+}
+.power-board .gx-lb__btn:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+/* Compare: two cards facing each other, then opposing need-weighted bars */
+.vs-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3);
+  justify-items: center;
+}
+.vs-badge {
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+}
+.vs-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.vs-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) 72px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: var(--s-2);
+}
+.vs-cat {
+  text-align: center;
+  font-weight: 600;
+}
+.vs-need {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.vs-val {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.vs-val-a {
+  text-align: right;
+}
+.vs-track {
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.vs-track-a {
+  justify-content: flex-end;
+}
+.vs-bar {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--ink-2);
+  min-width: 2px;
+}
+.vs-bar.gx-lead {
+  background: var(--good);
+}
+.vs-bar.gx-trail {
+  background: var(--bad);
+}
+.vs-bar.vs-neg {
+  opacity: 0.55;
+}
+
+/* Schedule: games as lit pips */
+.pips {
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+/* Punt: one panel per plan with a week-win meter */
+.punt-plans {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--s-3);
+}
+.punt-plan {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  padding: var(--s-3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.punt-plan.mine {
+  border-color: var(--teal);
+}
+.punt-plan-title {
+  margin: 0;
+  font-size: 15px;
+}
+.punt-plan-meter {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.punt-meter {
+  flex: 1;
+  height: 14px;
+  accent-color: var(--good);
+}
+.punt-plan-pct {
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+}
+.punt-plan-note,
+.punt-plan-moves {
+  margin: 0;
+  font-size: 13px;
+}
+.punt-plan-facts {
+  display: flex;
+  gap: var(--s-4);
+  margin: 0;
+}
+.punt-plan-facts dt {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.punt-plan-facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

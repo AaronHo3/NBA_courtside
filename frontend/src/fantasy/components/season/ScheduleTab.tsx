@@ -44,6 +44,23 @@ export function ScheduleTab({ sessionId, client = defaultApi }: ScheduleTabProps
   )
 }
 
+const gamesLabel = (g: number) => `${g} ${g === 1 ? 'game' : 'games'}`
+
+/** Games as lit pips up to the period's maximum across the rows shown; the count stays in the accessible name. */
+function Pips({ games, max }: { games: number; max: number }) {
+  const lit = Math.max(0, games)
+  const text = '●'.repeat(lit) + '○'.repeat(Math.max(0, max - lit))
+  return (
+    <span className="pips" role="img" aria-label={gamesLabel(games)}>
+      <span aria-hidden="true">{text}</span>
+    </span>
+  )
+}
+
+/** The most games anyone shown has in each period, so every table's pips line up. */
+const periodMaxes = (s: ScheduleResponse): number[] =>
+  s.periods.map((_, i) => [...s.teams, ...s.mine, ...s.free_agents].reduce((m, r) => Math.max(m, r.games[i] ?? 0), 0))
+
 function weekHeaders(s: ScheduleResponse) {
   return s.periods.map((p) => (
     <th key={p.period} scope="col" className="num" title={`${p.start} to ${p.end}`}>
@@ -52,7 +69,7 @@ function weekHeaders(s: ScheduleResponse) {
   ))
 }
 
-function PlayerTable({ label, rows, s }: { label: string; rows: SchedulePlayerView[]; s: ScheduleResponse }) {
+function PlayerTable({ label, rows, s, maxes }: { label: string; rows: SchedulePlayerView[]; s: ScheduleResponse; maxes: number[] }) {
   return (
     <div className="table-wrap">
       <table className="grid" aria-label={label}>
@@ -72,7 +89,7 @@ function PlayerTable({ label, rows, s }: { label: string; rows: SchedulePlayerVi
               <td>{r.player.team ?? 'FA'}</td>
               {r.games.map((g, i) => (
                 <td key={s.periods[i]?.period ?? i} className={`num ${g >= 4 ? 'pos' : g <= 2 ? 'neg' : ''}`}>
-                  {g}
+                  <Pips games={g} max={maxes[i] ?? 0} />
                 </td>
               ))}
               <td className="num">
@@ -90,6 +107,7 @@ function PlayerTable({ label, rows, s }: { label: string; rows: SchedulePlayerVi
 function Schedule({ s }: { s: ScheduleResponse }) {
   const most = s.teams.slice(0, 8)
   const fewest = s.teams.slice(-5).reverse()
+  const maxes = periodMaxes(s)
   return (
     <>
       <h3 className="section-title">{s.label}</h3>
@@ -118,7 +136,7 @@ function Schedule({ s }: { s: ScheduleResponse }) {
                     <th scope="row">{t.team}</th>
                     {t.games.map((g, i) => (
                       <td key={s.periods[i]?.period ?? i} className="num">
-                        {g}
+                        <Pips games={g} max={maxes[i] ?? 0} />
                       </td>
                     ))}
                     <td className="num">
@@ -131,8 +149,8 @@ function Schedule({ s }: { s: ScheduleResponse }) {
           </div>
         ))}
       </div>
-      <PlayerTable label="Your players" rows={s.mine} s={s} />
-      <PlayerTable label="Free agents by value × games" rows={s.free_agents} s={s} />
+      <PlayerTable label="Your players" rows={s.mine} s={s} maxes={maxes} />
+      <PlayerTable label="Free agents by value × games" rows={s.free_agents} s={s} maxes={maxes} />
     </>
   )
 }

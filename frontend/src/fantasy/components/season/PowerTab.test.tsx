@@ -91,4 +91,18 @@ describe('PowerTab', () => {
     expect(screen.queryByTestId('power-compare')).toBeNull()
     expect(screen.getByTestId('power-profile')).toHaveTextContent(/Aaron \(you\)/)
   })
+
+  it('power leaderboard marks my row and shows movement', () => {
+    render(<PowerTab />)
+    const lb = screen.getByRole('table', { name: /power leaderboard/i })
+    const rows = within(lb).getAllByRole('row').slice(1)
+    expect(rows.map((r) => within(r).getByRole('rowheader').textContent)).toEqual(['Manager 02', 'Aaron (you)', 'Manager 03'])
+    expect(rows[0]).toHaveTextContent('5.4 cats')
+    expect(rows[1]).toHaveAttribute('aria-current', 'true')
+    expect(rows[1]).toHaveTextContent('up 1')
+    expect(rows[0]).toHaveTextContent('down 1')
+    // picking a leaderboard row compares that team with mine, like the heatmap
+    fireEvent.click(within(lb).getByRole('button', { name: 'Manager 03' }))
+    expect(screen.getByTestId('power-compare')).toBeInTheDocument()
+  })
 })

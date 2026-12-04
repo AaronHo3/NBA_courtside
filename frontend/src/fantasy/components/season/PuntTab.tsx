@@ -34,6 +34,34 @@ function rankDetail(r: SeasonPuntResponse, keys: string[]): string {
   return keys.length ? keys.map((k) => `${k} ${r.needs.ranks[k]}`).join(' · ') + ` of ${r.needs.n_teams} teams` : 'no clear one'
 }
 
+function PlanPanel({ s, title }: { s: PuntScenarioView; title: string }) {
+  const delta = s.delta_vs_baseline
+  const meterLabel = `${title}: chance to win a week`
+  return (
+    <li className={`punt-plan${s.punt === null ? ' mine' : ''}`} data-testid="punt-plan">
+      <h3 className="punt-plan-title">{title}</h3>
+      <div className="punt-plan-meter">
+        <meter className="punt-meter" min={0} max={1} value={s.plan_win_prob} aria-label={meterLabel}>
+          {fmtPct(s.plan_win_prob)}
+        </meter>
+        <b className="punt-plan-pct">{fmtPct(s.plan_win_prob)}</b>
+      </div>
+      <p className="muted punt-plan-note">{s.punt ? 'chance to win a week with it conceded every week' : 'chance to win a week, every category in play'}</p>
+      <dl className="punt-plan-facts">
+        <div>
+          <dt title="Average chance to win a week against every other team, every category in play">Win a week</dt>
+          <dd>{fmtPct(s.win_prob)}</dd>
+        </div>
+        <div>
+          <dt>vs now</dt>
+          <dd className={delta > 0.0005 ? 'pos' : delta < -0.0005 ? 'neg' : 'muted'}>{signedPct(delta)}</dd>
+        </div>
+      </dl>
+      <p className="punt-plan-moves">{s.swaps.length ? s.swaps.map((w) => `add ${w.add.name} for ${w.drop.name}`).join('; ') : <span className="muted">no free agent helps</span>}</p>
+    </li>
+  )
+}
+
 function Punts({ r }: { r: SeasonPuntResponse }) {
   const cats = useSeasonStore((s) => s.overview?.league_categories)
   const label = (k: string | null | undefined) => (k ? categoryLabel(k, cats) : 'Balanced (no punt)')
@@ -47,32 +75,11 @@ function Punts({ r }: { r: SeasonPuntResponse }) {
         <StatCard label="Your weakest" value={r.needs.weak[0] ? label(r.needs.weak[0]) : '—'} detail={rankDetail(r, r.needs.weak)} tone="amber" />
         <StatCard label="Your strongest" value={r.needs.strong[0] ? label(r.needs.strong[0]) : '—'} detail={rankDetail(r, r.needs.strong)} tone="good" />
       </StatRow>
-      <div className="table-wrap">
-        <table className="grid" aria-label="Punt plans">
-          <thead>
-            <tr>
-              <th scope="col">Plan</th>
-              <th scope="col" className="num" title="Average chance to win a week against every other team, every category in play">Win a week</th>
-              <th scope="col" className="num">vs now</th>
-              <th scope="col" className="num" title="The same chance if the punted category is lost every week">Conceding it</th>
-              <th scope="col">Moves</th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.scenarios.map((s) => (
-              <tr key={s.punt ?? 'balanced'} className={s.punt === null ? 'mine' : undefined}>
-                <th scope="row">{s.punt ? `Punt ${label(s.punt)}` : label(null)}</th>
-                <td className="num">
-                  <b>{fmtPct(s.win_prob)}</b>
-                </td>
-                <td className={`num ${s.delta_vs_baseline > 0.0005 ? 'pos' : s.delta_vs_baseline < -0.0005 ? 'neg' : 'muted'}`}>{signedPct(s.delta_vs_baseline)}</td>
-                <td className="num muted">{s.punt ? fmtPct(s.plan_win_prob) : '—'}</td>
-                <td>{s.swaps.length ? s.swaps.map((w) => `add ${w.add.name} for ${w.drop.name}`).join('; ') : <span className="muted">no free agent helps</span>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul className="punt-plans" aria-label="Punt plans">
+        {r.scenarios.map((s) => (
+          <PlanPanel key={s.punt ?? 'balanced'} s={s} title={s.punt ? `Punt ${label(s.punt)}` : label(null)} />
+        ))}
+      </ul>
       <div className="table-wrap">
         <table className="grid" aria-label="Category chances now">
           <thead>
