@@ -165,7 +165,10 @@ export function FreeAgentsTab({ sessionId }: { sessionId: string }) {
         <p className="muted small-text fa-basis" data-testid="minutes-basis">
           Minutes: {minutesMeta.players_adjusted} players ranked on in-season minutes
           {minutesMeta.blend ? ` (projected minutes blended with the last ${minutesMeta.window_games} stored games, weight games ÷ (games + ${fmtNum(minutesMeta.k_games, 0)}))` : ''}
-          {minutesMeta.overrides > 0 ? `, ${minutesMeta.overrides} override${minutesMeta.overrides === 1 ? '' : 's'}` : ''}. Per-minute rates stay projected; only the role changes.
+          {minutesMeta.overrides > 0 ? `, ${minutesMeta.overrides} override${minutesMeta.overrides === 1 ? '' : 's'}` : ''}.{' '}
+          {minutesMeta.players_rate_blended
+            ? `Per-minute production of ${minutesMeta.players_rate_blended} players also moves toward this season's (weight games ÷ (games + ${fmtNum(minutesMeta.rates_k_games ?? 8, 0)})).`
+            : 'Per-minute rates stay projected; only the role changes.'}
         </p>
       )}
       {!freeAgents && faStatus === 'loading' && <FreeAgentsSkeleton rows={5} />}

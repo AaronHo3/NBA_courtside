@@ -46,7 +46,7 @@
 }
 .featured .matchup-card {
   padding: var(--s-4) var(--s-5);
-  border-left: 3px solid var(--teal);
+  border-left: 3px solid var(--border-strong);
 }
 .matchup-card.mine {
   border-left: 3px solid var(--amber);
@@ -754,7 +754,7 @@ table.grid.fa-table tr.fa-detail-row > td {
   padding: 3px 10px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--surface-1);
+  background: var(--surface-3);
   color: var(--ink-2);
   font-size: var(--fs-sm);
   cursor: pointer;
@@ -771,4 +771,56 @@ table.grid.fa-table tr.fa-detail-row > td {
 .team-legend-actions {
   display: inline-flex;
   gap: var(--s-2);
+}
+
+/* Season insight tabs (DEC-38) */
+.today-headline {
+  margin: 0;
+  font-size: var(--fs-lg, 18px);
+}
+.brief-lines,
+.alert-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+.alert-list li.mine {
+  font-weight: 500;
+}
+.alert-list .badge {
+  margin-right: 4px;
+}
+.compare-verdict {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--border-strong);
+  background: var(--surface-2);
+}
+.player-search {
+  position: relative;
+  min-width: 240px;
+}
+.player-search .search-results {
+  position: absolute;
+  z-index: 5;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 2px 0 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.player-search .search-results button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+.schedule-teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
 }

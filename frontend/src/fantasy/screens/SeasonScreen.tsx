@@ -1,14 +1,18 @@
 import { useEffect } from 'react'
 import { SEASON_TABS, seasonTabFrom, type SeasonTabId } from '../lib/seasonTabs'
 import { PlayerDrawer } from '../components/draft/PlayerDrawer'
+import { CompareTab } from '../components/season/CompareTab'
 import { FreeAgentsTab } from '../components/season/FreeAgentsTab'
 import { LeaguePlayersTab } from '../components/season/LeaguePlayersTab'
 import { LinkDialog } from '../components/season/LinkDialog'
 import { MatchupsTab } from '../components/season/MatchupsTab'
 import { PowerTab } from '../components/season/PowerTab'
 import { PredictionsTab } from '../components/season/PredictionsTab'
+import { PuntTab } from '../components/season/PuntTab'
 import { ResultsTab } from '../components/season/ResultsTab'
+import { ScheduleTab } from '../components/season/ScheduleTab'
 import { SyncBar } from '../components/season/SyncBar'
+import { TodayTab } from '../components/season/TodayTab'
 import { HowItWorks } from '../components/ui/HowItWorks'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Segmented } from '../components/ui/Segmented'
@@ -20,7 +24,7 @@ import { useSeasonStore } from '../store/seasonStore'
 
 type Tab = SeasonTabId
 
-/** In-season view: ESPN-synced rosters, this week's matchups, power rankings, free agents, results. */
+/** In-season view: ESPN-synced rosters, this week's matchups, today's brief, power rankings, free agents, comparisons, schedule, punts, results. */
 export function SeasonScreen() {
   const sessionId = useDraftStore((s) => s.sessionId)
   const state = useDraftStore((s) => s.state)
@@ -75,9 +79,13 @@ export function SeasonScreen() {
         <Segmented<Tab> label="Season views" value={tab} onChange={pick} options={SEASON_TABS.map((t) => ({ id: t.id, label: t.label, testId: `season-tab-${t.id}` }))} />
         {!overview && overviewStatus === 'loading' && <LoadingState title="Simulating this week's matchups" />}
         {overview && tab === 'matchups' && (linked ? <MatchupsTab sessionId={sessionId} userId={userId} /> : <EmptyState title="Link the league to see ESPN pairings" />)}
+        {overview && tab === 'today' && <TodayTab sessionId={sessionId} />}
         {overview && tab === 'power' && <PowerTab />}
         {overview && tab === 'players' && (linked ? <LeaguePlayersTab sessionId={sessionId} /> : <EmptyState title="Link the league to see every team's players" />)}
         {overview && tab === 'free-agents' && <FreeAgentsTab sessionId={sessionId} />}
+        {overview && tab === 'compare' && <CompareTab sessionId={sessionId} />}
+        {overview && tab === 'schedule' && <ScheduleTab sessionId={sessionId} />}
+        {overview && tab === 'punt' && <PuntTab sessionId={sessionId} />}
         {overview && tab === 'results' && (linked ? <ResultsTab sessionId={sessionId} /> : <EmptyState title="Link the league to see ESPN results" />)}
         {overview && tab === 'predictions' && (linked ? <PredictionsTab sessionId={sessionId} userId={userId} /> : <EmptyState title="Link the league to start the track record" />)}
       </section>

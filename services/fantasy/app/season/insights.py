@@ -149,7 +149,8 @@ def _verdict(c: Ctx, a: str, b: str, comp, needs: TeamNeeds) -> str:
     gains = sorted(needs.keys, key=lambda k: -sign * comp.delta[k] * needs.weights[k])
     top = [k for k in gains[:3] if sign * comp.delta[k] > 0.1]
     text = f"{better} helps your team more than {worse}: {gap:.2f} need-weighted value a game"
-    text += f", mostly in {', '.join(top)}." if top else "."
+    labels = {cat.key: cat.label for cat in c.state.league.categories}
+    text += f", mostly in {', '.join(labels.get(k, k) for k in top)}." if top else "."
     if comp.value_delta * comp.need_delta < 0:
         text += f" On plain value (every category equal) {worse} rates higher, so the difference is your team's needs."
     return text

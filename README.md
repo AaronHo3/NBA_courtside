@@ -171,7 +171,8 @@ scripts/macos/uninstall.sh              # removes both
 ```
 
 While a terminal `make dev` holds :5173 the login item waits, and takes over when that stops. The scheduled job runs
-`espn-sync <session_id> --game-logs` and posts a macOS notification with the result. Logs go to
+`espn-sync <session_id> --game-logs`, then posts the morning brief (`app.cli brief`: this week's score,
+injuries and the best pickup) as a macOS notification, or the error if the sync failed. Logs go to
 `~/Library/Logs/Courtside/`. The session id lives only in `~/Library/LaunchAgents`. To get a Dock
 app, open http://127.0.0.1:5173/fantasy once with the session loaded, then use Chrome's
 **Install Courtside** (address bar icon, or menu > Cast, save and share). The installed app opens

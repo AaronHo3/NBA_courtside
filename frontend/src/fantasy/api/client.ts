@@ -1,6 +1,11 @@
 // Thin typed fetch client. Every error becomes an ApiError with the server's code/message when present.
 import type {
+  AlertsResponse,
+  BriefResponse,
   CompareResponse,
+  ScheduleResponse,
+  SeasonCompareResponse,
+  SeasonPuntResponse,
   DraftStateView,
   EventRequest,
   EventResponse,
@@ -127,6 +132,13 @@ export interface ApiClient {
   /** Every team's performers on one ranking; `period` null = season to date. */
   seasonLeaguePerformers(id: string, period?: number | null): Promise<LeaguePerformersResponse>
   seasonMoves(id: string, period?: number | null): Promise<RosterMovesResponse>
+  /** Two players side by side, weighted by the user's team needs. */
+  seasonCompare(id: string, a: string, b: string): Promise<SeasonCompareResponse>
+  seasonAlerts(id: string): Promise<AlertsResponse>
+  seasonBrief(id: string): Promise<BriefResponse>
+  /** Games per team in a week range; no range = the fantasy playoff weeks. */
+  seasonSchedule(id: string, opts?: { start?: number | null; end?: number | null }): Promise<ScheduleResponse>
+  seasonPunt(id: string, swaps?: number): Promise<SeasonPuntResponse>
 }
 
 // Inside Courtside the fantasy service is reached through the Vite proxy prefix; the service itself still serves /api/*.
@@ -206,6 +218,11 @@ export function createApiClient(fetchImpl: FetchLike = (i, o) => fetch(i, o), ba
       request('GET', `/sessions/${encodeURIComponent(id)}/season/performers${qs({ manager_id: managerId, period })}`),
     seasonLeaguePerformers: (id, period = null) => request('GET', `/sessions/${encodeURIComponent(id)}/season/performers/league${qs({ period })}`),
     seasonMoves: (id, period = null) => request('GET', `/sessions/${encodeURIComponent(id)}/season/moves${qs({ period })}`),
+    seasonCompare: (id, a, b) => request('GET', `/sessions/${encodeURIComponent(id)}/season/compare${qs({ a, b })}`),
+    seasonAlerts: (id) => request('GET', `/sessions/${encodeURIComponent(id)}/season/alerts`),
+    seasonBrief: (id) => request('GET', `/sessions/${encodeURIComponent(id)}/season/brief`),
+    seasonSchedule: (id, opts = {}) => request('GET', `/sessions/${encodeURIComponent(id)}/season/schedule${qs({ start: opts.start, end: opts.end })}`),
+    seasonPunt: (id, swaps = 2) => request('GET', `/sessions/${encodeURIComponent(id)}/season/punt${qs({ swaps })}`),
   }
 }
 
