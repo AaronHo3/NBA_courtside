@@ -48,15 +48,25 @@ function metaLine(team: string | null | undefined, positions: string[], owner: s
   return [team, positions.join('/'), owner].filter((part): part is string => Boolean(part)).join(' · ')
 }
 
-function SincePreseason({ ovr, preseasonOvr }: { ovr: number; preseasonOvr: number }) {
+interface SinceLine {
+  text: string
+  className: string
+}
+
+function sinceLine(ovr: number, preseasonOvr: number): SinceLine {
   const delta = Math.round(ovr - preseasonOvr)
-  if (delta === 0) return <span className="gx-card-since">no change since preseason</span>
+  if (delta === 0) return { text: 'no change since preseason', className: 'gx-card-since' }
   const up = delta > 0
-  return (
-    <span className={`gx-card-since ${up ? 'gx-lead' : 'gx-trail'}`}>
-      {`${up ? '▲' : '▼'} ${Math.abs(delta)} since preseason`}
-    </span>
-  )
+  return {
+    text: `${up ? '▲' : '▼'} ${Math.abs(delta)} since preseason`,
+    className: `gx-card-since ${up ? 'gx-lead' : 'gx-trail'}`,
+  }
+}
+
+/** Everything visible besides name, rating and tier, for the accessible description. */
+function cardDescription(parts: ReadonlyArray<string | null | undefined | false>, ratingLabel: string, ratingHelp: string): string {
+  const shown = parts.filter((part): part is string => Boolean(part))
+  return [...shown, `${ratingLabel}: ${ratingHelp}`].join('. ')
 }
 
 export function PlayerCard(props: PlayerCardProps): JSX.Element {
@@ -65,11 +75,21 @@ export function PlayerCard(props: PlayerCardProps): JSX.Element {
   const rated = hasRating(ovr)
   const tier = tierFor(ovr)
   const tierLabel = tier ?? 'Unrated'
-  const label = `${name}, ${ratingLabel} ${rated ? ovr : 'not rated'}, ${tierLabel}`
+  const label = rated ? `${name}, ${ratingLabel} ${ovr}, ${tierLabel}` : `${name}, ${ratingLabel}, ${tierLabel}`
   const meta = metaLine(team, positions, owner)
   const showDetail = size !== 'mini'
   const shownStats = showDetail ? stats.slice(0, MAX_STATS) : []
-  const showSince = showDetail && rated && preseasonOvr != null && !Number.isNaN(preseasonOvr)
+  const since = showDetail && rated && preseasonOvr != null && !Number.isNaN(preseasonOvr) ? sinceLine(ovr, preseasonOvr) : null
+  const description = cardDescription(
+    [
+      showDetail && meta,
+      shownStats.map((stat) => `${stat.label} ${stat.value}`).join(', '),
+      since?.text,
+      demo && 'demo',
+    ],
+    ratingLabel,
+    ratingHelp,
+  )
 
   const className = [
     'gx-card',
@@ -106,9 +126,9 @@ export function PlayerCard(props: PlayerCardProps): JSX.Element {
           ))}
         </span>
       )}
-      {showSince && <SincePreseason ovr={ovr} preseasonOvr={preseasonOvr} />}
+      {since && <span className={since.className}>{since.text}</span>}
       {demo && <span className="gx-card-demo">demo</span>}
-      <span id={helpId} className="gx-sr">{`${ratingLabel}: ${ratingHelp}`}</span>
+      <span id={helpId} className="gx-sr">{description}</span>
     </span>
   )
 

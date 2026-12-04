@@ -89,6 +89,19 @@ describe('PlayerCard', () => {
     expect(screen.getByRole('button', { name: /Aday Mara/ })).toHaveAccessibleDescription(/Fantasy OVR.*percentile of rosterable players/)
   })
 
+  it('describes owner, stats, preseason change and demo to screen readers', () => {
+    render(<PlayerCard {...base} ovr={84} preseasonOvr={79} demo />)
+    const card = screen.getByRole('button', { name: 'Aday Mara, Fantasy OVR 84, Ruby' })
+    expect(card).toHaveAccessibleDescription(
+      'OKC · C · yours. REB 7.1, BLK 1.7, FG% .644. ▲ 5 since preseason. demo. Fantasy OVR: ' + base.ratingHelp,
+    )
+  })
+
+  it('names an unrated card without repeating itself', () => {
+    render(<PlayerCard {...base} ovr={null} />)
+    expect(screen.getByRole('button', { name: 'Aday Mara, Fantasy OVR, Unrated' })).toBeInTheDocument()
+  })
+
   it('shows the demo flag', () => {
     render(<PlayerCard {...base} demo />)
     expect(screen.getByText('demo')).toBeInTheDocument()
