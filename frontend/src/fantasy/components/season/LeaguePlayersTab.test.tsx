@@ -113,6 +113,16 @@ describe('LeaguePlayersTab cards view', () => {
     expect(cards[0]).toHaveTextContent('MIN')
   })
 
+  it('hides the unit toggle and team legend in cards view', () => {
+    render(<LeaguePlayersTab sessionId="sess" />)
+    expect(screen.getByTestId('lp-unit-per-game')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: /highlight teams/i })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Cards' }))
+    expect(screen.queryByTestId('lp-unit-per-game')).toBeNull()
+    expect(screen.queryByRole('group', { name: /highlight teams/i })).toBeNull()
+    expect(screen.getByRole('list', { name: 'All players' })).toBeInTheDocument()
+  })
+
   it('a card opens the performer detail', () => {
     render(<LeaguePlayersTab sessionId="sess" />)
     fireEvent.click(screen.getByRole('button', { name: 'Cards' }))

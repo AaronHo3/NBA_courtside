@@ -86,13 +86,28 @@ describe('FreeAgentsTab cards view', () => {
     expect(first).not.toHaveTextContent('1.2')
   })
 
-  it('a card opens the player drawer', () => {
+  it('a card selects its player for the swap panel instead of opening the drawer', () => {
     const openDrawer = vi.fn()
     useDraftStore.setState({ openDrawer })
     render(<FreeAgentsTab sessionId="sess" />)
     fireEvent.click(screen.getByRole('button', { name: 'Cards' }))
-    fireEvent.click(screen.getAllByRole('button', { name: /Second Guy.*OVR/ })[0])
-    expect(openDrawer).toHaveBeenCalledWith('b')
+    const first = screen.getByRole('button', { name: /First Guy.*OVR/ })
+    const second = screen.getByRole('button', { name: /Second Guy.*OVR/ })
+    expect(first).toHaveAttribute('aria-pressed', 'true')
+    expect(second).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(second)
+    expect(openDrawer).not.toHaveBeenCalled()
+    expect(second).toHaveAttribute('aria-pressed', 'true')
+    expect(first).toHaveAttribute('aria-pressed', 'false')
+    expect(within(screen.getByTestId('swap-panel')).getByText('Second Guy')).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Free agents' })).toBeInTheDocument()
+  })
+
+  it('hides the advanced table control in cards view', () => {
+    render(<FreeAgentsTab sessionId="sess" />)
+    expect(screen.getByTestId('fa-advanced')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Cards' }))
+    expect(screen.queryByTestId('fa-advanced')).toBeNull()
   })
 
   it('choice persists after remount', () => {

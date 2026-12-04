@@ -195,14 +195,14 @@ export function FreeAgentsTab({ sessionId }: { sessionId: string }) {
               {statusText}
               {actualMode ? ' · ranked by actual value' : ' · ranked by value against your roster'}
             </span>
-            {!actualMode && (
+            {!actualMode && view === 'list' && (
               <button type="button" className="small ghost" aria-pressed={advanced} onClick={() => setAdvanced((a) => !a)} data-testid="fa-advanced">
                 <Icon name="list" size={12} /> Advanced table
               </button>
             )}
           </div>
           {view === 'cards' ? (
-            <PlayerCardGrid items={visible.map((f) => ({ player: f.player, owner: 'free agent', stats: topCategoryStats(f, cats) }))} onOpen={(id) => openDrawer(id)} />
+            <PlayerCardGrid items={visible.map((f) => ({ player: f.player, owner: 'free agent', stats: topCategoryStats(f, cats) }))} onOpen={select} selectedId={selected?.player.player_id ?? null} label="Free agents" />
           ) : (
             <FreeAgentsTable items={visible} categories={cats} selectedId={selected?.player.player_id ?? null} onSelect={select} onOpen={(id) => openDrawer(id)} mode={actualMode ? 'actual' : 'projection'} actuals={actualsMeta} advanced={advanced} />
           )}

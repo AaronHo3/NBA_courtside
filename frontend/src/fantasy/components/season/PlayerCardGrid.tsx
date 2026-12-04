@@ -10,12 +10,29 @@ export interface PlayerCardItem {
   accent?: 'upgraded' | 'dimmed'
 }
 
-/** Cards in the order given; each opens its player by id. */
-export function PlayerCardGrid({ items, onOpen }: { items: PlayerCardItem[]; onOpen: (playerId: string) => void }) {
+interface PlayerCardGridProps {
+  items: PlayerCardItem[]
+  onOpen: (playerId: string) => void
+  /** Marks one card as selected (aria-pressed); omit when the grid has no selection. */
+  selectedId?: string | null
+  label?: string
+}
+
+/** Cards in the order given; each calls onOpen with its player id. */
+export function PlayerCardGrid({ items, onOpen, selectedId, label }: PlayerCardGridProps) {
   return (
-    <div className="gx-grid" data-testid="player-card-grid">
+    <div className="gx-grid" data-testid="player-card-grid" role="list" aria-label={label}>
       {items.map((item) => (
-        <PlayerCard key={item.player.player_id} {...fantasyCardProps(item.player)} owner={item.owner} stats={item.stats} accent={item.accent} onOpen={() => onOpen(item.player.player_id)} />
+        <div role="listitem" key={item.player.player_id} style={{ display: 'contents' }}>
+          <PlayerCard
+            {...fantasyCardProps(item.player)}
+            owner={item.owner}
+            stats={item.stats}
+            accent={item.accent}
+            selected={selectedId === undefined ? undefined : selectedId === item.player.player_id}
+            onOpen={() => onOpen(item.player.player_id)}
+          />
+        </div>
       ))}
     </div>
   )

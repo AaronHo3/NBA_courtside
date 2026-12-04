@@ -109,6 +109,7 @@ export function LeaguePlayersTab({ sessionId }: { sessionId: string }) {
             </select>
           </span>
         )}
+        {view === 'list' && (
         <Segmented<Unit>
           variant="pill"
           label="Units"
@@ -119,10 +120,11 @@ export function LeaguePlayersTab({ sessionId }: { sessionId: string }) {
             { id: 'per_game', label: 'Per game', testId: 'lp-unit-per-game' },
           ]}
         />
+        )}
         <ViewToggle mode={view} onChange={setView} />
         <span className="status">{status === 'loading' ? 'Loading…' : data ? `Source: ${data.source}` : ''}</span>
       </div>
-      {managerIds.length > 0 && (
+      {view === 'list' && managerIds.length > 0 && (
         <div className="team-legend-bar">
           <div className="team-legend" role="group" aria-label="Highlight teams">
             {managerIds.map((id) => {
@@ -153,7 +155,7 @@ export function LeaguePlayersTab({ sessionId }: { sessionId: string }) {
         <>
           {view === 'cards' ? (
             <>
-              <PlayerCardGrid items={rows.map((r) => ({ player: r.player, owner: ownerLine(r), stats: cardStats(r) }))} onOpen={setOpenId} />
+              <PlayerCardGrid items={rows.map((r) => ({ player: r.player, owner: ownerLine(r), stats: cardStats(r) }))} onOpen={setOpenId} label="All players" />
               {openRow && <PerformerDrawer row={openRow} onClose={() => setOpenId(null)} categories={data.categories} />}
             </>
           ) : (

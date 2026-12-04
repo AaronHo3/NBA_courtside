@@ -43,4 +43,15 @@ describe('PlayerCardGrid', () => {
     fireEvent.click(screen.getByRole('button', { name: /Star Player/ }))
     expect(onOpen).toHaveBeenCalledWith('a')
   })
+
+  it('marks only the selected card pressed when a selection is given', () => {
+    const items = [
+      { player: star, owner: 'yours', stats: [] },
+      { player: makePlayer('b', 'Second Guy'), owner: 'yours', stats: [] },
+    ]
+    render(<PlayerCardGrid items={items} onOpen={() => {}} selectedId="b" label="Cards" />)
+    expect(screen.getByRole('button', { name: /Star Player/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: /Second Guy/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  })
 })
