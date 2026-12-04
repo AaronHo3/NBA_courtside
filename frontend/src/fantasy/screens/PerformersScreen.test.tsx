@@ -157,4 +157,28 @@ describe('PerformersScreen', () => {
     expect(screen.getAllByTestId('performer-row')).toHaveLength(3)
     expect(within(screen.getByTestId('performers-table')).getByTestId('unit-chip')).toBeInTheDocument()
   })
+
+  it('roster toggle greys out former players in cards and list without removing them', async () => {
+    window.localStorage.removeItem('courtside.view.performers')
+    response = { ...makeResponse([role, star]), contributors: [{ ...star, on_roster: true }, { ...role, on_roster: false }, { ...prior, on_roster: true }] }
+    renderScreen()
+    const grid = await screen.findByTestId('player-card-grid')
+    expect(within(grid).getByRole('button', { name: /Role Player/ }).className).not.toContain('gx-card--faded')
+    fireEvent.click(screen.getByTestId('roster-current'))
+    expect(within(grid).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(grid).getByRole('button', { name: /Role Player/ }).className).toContain('gx-card--faded')
+    expect(within(grid).getByRole('button', { name: /Star Player/ }).className).not.toContain('gx-card--faded')
+    expect(screen.getByTestId('roster-note')).toHaveTextContent('1 player no longer on the team')
+    fireEvent.click(screen.getByRole('button', { name: 'List' }))
+    const former = screen.getAllByTestId('performer-row').filter((r) => r.className.includes('former'))
+    expect(former).toHaveLength(1)
+    expect(within(former[0]).getByText('Role Player')).toBeInTheDocument()
+  })
+
+  it('hides the roster toggle when everyone who played is still on the team', async () => {
+    response = { ...makeResponse([role, star]), contributors: [star, role, prior].map((r) => ({ ...r, on_roster: true })) }
+    renderScreen()
+    await screen.findAllByTestId('performer-row')
+    expect(screen.queryByTestId('roster-current')).toBeNull()
+  })
 })

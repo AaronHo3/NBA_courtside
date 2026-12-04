@@ -1330,3 +1330,47 @@ def test_performers_and_moves_rate_in_season_with_session_as_preseason(client, c
     check([x["player"] for x in league["rows"]])
     moves = client.get(f"/api/sessions/{sid}/season/moves").json()
     check([m["player"] for m in moves["moves"]])
+
+
+def test_performers_mark_who_is_still_on_the_roster(client, complete_session):
+    sid = complete_session
+    install_fakes(client, league_from_state(client, sid, matchups=week1()))
+    link(client, sid)
+    install_boxscore(client, {1: boxscore_from_state(client, sid, 1)})
+    assert client.post(f"/api/sessions/{sid}/espn/sync", json={}).status_code == 200
+    gone = client.get(f"/api/sessions/{sid}/state").json()["current_rosters"]["m01"][0]
+    install_fakes(
+        client,
+        league_from_state(client, sid, fetched_at="2026-10-19T07:00:00+00:00", drop=("m01", gone), matchups=week1()),
+    )
+    assert client.post(f"/api/sessions/{sid}/espn/sync", json={}).status_code == 200
+    body = client.get(f"/api/sessions/{sid}/season/performers", params={"manager_id": "m01"}).json()
+    rows = {x["player"]["player_id"]: x["on_roster"] for x in body["contributors"]}
+    assert rows[gone] is False  # his week-1 games still count, but he is no longer on the team
+    assert sum(1 for v in rows.values() if v) == len(rows) - 1
+    assert all(x["on_roster"] == rows[x["player"]["player_id"]] for x in body["overperformers"])
+
+
+def test_performers_list_rostered_players_without_games_for_the_team(client, complete_session):
+    sid = complete_session
+    install_fakes(client, league_from_state(client, sid, matchups=week1()))
+    link(client, sid)
+    install_boxscore(client, {1: boxscore_from_state(client, sid, 1)})
+    assert client.post(f"/api/sessions/{sid}/espn/sync", json={}).status_code == 200
+    # a pickup after week 1's box score: on the roster, no games for this team yet
+    install_fakes(
+        client,
+        league_from_state(client, sid, fetched_at="2026-10-19T07:00:00+00:00", add=("m01", demo(500)), matchups=week1()),
+    )
+    assert client.post(f"/api/sessions/{sid}/espn/sync", json={}).status_code == 200
+    for params in ({"manager_id": "m01"}, {"manager_id": "m01", "period": 1}):
+        body = client.get(f"/api/sessions/{sid}/season/performers", params=params).json()
+        contrib = body["contributors"]
+        new = next(x for x in contrib if x["player"]["player_id"] == demo(500))
+        assert new["on_roster"] is True and new["games"] == 0 and new["contribution"] == 0
+        assert new["contribution_per_game"] is None and new["over_expected"] is None and "no games" in new["flags"]
+        assert new["player"]["ovr"] is not None and new["player"]["tier"]
+        assert contrib[-1]["games"] == 0  # players without games sort after everyone who played
+        assert all(x["games"] > 0 for x in contrib[: next(i for i, x in enumerate(contrib) if x["games"] == 0)])
+        assert all(x["player"]["player_id"] != demo(500) for x in body["overperformers"])
+        assert [x["rank"] for x in contrib] == list(range(1, len(contrib) + 1))

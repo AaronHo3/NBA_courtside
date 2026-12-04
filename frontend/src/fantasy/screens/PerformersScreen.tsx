@@ -25,6 +25,7 @@ import { useSeasonStore } from '../store/seasonStore'
 
 type Scope = 'week' | 'season'
 type Unit = 'total' | 'per_game'
+type RosterView = 'all' | 'current'
 
 const UNIT_CAPTION = 'Units: category standard deviations × games (one unit ≈ one average starter-game in one category)'
 const HEAT_ROWS = 16
@@ -59,6 +60,7 @@ export function PerformersScreen() {
   const [unit, setUnit] = useState<Unit>('total')
   const perGame = unit === 'per_game'
   const [view, setView] = useViewMode('performers', 'cards')
+  const [rosterView, setRosterView] = useState<RosterView>('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [data, setData] = useState<PerformersResponse | null>(null)
@@ -153,6 +155,8 @@ export function PerformersScreen() {
   const featuredOver = data ? pickOverperformer(data) : { row: undefined, leadAlsoOver: false }
   const leadRow = data?.contributors[0]
   const unitWord = perGame ? 'units / game' : 'units'
+  const nFormer = data ? data.contributors.filter((r) => r.on_roster === false).length : 0
+  const highlightRoster = rosterView === 'current' && nFormer > 0
 
   return (
     <div className="stack performers-screen" data-testid="performers">
@@ -376,16 +380,33 @@ export function PerformersScreen() {
                     ]}
                   />
                 )}
+                {nFormer > 0 && (
+                  <Segmented<RosterView>
+                    variant="pill"
+                    label="Show"
+                    value={rosterView}
+                    onChange={setRosterView}
+                    options={[
+                      { id: 'all', label: 'Everyone', testId: 'roster-all' },
+                      { id: 'current', label: 'Current roster', testId: 'roster-current' },
+                    ]}
+                  />
+                )}
                 <ViewToggle mode={view} onChange={setView} />
               </div>
             </div>
             {view === 'cards' ? (
               <>
-                <PerformerCards rows={data.contributors} categories={data.categories} owner={managerId === state.league.user_manager_id ? 'yours' : teamName} moves={moveTags} selectedId={selectedId} onOpen={select} />
+                <PerformerCards rows={data.contributors} categories={data.categories} owner={managerId === state.league.user_manager_id ? 'yours' : teamName} moves={moveTags} highlightRoster={highlightRoster} selectedId={selectedId} onOpen={select} />
                 {openRow && <PerformerDrawer row={openRow} onClose={() => setOpenId(null)} categories={data.categories} back={back} />}
               </>
             ) : (
-              <PerformerTable rows={rows} metric={metric} selectedId={selectedId} onSelect={setSelectedId} openId={openId} onOpenChange={setOpenId} categories={data.categories} moves={moveTags} perGame={perGame} back={back} />
+              <PerformerTable rows={rows} metric={metric} selectedId={selectedId} onSelect={setSelectedId} openId={openId} onOpenChange={setOpenId} categories={data.categories} moves={moveTags} perGame={perGame} back={back} highlightRoster={highlightRoster} />
+            )}
+            {highlightRoster && (
+              <p className="table-note" data-testid="roster-note">
+                Greyed out: {nFormer} player{nFormer === 1 ? '' : 's'} no longer on the team. Their games still count for this team.
+              </p>
             )}
             {nMoves > 0 && (
               <p className="table-note">

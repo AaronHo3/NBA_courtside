@@ -159,7 +159,8 @@ def rank_performers(
                 "flags": flags,
             }
         )
-    contributors = sorted(rows, key=lambda x: (-x["contribution"], -x["games"]))
+    # players without games for the team go last, after anyone whose games added up to a negative total
+    contributors = sorted(rows, key=lambda x: (x["games"] == 0, -x["contribution"], -x["games"]))
     overperformers = sorted([x for x in rows if x["over_expected"] is not None], key=lambda x: -x["over_expected"])
     return contributors, overperformers
 

@@ -104,4 +104,17 @@ describe('PerformerTable fantasy team column', () => {
     const names = screen.getAllByTestId('performer-row').map((tr) => within(tr).getByRole('button', { name: /details for/i }).textContent)
     expect(names).toEqual(['Role Player', 'Star Player'])
   })
+
+  it('marks rows of players no longer on the team when the roster highlight is on', () => {
+    const mixed = rows.map((r) => ({ ...r, on_roster: r.player.player_id !== 'b' }))
+    const { rerender } = render(<PerformerTable rows={mixed} metric="contribution" />)
+    expect(screen.queryByText('not on team')).toBeNull()
+    rerender(<PerformerTable rows={mixed} metric="contribution" highlightRoster />)
+    const body = screen.getAllByTestId('performer-row')
+    expect(body).toHaveLength(3)
+    const role = body.find((r) => within(r).queryByText('Role Player'))!
+    expect(role.className).toContain('former')
+    expect(within(role).getByText('not on team')).toBeInTheDocument()
+    expect(body.filter((r) => r.className.includes('former'))).toHaveLength(1)
+  })
 })

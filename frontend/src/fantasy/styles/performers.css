@@ -18,6 +18,19 @@ table.grid.performers tr.tinted:hover > td,
 table.grid.performers tr.tinted:hover > th {
   background: color-mix(in srgb, var(--row-tint) 26%, transparent);
 }
+/* Roster highlight: players no longer on the team stay listed but greyed out; full strength on hover/focus/selection. */
+table.grid.performers tr.former > td,
+table.grid.performers tr.former > th {
+  opacity: 0.5;
+}
+table.grid.performers tr.former:hover > td,
+table.grid.performers tr.former:hover > th,
+table.grid.performers tr.former:focus-within > td,
+table.grid.performers tr.former:focus-within > th,
+table.grid.performers tr.former.selected > td,
+table.grid.performers tr.former.selected > th {
+  opacity: 1;
+}
 .team-cell {
   display: inline-flex;
   flex-direction: column;

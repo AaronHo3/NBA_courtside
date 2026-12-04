@@ -4491,6 +4491,11 @@
       "type": "array",
       "title": "Flags"
      },
+     "on_roster": {
+      "type": "boolean",
+      "title": "On Roster",
+      "default": false
+     },
      "owner_id": {
       "anyOf": [
        {
@@ -5326,6 +5331,11 @@
       },
       "type": "array",
       "title": "Flags"
+     },
+     "on_roster": {
+      "type": "boolean",
+      "title": "On Roster",
+      "default": false
      }
     },
     "type": "object",

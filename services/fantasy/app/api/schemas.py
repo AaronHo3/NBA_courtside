@@ -719,6 +719,7 @@ class PerformerRow(BaseModel):
         dict[str, float] | None
     )  # cumulative expected units per category (sums to expected_contribution)
     flags: list[str]
+    on_roster: bool = False  # on the selected team's roster as of the last sync (former players keep their games)
 
 
 class OwnerStint(BaseModel):

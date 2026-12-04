@@ -1456,6 +1456,11 @@ export interface components {
             } | null;
             /** Flags */
             flags: string[];
+            /**
+             * On Roster
+             * @default false
+             */
+            on_roster: boolean;
             /** Owner Id */
             owner_id: string | null;
             /** Owners */
@@ -1745,6 +1750,11 @@ export interface components {
             } | null;
             /** Flags */
             flags: string[];
+            /**
+             * On Roster
+             * @default false
+             */
+            on_roster: boolean;
         };
         /** PerformersResponse */
         PerformersResponse: {

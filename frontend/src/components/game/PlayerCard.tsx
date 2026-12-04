@@ -39,6 +39,8 @@ export interface PlayerCardProps {
   /** 'upgraded' adds a glow and a "▲ upgraded" marker; 'dimmed' mutes the tier border and adds a "▼ below expectation" marker. */
   accent?: 'upgraded' | 'dimmed'
   tags?: CardTag[]
+  /** Greys the whole card out (e.g. a player no longer on the team). Pair it with a tag saying why: fading alone carries no meaning for screen readers. */
+  faded?: boolean
   /** Shows the "demo" flag. */
   demo?: boolean
   size?: CardSize
@@ -79,7 +81,7 @@ function cardDescription(parts: ReadonlyArray<string | null | undefined | false>
 }
 
 export function PlayerCard(props: PlayerCardProps): JSX.Element {
-  const { name, team, espnId, positions, ovr, ratingLabel, ratingHelp, owner, stats = [], preseasonOvr, accent, tags = [], demo, size = 'full', selected, onOpen } = props
+  const { name, team, espnId, positions, ovr, ratingLabel, ratingHelp, owner, stats = [], preseasonOvr, accent, tags = [], faded, demo, size = 'full', selected, onOpen } = props
   const helpId = useId()
   const rated = hasRating(ovr)
   const tier = tierFor(ovr)
@@ -108,6 +110,7 @@ export function PlayerCard(props: PlayerCardProps): JSX.Element {
     `gx-card--${size}`,
     `gx-card--tier-${tierSlug(tier)}`,
     accent ? `gx-card--${accent}` : '',
+    faded ? 'gx-card--faded' : '',
     selected ? 'gx-card--selected' : '',
   ]
     .filter(Boolean)

@@ -9,6 +9,8 @@ export interface PlayerCardItem {
   stats: CardStat[]
   accent?: 'upgraded' | 'dimmed'
   tags?: CardTag[]
+  /** Greyed out; give it a tag that says why. */
+  faded?: boolean
 }
 
 interface PlayerCardGridProps {
@@ -31,6 +33,7 @@ export function PlayerCardGrid({ items, onOpen, selectedId, label }: PlayerCardG
             stats={item.stats}
             accent={item.accent}
             tags={item.tags}
+            faded={item.faded}
             selected={selectedId === undefined ? undefined : selectedId === item.player.player_id}
             onOpen={() => onOpen(item.player.player_id)}
           />
