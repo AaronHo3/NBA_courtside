@@ -723,8 +723,79 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
-   Ticker (gx-ticker): added by the Ticker task.
+   Ticker (gx-ticker)
    --------------------------------------------------------------------------------------------- */
+
+.gx-ticker {
+  overflow: hidden;
+  padding: 6px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  background: var(--c-raised);
+  color: var(--c-ink-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.gx-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: gx-ticker-scroll var(--gx-ticker-duration, 30s) linear infinite;
+}
+
+.gx-ticker:hover .gx-ticker-track,
+.gx-ticker:focus-within .gx-ticker-track {
+  animation-play-state: paused;
+}
+
+.gx-ticker-list {
+  display: flex;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gx-ticker-item + .gx-ticker-item::before,
+.gx-ticker-list + .gx-ticker-list > .gx-ticker-item:first-child::before {
+  content: '\00b7';
+  margin: 0 10px;
+}
+
+.gx-ticker-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.gx-ticker-link {
+  cursor: pointer;
+}
+
+button.gx-ticker-link:hover {
+  color: var(--c-ink);
+  text-decoration: underline;
+}
+
+button.gx-ticker-link:focus-visible {
+  outline: 2px solid var(--c-amber);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.gx-ticker-kind {
+  color: var(--c-amber);
+  font-weight: 700;
+}
+
+@keyframes gx-ticker-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
 
 /* ---------------------------------------------------------------------------------------------
    Leaderboard (gx-lb): added by the Leaderboard task.
@@ -743,5 +814,22 @@
   :root {
     --gx-lift: 0px;
     --gx-fade-ms: 0ms;
+  }
+
+  .gx-ticker {
+    white-space: normal;
+  }
+
+  .gx-ticker-track {
+    width: auto;
+    animation: none;
+  }
+
+  .gx-ticker-list {
+    flex-wrap: wrap;
+  }
+
+  .gx-ticker-list + .gx-ticker-list {
+    display: none;
   }
 }
