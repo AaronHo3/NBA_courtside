@@ -1130,10 +1130,14 @@ def test_free_agents_blend_stored_minutes_into_the_projection(client, complete_s
     target = before["items"][10]
     pid, proj_min = target["player"]["player_id"], target["player"]["per_game"]["MIN"]
     nba_id = int(pid.split(":")[1])
-    store_logs(client, sid, monkeypatch, [log_row(nba_id, "2026-10-21", proj_min * 2), log_row(nba_id, "2026-10-23", proj_min * 2)])
+    # double the minutes at his projected per-minute rebounding, so only the role changes (DEC-37 keeps that rate)
+    reb = target["player"]["per_game"]["REB"] * 2
+    rows = [{**log_row(nba_id, d, proj_min * 2), "reb": reb} for d in ("2026-10-21", "2026-10-23")]
+    store_logs(client, sid, monkeypatch, rows)
 
-    after = client.get(url, params={"limit": 50}).json()
-    assert after["minutes"] == {"blend": True, "k_games": 4.0, "window_games": 10, "overrides": 0, "players_adjusted": 1}
+    # season-to-date actuals: the logs are dated in week 1, so "this week" would depend on today's date
+    after = client.get(url, params={"limit": 50, "actuals": "season"}).json()
+    assert after["minutes"] == {"blend": True, "k_games": 4.0, "window_games": 10, "overrides": 0, "players_adjusted": 1, "rates_k_games": 8.0, "players_rate_blended": 1}
     row = next(it for it in after["items"] if it["player"]["player_id"] == pid)
     assert row["minutes"]["source"] == "blend" and row["minutes"]["games"] == 2
     assert row["minutes"]["projected"] == pytest.approx(proj_min, abs=1e-3) and row["minutes"]["recent"] == pytest.approx(proj_min * 2)

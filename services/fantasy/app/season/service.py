@@ -28,6 +28,7 @@ from app.season.live_status import status_overlay, write_live_status
 from app.season.minutes import MinutesAdjustment, MinutesBlendConfig, adjust_minutes
 from app.season.performers import BASELINE_LABEL, rank_performers, unit_sizes
 from app.season.power import matchup_odds, power_rankings
+from app.season.rates import DEFAULT_RATES, RateAdjustment, blend_rates
 from app.season.results import week_results
 from app.season.sync import SyncPlan, plan_sync
 from app.season.weeks import calendar_matches_espn, current_period, first_scoring_period_id, period_window
@@ -132,13 +133,14 @@ def _team_to_manager(state: DraftState) -> dict[int, str]:
 
 @dataclass(frozen=True)
 class InSeason:
-    """The snapshot season screens rank with: projected minutes replaced by in-season minutes (DEC-34)."""
+    """The snapshot season screens rank with: in-season minutes (DEC-34) and per-minute rates (DEC-37)."""
 
     snap: Any  # adjusted snapshot (the input snapshot itself when nothing changed)
     info: dict[str, MinutesAdjustment]
     meta: S.MinutesMetaView | None
     logs: Any  # stored game logs DataFrame or None
     logs_meta: gl.GameLogsMeta | None
+    rates: dict[str, RateAdjustment] | None = None
 
 
 def in_season(ctx: AppContext, state: DraftState, snap) -> InSeason:
@@ -148,16 +150,21 @@ def in_season(ctx: AppContext, state: DraftState, snap) -> InSeason:
     logs, logs_meta = gl.load_game_logs(ctx.settings.data_dir, state.league.season)
     cfg = MinutesBlendConfig()
     adjusted, info = adjust_minutes(snap, logs, strategy.minutes_overrides, cfg, blend=strategy.in_season_minutes)
+    rates: dict[str, RateAdjustment] = {}
+    if strategy.in_season_minutes and logs is not None:
+        adjusted, rates = blend_rates(snap, adjusted, logs, DEFAULT_RATES)
     meta = None
-    if info:
+    if info or rates:
         meta = S.MinutesMetaView(
             blend=bool(strategy.in_season_minutes and logs is not None),
             k_games=cfg.k_games,
             window_games=cfg.window_games,
             overrides=sum(1 for a in info.values() if a.source == "override"),
             players_adjusted=len(info),
+            rates_k_games=DEFAULT_RATES.k_games if rates else None,
+            players_rate_blended=len(rates),
         )
-    return InSeason(adjusted, info, meta, logs, logs_meta)
+    return InSeason(adjusted, info, meta, logs, logs_meta, rates)
 
 
 def _minutes_view(a: MinutesAdjustment | None) -> S.MinutesView | None:

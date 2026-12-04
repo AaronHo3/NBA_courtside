@@ -596,6 +596,8 @@ class MinutesMetaView(BaseModel):
     window_games: int
     overrides: int  # strategy minutes overrides in force
     players_adjusted: int
+    rates_k_games: float | None = None  # per-minute rates: weight on this season is games / (games + k)
+    players_rate_blended: int = 0  # players whose per-minute rates moved toward this season's (DEC-37)
 
 
 class FreeAgentView(BaseModel):

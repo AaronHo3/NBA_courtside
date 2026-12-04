@@ -364,3 +364,19 @@ Team colours come from a fixed palette assigned in manager order (`lib/managerCo
 apart from the teal/coral signed pair and the orange action colour (DEC-32); highlighting is
 additive (several teams at once) and is view state only, not persisted.
 
+
+## DEC-37 — 2026-12-04 — Season screens also blend per-minute rates toward this season's
+DEC-34 moved minutes but kept the projection's per-minute rates, so the preseason model kept
+deciding what a player does per minute all season: a rookie blocking shots at twice his projected rate,
+or a guard shooting .350, kept his preseason value per minute (Mara, Zubac and Suggs all read wrong
+in week 7). `app/season/rates.py` (pure) runs after the minutes blend: every counting primitive's
+per-minute rate (PTS, REB, AST, STL, BLK, FG3M, FG3A, FGM, FGA, FTM, FTA, TOV) moves toward the
+player's whole-season rate (summed stat ÷ summed minutes from the stored logs) with weight
+n/(n+8), so his own season outweighs the projection from his ninth game, then multiplies by the
+minutes the blend used. The whole season is used, not the 10-game minutes window, so one hot week
+moves a rate by a game's worth. FG%/FT% follow because makes and attempts blend separately and the
+ratio is recomputed. Players under 30 season minutes keep the minutes-only line; a player with no
+projected minutes takes his actual rates. Sd scales with each stat. The switch is the existing
+`Strategy.in_season_minutes`, the adjusted snapshot id gains `+rate:<hash>`, and
+`MinutesMetaView` reports `rates_k_games` and `players_rate_blended`. Performers and actual lines keep
+the preseason projection as the expectation (DEC-29, DEC-33), and draft paths never see it.
