@@ -1,0 +1,183 @@
+/*
+  Game-mode stylesheet ("calm with a little glow"). Imported once, from src/main.tsx.
+
+  Rules for this file:
+  - No cascade layers. The fantasy app's Tailwind reset lives in the `base` layer (`all: revert`), and
+    unlayered rules beat layered ones, so these classes work both in the main app and inside
+    `.fantasy-root`.
+  - Only `gx-`-prefixed class selectors, plus custom-property blocks on :root and
+    :root[data-theme="light"].
+  - Colours come from the `--c-*` palette in src/index.css. Teal = you lead, coral = you trail,
+    orange = actions; amber glow only on scoreboard digits and the week label.
+*/
+
+/* ---------------------------------------------------------------------------------------------
+   Tier tokens
+   `--gx-tier-<slug>-a` / `-b`: gradient stops for the card border and chip.
+   `--gx-tier-<slug>-ink`:      tier label and OVR text colour.
+   Slugs come from tierSlug() in ./tiers.ts; `unrated` covers players without a rating.
+
+   WCAG contrast of each -ink on --c-surface (dark #19191b / light #ffffff):
+     pink-diamond  #ffa8d6  9.88:1   |  #a3236a  6.99:1
+     diamond       #a8e4f5 12.61:1   |  #0b6680  6.51:1
+     amethyst      #c9b4ff  9.58:1   |  #6435b8  7.66:1
+     ruby          #ff9aa6  8.71:1   |  #a8182e  7.41:1
+     sapphire      #8fb8ff  8.75:1   |  #1f4fb0  7.49:1
+     emerald       #6fdba0 10.30:1   |  #0f6e43  6.30:1
+     gold          #ecc35f 10.48:1   |  #7d5a06  6.29:1
+     silver        #c9ccd2 10.91:1   |  #555a63  6.93:1
+     bronze        #d9a27a  7.86:1   |  #8a4a1f  6.82:1
+     unrated       #a19b91  6.36:1   |  #66615a  6.14:1   (same as --c-ink-3)
+   All ≥ 4.5:1.
+   --------------------------------------------------------------------------------------------- */
+
+:root {
+  --gx-tier-pink-diamond-a: #ff8cc6;
+  --gx-tier-pink-diamond-b: #8a4dd8;
+  --gx-tier-pink-diamond-ink: #ffa8d6;
+
+  --gx-tier-diamond-a: #b8ecfa;
+  --gx-tier-diamond-b: #4f8fb8;
+  --gx-tier-diamond-ink: #a8e4f5;
+
+  --gx-tier-amethyst-a: #9b7bff;
+  --gx-tier-amethyst-b: #4a3a8f;
+  --gx-tier-amethyst-ink: #c9b4ff;
+
+  --gx-tier-ruby-a: #ef5a6c;
+  --gx-tier-ruby-b: #7a2433;
+  --gx-tier-ruby-ink: #ff9aa6;
+
+  --gx-tier-sapphire-a: #5f8ff0;
+  --gx-tier-sapphire-b: #233f80;
+  --gx-tier-sapphire-ink: #8fb8ff;
+
+  --gx-tier-emerald-a: #3fbf82;
+  --gx-tier-emerald-b: #1c5e43;
+  --gx-tier-emerald-ink: #6fdba0;
+
+  --gx-tier-gold-a: #e0a63a;
+  --gx-tier-gold-b: #7a5418;
+  --gx-tier-gold-ink: #ecc35f;
+
+  --gx-tier-silver-a: #c9ccd2;
+  --gx-tier-silver-b: #5c6068;
+  --gx-tier-silver-ink: #c9ccd2;
+
+  --gx-tier-bronze-a: #c07a4a;
+  --gx-tier-bronze-b: #5e3a22;
+  --gx-tier-bronze-ink: #d9a27a;
+
+  --gx-tier-unrated-a: #3a3b40;
+  --gx-tier-unrated-b: #26272b;
+  --gx-tier-unrated-ink: #a19b91;
+
+  /* soft amber glow, scoreboard digits and week label only */
+  --gx-glow: 0 0 8px rgba(224, 166, 58, 0.35);
+  --gx-lift: -2px;
+  --gx-fade-ms: 180ms;
+}
+
+:root[data-theme="light"] {
+  --gx-tier-pink-diamond-a: #e2559f;
+  --gx-tier-pink-diamond-b: #8a4dd8;
+  --gx-tier-pink-diamond-ink: #a3236a;
+
+  --gx-tier-diamond-a: #5fb8d6;
+  --gx-tier-diamond-b: #1f7898;
+  --gx-tier-diamond-ink: #0b6680;
+
+  --gx-tier-amethyst-a: #9b7bff;
+  --gx-tier-amethyst-b: #5a3aa8;
+  --gx-tier-amethyst-ink: #6435b8;
+
+  --gx-tier-ruby-a: #e0566a;
+  --gx-tier-ruby-b: #9a1f33;
+  --gx-tier-ruby-ink: #a8182e;
+
+  --gx-tier-sapphire-a: #5f8ff0;
+  --gx-tier-sapphire-b: #1f4fb0;
+  --gx-tier-sapphire-ink: #1f4fb0;
+
+  --gx-tier-emerald-a: #3fae78;
+  --gx-tier-emerald-b: #136b45;
+  --gx-tier-emerald-ink: #0f6e43;
+
+  --gx-tier-gold-a: #e0a63a;
+  --gx-tier-gold-b: #9a6a12;
+  --gx-tier-gold-ink: #7d5a06;
+
+  --gx-tier-silver-a: #b9bdc5;
+  --gx-tier-silver-b: #6b707a;
+  --gx-tier-silver-ink: #555a63;
+
+  --gx-tier-bronze-a: #d09060;
+  --gx-tier-bronze-b: #8a4a1f;
+  --gx-tier-bronze-ink: #8a4a1f;
+
+  --gx-tier-unrated-a: #cbc6bd;
+  --gx-tier-unrated-b: #e6e2db;
+  --gx-tier-unrated-ink: #66615a;
+
+  --gx-glow: 0 0 6px rgba(181, 122, 18, 0.28);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Shared utilities
+   --------------------------------------------------------------------------------------------- */
+
+.gx-digits {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.gx-glow {
+  color: var(--c-amber);
+  text-shadow: var(--gx-glow);
+}
+
+.gx-lead {
+  color: var(--c-pos);
+}
+
+.gx-trail {
+  color: var(--c-neg);
+}
+
+.gx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   PlayerCard (gx-card): added by the PlayerCard task.
+   --------------------------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------------------------
+   Scoreboard (gx-board): added by the Scoreboard task.
+   --------------------------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------------------------
+   Ticker (gx-ticker): added by the Ticker task.
+   --------------------------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------------------------
+   Leaderboard (gx-lb): added by the Leaderboard task.
+   --------------------------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------------------------
+   ViewToggle (gx-toggle): added by the ViewToggle task.
+   --------------------------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------------------------
+   Reduced motion: card hover lift, score-digit fade and ticker scroll are all off, and the
+   ticker becomes a static wrapped list. Component tasks add their rules here.
+   --------------------------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --gx-lift: 0px;
+    --gx-fade-ms: 0ms;
+  }
+}
