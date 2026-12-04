@@ -824,3 +824,11 @@ table.grid.fa-table tr.fa-detail-row > td {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 12px;
 }
+
+/* other pairings: scoreboard tiles, wider than the shared default so names and rows breathe */
+.matchup-tiles {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.featured > .gx-board--jumbotron {
+  margin-bottom: var(--s-3);
+}

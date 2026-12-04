@@ -13,10 +13,18 @@ function resultLeader(result: string | null | undefined): Leader {
   return null
 }
 
-function hasStats(result: WeekResultView | null): result is WeekResultView {
+/** Real stats only: some value present AND at least one category decided on the user's side (a zeroed pre-game payload has neither). */
+function hasStats(result: WeekResultView | null, userSide: WeekSideView | null): result is WeekResultView {
   if (!result) return false
   const sides = [result.home, result.away].filter((s): s is WeekSideView => !!s)
-  return sides.some((s) => Object.values(s.values).some((v) => v !== null && v !== undefined))
+  const anyValue = sides.some((s) => Object.values(s.values).some((v) => v !== null && v !== undefined))
+  const anyResult = !!userSide && Object.values(userSide.results).some((r) => r !== null && r !== undefined)
+  return anyValue && anyResult
+}
+
+/** cats_won can carry tie credit (3.5): keep whole numbers whole, show halves with one decimal. */
+function catsWon(side: WeekSideView | null): number {
+  return Math.round((side?.cats_won ?? 0) * 10) / 10
 }
 
 function projectedFooter(odds: MatchupOddsView, userIsHome: boolean): string {
@@ -73,11 +81,11 @@ export function scoreboardFromMatchup(
   const odds = pair.odds
   const footer = odds && rightId !== null ? projectedFooter(odds, userIsHome) : undefined
 
-  if (hasStats(result)) {
-    const [mine, theirs] = userIsAway ? [result.away, result.home] : [result.home, result.away]
+  const [mine, theirs] = result ? (userIsAway ? [result.away, result.home] : [result.home, result.away]) : [null, null]
+  if (hasStats(result, mine)) {
     return {
-      left: { label: names(leftId), score: mine?.cats_won ?? 0 },
-      right: rightId === null ? null : { label: names(rightId), score: theirs?.cats_won ?? 0 },
+      left: { label: names(leftId), score: catsWon(mine) },
+      right: rightId === null ? null : { label: names(rightId), score: catsWon(theirs) },
       center,
       rows: actualRows(mine, theirs, categories),
       footer,

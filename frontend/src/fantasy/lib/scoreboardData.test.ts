@@ -70,6 +70,22 @@ describe('scoreboardFromMatchup', () => {
     }
   })
 
+  it('shows the projection when every value is zero and no category is decided yet', () => {
+    const zeroSide = (id: string) => ({ manager_id: id, values: { PTS: 0, FG_PCT: 0, TOV: 0 }, results: { PTS: null, FG_PCT: null, TOV: null }, cats_won: 0 })
+    const zeroed = { ...result, home: zeroSide('me'), away: zeroSide('them') } as unknown as WeekResultView
+    const b = scoreboardFromMatchup(pair, zeroed, names, 'me', cats)
+    expect(b.left.score).toBe('5.9')
+    expect(b.centerSub).toBe('projected')
+  })
+
+  it('shows fractional cats_won (tie credit) as a one-decimal score', () => {
+    const tied = { ...result, home: { ...result.home, cats_won: 3.5 }, away: { ...result.away!, cats_won: 3.5 } } as WeekResultView
+    const b = scoreboardFromMatchup(pair, tied, names, 'me', cats)
+    expect(String(b.left.score)).toBe('3.5')
+    expect(String(b.right?.score)).toBe('3.5')
+    expect(String(scoreboardFromMatchup(pair, result, names, 'me', cats).left.score)).toBe('4')
+  })
+
   it('user is always left even when away', () => {
     const away: MatchupPairView = { ...pair, home_manager_id: 'them', away_manager_id: 'me', odds: { ...odds, manager_a: 'them', manager_b: 'me', expected_a: 2.06, expected_b: 5.94, p_win_a: 0.09, p_win_b: 0.89, cat_p_a: { PTS: 0.38 } } }
     const b = scoreboardFromMatchup(away, null, names, 'me', cats)
