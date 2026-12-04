@@ -845,7 +845,7 @@ table.grid.fa-table tr.fa-detail-row > td {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
   gap: var(--s-3);
 }
 .today-pickup {
@@ -858,8 +858,15 @@ table.grid.fa-table tr.fa-detail-row > td {
   display: grid;
   gap: 4px;
   justify-items: center;
-  padding-top: 72px;
+  align-self: center;
   font-weight: 600;
+}
+/* narrow: add, gain, drop stack in one column */
+@media (max-width: 480px) {
+  .today-pickup {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
 }
 
 /* Power: leaderboard sits above the heatmap */

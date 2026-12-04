@@ -5,7 +5,7 @@ import { Ticker, type TickerItem } from '../../../components/game/Ticker'
 import type { AlertView, BriefPickupView, BriefResponse, CategoryDef, PlayerView } from '../../api/types'
 import { fantasyCardProps } from '../../lib/cardProps'
 import { categoryLabel, fmtCategoryValue, fmtSigned } from '../../lib/format'
-import { scoreboardFromBrief } from '../../lib/scoreboardData'
+import { scoreboardForToday } from '../../lib/scoreboardData'
 import { setHashQuery } from '../../lib/hashQuery'
 import { useInsight } from '../../lib/useInsight'
 import { useDraftStore } from '../../store/draftStore'
@@ -41,9 +41,9 @@ function summaryLines(b: BriefResponse): string[] {
   return b.lines.filter((l) => !shown.has(l) && !l.startsWith('Injuries:') && !l.startsWith('Best pickup:'))
 }
 
-/** Alerts first, then injured players not already alerted, as one ticker. */
+/** Alerts first, then injured players without an injury alert of their own, as one ticker. */
 function tickerItems(b: BriefResponse, open: (id: string) => void): TickerItem[] {
-  const alerted = new Set(b.alerts.map((a) => a.player.player_id))
+  const alerted = new Set(b.alerts.filter((a) => a.kind === 'injury').map((a) => a.player.player_id))
   const fromAlerts = b.alerts.map((a) => ({
     id: `${a.kind}-${a.player.player_id}`,
     kind: ALERT_KIND[a.kind],
@@ -55,7 +55,7 @@ function tickerItems(b: BriefResponse, open: (id: string) => void): TickerItem[]
     .map((p) => ({
       id: `injured-${p.player_id}`,
       kind: (p.injury_status ?? 'OUT').toUpperCase(),
-      text: `${p.name} · ${p.team ?? ''}`.trim(),
+      text: [p.name, p.team].filter(Boolean).join(' · '),
       onSelect: () => open(p.player_id),
     }))
   return [...fromAlerts, ...fromInjured]
@@ -103,11 +103,14 @@ function Brief({ b, userId }: { b: BriefResponse; userId?: string }) {
   const myName = (userId && overview?.manager_names[userId]) || 'You'
   const categories = overview?.league_categories ?? []
   const items = tickerItems(b, openDrawer)
+  const matchup = overview?.user_matchup?.period === b.period ? overview.user_matchup : null
+  const names = (id: string) => (id === userId ? myName : overview?.manager_names[id] ?? id)
+  const board = scoreboardForToday(b, myName, matchup, names, userId ?? '', categories)
   return (
     <div className="stack today-tab" data-testid="today-tab">
       <h3 className="today-headline">{b.headline}</h3>
-      <Scoreboard variant="jumbotron" {...scoreboardFromBrief(b, myName)} />
-      {items.length > 0 && <Ticker items={items} label="Alerts and injuries" />}
+      {board ? <Scoreboard variant="jumbotron" {...board} /> : <p className="muted">No matchup this week.</p>}
+      {items.length > 0 ? <Ticker items={items} label="Alerts and injuries" /> : <p className="muted today-no-alerts">No alerts or injuries today.</p>}
       {b.playing_today.length > 0 && (
         <section aria-label="Playing today" className="stack">
           <h4 className="section-title">

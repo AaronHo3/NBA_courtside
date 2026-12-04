@@ -79,6 +79,40 @@ describe('season insight tabs', () => {
     expect(window.location.hash).toContain('b=p5')
   })
 
+  it('today shows the projection, labelled projected, before the week has stats', async () => {
+    const odds = { period: 7, manager_a: 'm01', manager_b: 'm02', expected_a: 5.2, expected_b: 3.8, p_win_a: 0.7, p_tie: 0.02, p_win_b: 0.28, cat_p_a: { PTS: 0.6 }, modal_score: [5, 4], games_a: 30, games_b: 30, notes: [] }
+    useSeasonStore.setState({ overview: makeOverview({ current_period: 7, manager_names: { m01: 'Aaron', m02: 'Rivals' }, user_matchup: { period: 7, home_manager_id: 'm01', away_manager_id: 'm02', odds } }) })
+    const early = { ...brief, record: null, categories: [] }
+    render(<TodayTab sessionId="s" userId="m01" client={client({ seasonBrief: vi.fn().mockResolvedValue(early) })} />)
+    await screen.findByText('Week 7 vs Rivals: tied 1-1')
+    expect(screen.getByText('projected')).toBeInTheDocument()
+    expect(screen.getByText('5.2')).toBeInTheDocument()
+    expect(screen.getByText('3.8')).toBeInTheDocument()
+    expect(screen.queryByText('0')).not.toBeInTheDocument()
+  })
+
+  it('today with no matchup at all shows no board and never says bye', async () => {
+    const early = { ...brief, opponent: null, opponent_id: null, record: null, categories: [] }
+    render(<TodayTab sessionId="s" userId="m01" client={client({ seasonBrief: vi.fn().mockResolvedValue(early) })} />)
+    await screen.findByText('Week 7 vs Rivals: tied 1-1')
+    expect(screen.getByText('No matchup this week.')).toBeInTheDocument()
+    expect(screen.queryByText(/bye/i)).not.toBeInTheDocument()
+  })
+
+  it('today says "No alerts" when there are no alerts or injuries', async () => {
+    render(<TodayTab sessionId="s" userId="m01" client={client({ seasonBrief: vi.fn().mockResolvedValue({ ...brief, alerts: [], injured: [] }) })} />)
+    expect(await screen.findByText('No alerts or injuries today.')).toBeInTheDocument()
+  })
+
+  it('injured ticker keeps players with a non-injury alert and drops a missing team', async () => {
+    const injured = { ...makePlayer('p3', 'Aday Mara'), team: null, injury_status: 'OUT' }
+    render(<TodayTab sessionId="s" userId="m01" client={client({ seasonBrief: vi.fn().mockResolvedValue({ ...brief, injured: [injured] }) })} />)
+    await screen.findByText('Week 7 vs Rivals: tied 1-1')
+    const item = screen.getByRole('button', { name: /^OUT/ })
+    expect(item.textContent).toContain('Aday Mara')
+    expect(item.textContent).not.toMatch(/·\s*$/)
+  })
+
   it('Today says so when the brief fails', async () => {
     render(<TodayTab sessionId="s" client={client({ seasonBrief: vi.fn().mockRejectedValue(new Error('boom')) })} />)
     expect(await screen.findByText('boom')).toBeInTheDocument()

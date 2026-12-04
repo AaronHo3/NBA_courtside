@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BriefResponse, CategoryDef, MatchupOddsView, MatchupPairView, WeekResultView } from '../api/types'
-import { scoreboardFromBrief, scoreboardFromMatchup } from './scoreboardData'
+import { scoreboardForToday, scoreboardFromBrief, scoreboardFromMatchup } from './scoreboardData'
 
 const cats: CategoryDef[] = [
   { key: 'PTS', label: 'PTS', higher_is_better: true, kind: 'counting' },
@@ -104,12 +104,26 @@ describe('scoreboardFromMatchup', () => {
     expect(b.highlight).toBeNull()
   })
 
-  it('bye has no right side', () => {
+  it('bye is its own board: no score digit, no projection, no footer', () => {
     const bye: MatchupPairView = { period: 7, home_manager_id: 'me', away_manager_id: null, odds: null }
-    const b = scoreboardFromMatchup(bye, null, names, 'me', cats)
-    expect(b.right).toBeNull()
-    expect(b.left.label).toBe('Me')
-    expect(b.footer).toBeUndefined()
+    // a finished bye week: ESPN has values for the user but no decided categories
+    const finished = { period: 7, winner: null, home: { manager_id: 'me', values: { PTS: 700 }, results: { PTS: null }, cats_won: 0 }, away: null } as unknown as WeekResultView
+    for (const r of [null, finished]) {
+      const b = scoreboardFromMatchup(bye, r, names, 'me', cats)
+      expect(b.right).toBeNull()
+      expect(b.left).toEqual({ label: 'Me', score: null })
+      expect(b.centerSub).toBe('bye week')
+      expect(b.rows).toBeUndefined()
+      expect(b.footer).toBeUndefined()
+    }
+  })
+
+  it('picks result sides by manager id, not home/away order', () => {
+    const flipped = { ...result, home: result.away!, away: result.home } as WeekResultView
+    const b = scoreboardFromMatchup(pair, flipped, names, 'me', cats)
+    expect(b.left).toEqual({ label: 'Me', score: 4 })
+    expect(b.right).toEqual({ label: 'Them', score: 3 })
+    expect(b.rows?.[0]).toMatchObject({ left: '812', right: '700', leader: 'left' })
   })
 
   it('ratio cats formatted .xxx', () => {
@@ -141,5 +155,26 @@ describe('scoreboardFromBrief', () => {
       { key: 'FG_PCT', label: 'FG%', left: '.450', right: '.460', leader: 'right', close: true },
       { key: 'TOV', label: 'TOV', left: '5', right: '5', leader: 'tie', close: false },
     ])
+  })
+})
+
+describe('scoreboardForToday', () => {
+  const live = { period: 7, opponent: 'Them', record: [1, 0, 0], categories: [{ key: 'PTS', label: 'PTS', mine: 10, theirs: 5, leader: 'me', close: false }] } as unknown as BriefResponse
+  const early = { period: 7, opponent: 'Them', record: null, categories: [] } as unknown as BriefResponse
+
+  it('uses the brief once the week has category comparisons', () => {
+    expect(scoreboardForToday(live, 'Me', pair, names, 'me', cats)?.left).toEqual({ label: 'Me', score: 1 })
+  })
+
+  it('shows the projection, labelled projected, before the week has stats', () => {
+    const b = scoreboardForToday(early, 'Me', pair, names, 'me', cats)
+    expect(b?.centerSub).toBe('projected')
+    expect(b?.left).toEqual({ label: 'Me', score: '5.9' })
+    expect(b?.right).toEqual({ label: 'Them', score: '2.1' })
+    expect(b?.rows).toHaveLength(3)
+  })
+
+  it('has no board (and so never says bye) when there is no matchup at all', () => {
+    expect(scoreboardForToday(early, 'Me', null, names, 'me', cats)).toBeNull()
   })
 })

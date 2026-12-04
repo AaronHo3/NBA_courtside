@@ -62,6 +62,14 @@ function projectedRows(odds: MatchupOddsView, userIsHome: boolean, categories: C
   })
 }
 
+/** The two sides of a result, picked by manager id (never by home/away order). */
+function sidesFor(result: WeekResultView | null, leftId: string, rightId: string | null): [WeekSideView | null, WeekSideView | null] {
+  if (!result) return [null, null]
+  const sides = [result.home, result.away].filter((s): s is WeekSideView => !!s)
+  const byId = (id: string | null) => (id === null ? null : sides.find((s) => s.manager_id === id) ?? null)
+  return [byId(leftId), byId(rightId)]
+}
+
 /** Scoreboard props for one matchup; the user's side is always left (home stays left if the user is in neither). */
 export function scoreboardFromMatchup(
   pair: MatchupPairView,
@@ -78,14 +86,18 @@ export function scoreboardFromMatchup(
 
   const leftId = userIsAway ? (awayId as string) : pair.home_manager_id
   const rightId = userIsAway ? pair.home_manager_id : awayId
+  // A bye: no opponent, so no score, no projection and no footer, in any week.
+  if (rightId === null) {
+    return { left: { label: names(leftId), score: null }, right: null, center, centerSub: 'bye week', highlight }
+  }
   const odds = pair.odds
-  const footer = odds && rightId !== null ? projectedFooter(odds, userIsHome) : undefined
+  const footer = odds ? projectedFooter(odds, userIsHome) : undefined
 
-  const [mine, theirs] = result ? (userIsAway ? [result.away, result.home] : [result.home, result.away]) : [null, null]
+  const [mine, theirs] = sidesFor(result, leftId, rightId)
   if (hasStats(result, mine)) {
     return {
       left: { label: names(leftId), score: catsWon(mine) },
-      right: rightId === null ? null : { label: names(rightId), score: catsWon(theirs) },
+      right: { label: names(rightId), score: catsWon(theirs) },
       center,
       rows: actualRows(mine, theirs, categories),
       footer,
@@ -96,10 +108,10 @@ export function scoreboardFromMatchup(
   const [mineExpected, theirsExpected] = odds ? (userIsHome ? [odds.expected_a, odds.expected_b] : [odds.expected_b, odds.expected_a]) : [null, null]
   return {
     left: { label: names(leftId), score: fmtNum(mineExpected, 1) },
-    right: rightId === null ? null : { label: names(rightId), score: fmtNum(theirsExpected, 1) },
+    right: { label: names(rightId), score: fmtNum(theirsExpected, 1) },
     center,
     centerSub: 'projected',
-    rows: odds && rightId !== null ? projectedRows(odds, userIsHome, categories) : undefined,
+    rows: odds ? projectedRows(odds, userIsHome, categories) : undefined,
     footer,
     highlight,
   }
@@ -122,4 +134,21 @@ export function scoreboardFromBrief(brief: BriefResponse, myName: string): Score
     })),
     highlight: 'left',
   }
+}
+
+/**
+ * Today's board. With live category comparisons it is the brief's running score; before the week has
+ * stats it is the matchup projection (labelled "projected"); with no matchup at all there is no board.
+ */
+export function scoreboardForToday(
+  brief: BriefResponse,
+  myName: string,
+  matchup: MatchupPairView | null,
+  names: (id: string) => string,
+  userId: string,
+  categories: CategoryDef[],
+): ScoreboardProps | null {
+  if (brief.categories.length > 0) return scoreboardFromBrief(brief, myName)
+  if (!matchup) return null
+  return scoreboardFromMatchup(matchup, null, names, userId, categories)
 }

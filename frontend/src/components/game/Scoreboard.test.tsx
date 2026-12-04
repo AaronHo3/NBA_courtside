@@ -59,6 +59,14 @@ describe('Scoreboard', () => {
     expect(screen.getByRole('group', { name: 'WEEK 7: You 2, bye' })).toBeInTheDocument()
   })
 
+  it('bye week board: a null score shows the name with no digit', () => {
+    const { container } = render(<Scoreboard {...base} left={{ label: 'You', score: null }} right={null} centerSub="bye week" rows={undefined} footer={undefined} />)
+    expect(container.querySelectorAll('.gx-board-score')).toHaveLength(0)
+    expect(container.querySelector('.gx-board-sub')).toHaveTextContent('bye week')
+    expect(screen.getByRole('group', { name: 'WEEK 7: You, bye' })).toBeInTheDocument()
+    expect(container.querySelector('.gx-board-foot')).toBeNull()
+  })
+
   it('no fade on mount, fade on change', () => {
     const { container, rerender } = render(<Scoreboard {...base} />)
     expect(container.querySelector('.gx-digits--changed')).toBeNull()

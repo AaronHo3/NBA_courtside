@@ -39,6 +39,17 @@ describe('MatchupsTab', () => {
     expect(within(featured).getByRole('heading', { level: 3 }).textContent).toMatch(/Aaron.*vs.*Yale/)
   })
 
+  it('featured jumbotron has no category rows (MatchupCard shows them) but keeps score, centre and footer', () => {
+    render(<MatchupsTab sessionId="sess" userId="m01" />)
+    const jumbo = screen.getByTestId('featured-matchup').querySelector('.gx-board--jumbotron') as HTMLElement
+    expect(jumbo.querySelector('.gx-board-rows')).toBeNull()
+    expect(jumbo.querySelectorAll('.gx-board-score')).toHaveLength(2)
+    expect(jumbo.querySelector('.gx-board-sub')).toHaveTextContent('projected')
+    expect(jumbo.querySelector('.gx-board-foot')).toHaveTextContent(/projected: 70% to win/)
+    // tiles keep their rows
+    expect(screen.getByTestId('other-matchups').querySelector('.gx-board--tile .gx-board-rows')).not.toBeNull()
+  })
+
   it('other pairings are tiles and clicking one features it', () => {
     render(<MatchupsTab sessionId="sess" userId="m01" />)
     const grid = screen.getByTestId('other-matchups')

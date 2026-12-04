@@ -9,7 +9,8 @@ import { useId, useState, type JSX } from 'react'
 
 export interface BoardSide {
   label: string
-  score: number | string
+  /** null shows the name with no score digit (e.g. the user's side in a bye week). */
+  score: number | string | null
 }
 
 export interface BoardRow {
@@ -40,7 +41,8 @@ export interface ScoreboardProps {
 
 type Side = 'left' | 'right'
 
-function toNumber(score: number | string): number | null {
+function toNumber(score: number | string | null): number | null {
+  if (score === null) return null
   if (typeof score === 'number') return Number.isFinite(score) ? score : null
   if (score.trim() === '') return null
   const parsed = Number(score)
@@ -62,8 +64,8 @@ function toneClass(side: Side, leader: Side | 'tie' | null): string {
 }
 
 function boardLabel(center: string, left: BoardSide, right: BoardSide | null): string {
-  const rightPart = right ? `${right.label} ${right.score}` : 'bye'
-  return `${center}: ${left.label} ${left.score}, ${rightPart}`
+  const side = (s: BoardSide) => (s.score === null ? s.label : `${s.label} ${s.score}`)
+  return `${center}: ${side(left)}, ${right ? side(right) : 'bye'}`
 }
 
 interface ScoreDigitsProps {
@@ -110,7 +112,7 @@ function SideView({ side, data, leader, you }: SideViewProps): JSX.Element {
   return (
     <span className={className}>
       <span className="gx-board-name">{data.label}</span>
-      <ScoreDigits value={data.score} className={['gx-board-score', toneClass(side, leader)].filter(Boolean).join(' ')} />
+      {data.score !== null && <ScoreDigits value={data.score} className={['gx-board-score', toneClass(side, leader)].filter(Boolean).join(' ')} />}
     </span>
   )
 }

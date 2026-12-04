@@ -77,7 +77,8 @@ export function MatchupsTab({ sessionId, userId }: { sessionId: string; userId: 
       </div>
       {featured ? (
         <div data-testid="featured-matchup" className="featured">
-          <Scoreboard variant="jumbotron" {...board(featured)} />
+          {/* No category rows here: MatchupCard below already shows them (projected bars, actual totals). */}
+          <Scoreboard variant="jumbotron" {...board(featured)} rows={undefined} />
           <MatchupCard pair={featured} names={overview.manager_names} categories={overview.league_categories} userId={userId} actual={actualFor(featured)} />
         </div>
       ) : (
