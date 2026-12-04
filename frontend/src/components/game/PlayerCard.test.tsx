@@ -130,4 +130,14 @@ describe('PlayerCard', () => {
     render(<PlayerCard {...base} tags={[{ text: 'added wk 2', tone: 'good' }]} />)
     expect(screen.getByText('added wk 2').className).toContain('gx-card-tag--good')
   })
+
+  it('announces upgraded in the accessible description', () => {
+    render(<PlayerCard {...base} accent="upgraded" />)
+    expect(screen.getByRole('button')).toHaveAccessibleDescription(/upgraded/)
+  })
+
+  it('announces below expectation in the accessible description of a dimmed card', () => {
+    render(<PlayerCard {...base} accent="dimmed" />)
+    expect(screen.getByRole('button')).toHaveAccessibleDescription(/below expectation/)
+  })
 })

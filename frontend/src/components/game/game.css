@@ -154,7 +154,7 @@
    PlayerCard (gx-card)
    The tier colour lives only in the 2px gradient border and the chip outline; the inner panel is
    --c-surface, so every -ink ratio above holds. The hover lift uses --gx-lift (already negative,
-   zeroed under reduced motion). No glow on cards.
+   zeroed under reduced motion). Only an upgraded card glows; a dimmed card washes out its border.
    --------------------------------------------------------------------------------------------- */
 
 .gx-card--tier-pink-diamond {

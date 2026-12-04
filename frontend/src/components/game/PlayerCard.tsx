@@ -95,6 +95,7 @@ export function PlayerCard(props: PlayerCardProps): JSX.Element {
       shownStats.map((stat) => `${stat.label} ${stat.value}`).join(', '),
       since?.text,
       accent === 'upgraded' && 'upgraded',
+      accent === 'dimmed' && 'below expectation',
       tags.map((tag) => tag.text).join(', '),
       demo && 'demo',
     ],
