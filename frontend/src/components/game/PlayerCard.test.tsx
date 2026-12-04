@@ -1,0 +1,102 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { PlayerCard, type PlayerCardProps } from './PlayerCard'
+
+// 84 is Ruby (80–84) on the shared tier scale; the Amethyst examples use 87.
+const base: PlayerCardProps = {
+  name: 'Aday Mara',
+  team: 'OKC',
+  espnId: null,
+  positions: ['C'],
+  ovr: 87,
+  ratingLabel: 'Fantasy OVR',
+  ratingHelp: 'Per-game value in this league, as a percentile of rosterable players.',
+  owner: 'yours',
+  stats: [
+    { label: 'REB', value: '7.1' },
+    { label: 'BLK', value: '1.7' },
+    { label: 'FG%', value: '.644' },
+  ],
+  onOpen: () => {},
+}
+
+describe('PlayerCard', () => {
+  it('has an accessible name with the player, rating and tier', () => {
+    render(<PlayerCard {...base} />)
+    expect(screen.getByRole('button', { name: /Aday Mara.*87.*Amethyst/ })).toBeInTheDocument()
+  })
+
+  it('shows the full card content', () => {
+    render(<PlayerCard {...base} />)
+    expect(screen.getByText('87')).toBeInTheDocument()
+    expect(screen.getByText('Amethyst')).toBeInTheDocument()
+    expect(screen.getByText('OKC · C · yours')).toBeInTheDocument()
+    expect(screen.getByText('7.1')).toBeInTheDocument()
+    expect(screen.getByText('FG%')).toBeInTheDocument()
+  })
+
+  it('renders unrated', () => {
+    render(<PlayerCard {...base} ovr={null} />)
+    expect(screen.getByText('—')).toBeInTheDocument()
+    expect(screen.getByText('Unrated')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Aday Mara.*Unrated/ })).toBeInTheDocument()
+  })
+
+  it('shows movement since preseason', () => {
+    const { unmount } = render(<PlayerCard {...base} ovr={84} preseasonOvr={79} />)
+    expect(screen.getByText('▲ 5 since preseason')).toHaveClass('gx-lead')
+    unmount()
+    const second = render(<PlayerCard {...base} ovr={84} preseasonOvr={86} />)
+    expect(screen.getByText('▼ 2 since preseason')).toHaveClass('gx-trail')
+    second.unmount()
+    render(<PlayerCard {...base} ovr={84} />)
+    expect(screen.queryByText(/since preseason/)).toBeNull()
+  })
+
+  it('hides stats in the mini size', () => {
+    render(<PlayerCard {...base} size="mini" />)
+    expect(screen.queryByText('7.1')).toBeNull()
+    expect(screen.queryByText('REB')).toBeNull()
+    expect(screen.getByText('Amethyst')).toBeInTheDocument()
+  })
+
+  it('shows at most three stats', () => {
+    render(<PlayerCard {...base} stats={[...base.stats!, { label: 'PTS', value: '12.0' }]} />)
+    expect(screen.queryByText('12.0')).toBeNull()
+  })
+
+  it('fires onOpen on click and Enter', async () => {
+    const user = userEvent.setup()
+    const onOpen = vi.fn()
+    render(<PlayerCard {...base} onOpen={onOpen} />)
+    const card = screen.getByRole('button', { name: /Aday Mara/ })
+    await user.click(card)
+    expect(onOpen).toHaveBeenCalledTimes(1)
+    card.focus()
+    await user.keyboard('{Enter}')
+    expect(onOpen).toHaveBeenCalledTimes(2)
+  })
+
+  it('puts the tier class on the root', () => {
+    const { container } = render(<PlayerCard {...base} />)
+    expect(container.firstChild).toHaveClass('gx-card', 'gx-card--full', 'gx-card--tier-amethyst')
+  })
+
+  it('explains the rating in a tooltip and a description', () => {
+    render(<PlayerCard {...base} />)
+    expect(screen.getByText('87')).toHaveAttribute('title', base.ratingHelp)
+    expect(screen.getByRole('button', { name: /Aday Mara/ })).toHaveAccessibleDescription(/Fantasy OVR.*percentile of rosterable players/)
+  })
+
+  it('shows the demo flag', () => {
+    render(<PlayerCard {...base} demo />)
+    expect(screen.getByText('demo')).toBeInTheDocument()
+  })
+
+  it('is a labelled group without onOpen', () => {
+    render(<PlayerCard {...base} onOpen={undefined} />)
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.getByRole('group', { name: /Aday Mara.*87.*Amethyst/ })).toBeInTheDocument()
+  })
+})

@@ -151,8 +151,348 @@
 }
 
 /* ---------------------------------------------------------------------------------------------
-   PlayerCard (gx-card): added by the PlayerCard task.
+   PlayerCard (gx-card)
+   The tier colour lives only in the 2px gradient border and the chip outline; the inner panel is
+   --c-surface, so every -ink ratio above holds. The hover lift uses --gx-lift (already negative,
+   zeroed under reduced motion). No glow on cards.
    --------------------------------------------------------------------------------------------- */
+
+.gx-card--tier-pink-diamond {
+  --gx-card-a: var(--gx-tier-pink-diamond-a);
+  --gx-card-b: var(--gx-tier-pink-diamond-b);
+  --gx-card-ink: var(--gx-tier-pink-diamond-ink);
+}
+.gx-card--tier-diamond {
+  --gx-card-a: var(--gx-tier-diamond-a);
+  --gx-card-b: var(--gx-tier-diamond-b);
+  --gx-card-ink: var(--gx-tier-diamond-ink);
+}
+.gx-card--tier-amethyst {
+  --gx-card-a: var(--gx-tier-amethyst-a);
+  --gx-card-b: var(--gx-tier-amethyst-b);
+  --gx-card-ink: var(--gx-tier-amethyst-ink);
+}
+.gx-card--tier-ruby {
+  --gx-card-a: var(--gx-tier-ruby-a);
+  --gx-card-b: var(--gx-tier-ruby-b);
+  --gx-card-ink: var(--gx-tier-ruby-ink);
+}
+.gx-card--tier-sapphire {
+  --gx-card-a: var(--gx-tier-sapphire-a);
+  --gx-card-b: var(--gx-tier-sapphire-b);
+  --gx-card-ink: var(--gx-tier-sapphire-ink);
+}
+.gx-card--tier-emerald {
+  --gx-card-a: var(--gx-tier-emerald-a);
+  --gx-card-b: var(--gx-tier-emerald-b);
+  --gx-card-ink: var(--gx-tier-emerald-ink);
+}
+.gx-card--tier-gold {
+  --gx-card-a: var(--gx-tier-gold-a);
+  --gx-card-b: var(--gx-tier-gold-b);
+  --gx-card-ink: var(--gx-tier-gold-ink);
+}
+.gx-card--tier-silver {
+  --gx-card-a: var(--gx-tier-silver-a);
+  --gx-card-b: var(--gx-tier-silver-b);
+  --gx-card-ink: var(--gx-tier-silver-ink);
+}
+.gx-card--tier-bronze {
+  --gx-card-a: var(--gx-tier-bronze-a);
+  --gx-card-b: var(--gx-tier-bronze-b);
+  --gx-card-ink: var(--gx-tier-bronze-ink);
+}
+.gx-card--tier-unrated {
+  --gx-card-a: var(--gx-tier-unrated-a);
+  --gx-card-b: var(--gx-tier-unrated-b);
+  --gx-card-ink: var(--gx-tier-unrated-ink);
+}
+
+.gx-card {
+  --gx-card-a: var(--gx-tier-unrated-a);
+  --gx-card-b: var(--gx-tier-unrated-b);
+  --gx-card-ink: var(--gx-tier-unrated-ink);
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 2px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(150deg, var(--gx-card-a), var(--gx-card-b));
+  color: var(--c-ink);
+  font: inherit;
+  font-family: var(--font-sans);
+  text-align: left;
+  transition: transform var(--gx-fade-ms) ease-out;
+}
+
+.gx-card--open {
+  cursor: pointer;
+}
+
+.gx-card--open:hover {
+  transform: translateY(var(--gx-lift));
+}
+
+.gx-card:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.gx-card--full {
+  width: 180px;
+}
+
+.gx-card--mini {
+  width: 64px;
+  border-radius: 10px;
+}
+
+.gx-card--row {
+  width: 100%;
+  border-radius: 10px;
+}
+
+.gx-card--selected {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+.gx-card--upgraded .gx-card-in {
+  box-shadow: inset 0 0 0 1px var(--c-pos);
+}
+
+.gx-card--dimmed {
+  background: var(--c-line-strong);
+}
+
+.gx-card-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--c-surface);
+}
+
+.gx-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.gx-card-ovr {
+  color: var(--gx-card-ink);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+
+.gx-card-tier {
+  padding: 2px 6px;
+  border: 1px solid var(--gx-card-a);
+  border-radius: 999px;
+  color: var(--gx-card-ink);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.gx-card-face {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.gx-portrait {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 2px solid var(--c-line-strong);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  background: var(--c-raised);
+}
+
+.gx-portrait--fallback {
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.gx-card-id {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gx-card-name {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gx-card-meta {
+  overflow: hidden;
+  color: var(--c-ink-2);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gx-card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 4px;
+  text-align: center;
+}
+
+.gx-card-stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.gx-card-stat-value {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.gx-card-stat-label {
+  color: var(--c-ink-3);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.gx-card-since {
+  color: var(--c-ink-3);
+  font-size: 11px;
+}
+
+.gx-card-since.gx-lead {
+  color: var(--c-pos);
+}
+
+.gx-card-since.gx-trail {
+  color: var(--c-neg);
+}
+
+.gx-card-demo {
+  align-self: flex-start;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--c-amber-fill);
+  color: var(--c-on-fill);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.gx-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* mini: a ~64px chip for hands and rosters (OVR, headshot, name, tier) */
+.gx-card--mini .gx-card-in {
+  align-items: center;
+  gap: 2px;
+  padding: 5px 4px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.gx-card--mini .gx-card-top {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.gx-card--mini .gx-card-ovr {
+  font-size: 16px;
+}
+
+.gx-card--mini .gx-card-tier {
+  padding: 0;
+  border: 0;
+  font-size: 9px;
+  letter-spacing: 0;
+  white-space: normal;
+}
+
+.gx-card--mini .gx-card-face {
+  padding: 0;
+}
+
+.gx-card--mini .gx-card-id {
+  width: 100%;
+}
+
+.gx-card--mini .gx-card-name {
+  font-size: 11px;
+}
+
+/* row: one line for lists (headshot, name and meta, stats, OVR and tier) */
+.gx-card--row .gx-card-in {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "face id stats top";
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.gx-card--row .gx-card-face {
+  grid-area: face;
+  padding: 0;
+}
+
+.gx-card--row .gx-card-id {
+  grid-area: id;
+}
+
+.gx-card--row .gx-card-stats {
+  grid-area: stats;
+  grid-template-columns: repeat(3, 48px);
+  margin-top: 0;
+}
+
+.gx-card--row .gx-card-top {
+  grid-area: top;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.gx-card--row .gx-card-ovr {
+  font-size: 20px;
+}
+
+.gx-card--row .gx-card-since,
+.gx-card--row .gx-card-demo {
+  grid-column: 2 / -1;
+}
 
 /* ---------------------------------------------------------------------------------------------
    Scoreboard (gx-board): added by the Scoreboard task.
