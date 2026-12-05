@@ -1,22 +1,25 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { Ticker } from '@/components/game/Ticker'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Badge, EmptyState, ErrorState, Panel, PlayerIdentity, Skeleton } from '@/components/ui'
 import { Disclosure } from '@/components/ui/Disclosure'
-import type { SeasonOverview } from '@/fantasy/api/types'
+import type { BriefResponse, PerformersResponse, PlayerView, SeasonOverview } from '@/fantasy/api/types'
 import { useStatus } from '@/hooks/useApi'
-import { fantasyHref } from '@/lib/fantasyBridge'
+import { briefTickerItems, fantasyHref, nbaIdOf } from '@/lib/fantasyBridge'
 import { useRecent } from '@/store/recent'
 import { FeatureCard } from './overview/FeatureCard'
+import { LobbyMatchup } from './overview/LobbyMatchup'
 import { managerName, weakestCategories } from './overview/format'
-import { MatchupSummary } from './overview/MatchupSummary'
 import { NextActions, type NextAction } from './overview/NextActions'
 import { RankOutlook } from './overview/RankOutlook'
+import { RosterHand } from './overview/RosterHand'
 import { TrackRecord } from './overview/TrackRecord'
 import { useOverviewData } from './overview/useOverviewData'
 
-function Section({ title, children, aside }: { title: string; children: React.ReactNode; aside?: React.ReactNode }) {
+/** `still` skips the entrance animation: game pieces never animate on load (game UI spec, anti-goals). */
+function Section({ title, children, aside, still = false }: { title: string; children: React.ReactNode; aside?: React.ReactNode; still?: boolean }) {
   return (
-    <section className="rise-in border-t border-line pt-4">
+    <section className={`${still ? '' : 'rise-in '}border-t border-line pt-4`}>
       <header className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-meta font-semibold uppercase tracking-wide text-ink-3">{title}</h2>
         {aside}
@@ -24,15 +27,6 @@ function Section({ title, children, aside }: { title: string; children: React.Re
       {children}
     </section>
   )
-}
-
-/** The matchup feature, or why there is none (bye week, nothing scheduled, odds not simulated yet). */
-function MatchupBlock({ ov, userId, names }: { ov: SeasonOverview; userId: string | null; names: Record<string, string> }) {
-  const m = ov.user_matchup
-  if (m?.odds && userId) return <MatchupSummary odds={m.odds} me={userId} categories={ov.league_categories} names={names} />
-  const me = userId ? `${managerName(names, userId)} (you)` : 'You'
-  const why = !m ? `No matchup is scheduled for you in week ${ov.current_period}.` : !m.away_manager_id ? `${me} · bye week: no opponent this period, so there are no odds to show.` : 'Odds for this matchup have not been simulated yet; sync the league to refresh them.'
-  return <p data-testid="matchup-none" className="text-sm text-ink-2">{why}</p>
 }
 
 function buildNextActions(sid: string, ov: SeasonOverview, userId: string | null, period: number, names: Record<string, string>): NextAction[] {
@@ -47,8 +41,22 @@ function buildNextActions(sid: string, ov: SeasonOverview, userId: string | null
   return actions
 }
 
+/** The user's roster for the hand: performers' current-roster rows, or today's players until performers has any. */
+function rosterRows(performers: PerformersResponse | undefined, brief: BriefResponse | undefined): PlayerView[] {
+  // Before the first box score performers has no rows at all: fall back to today's players then too.
+  const rows = performers?.contributors.filter((r) => r.on_roster).map((r) => r.player) ?? []
+  return rows.length > 0 ? rows : brief?.playing_today ?? []
+}
+
+/** Every player the brief or the roster mentions, by copilot id, so ticker items can open the right profile. */
+function playersById(rows: PlayerView[], brief: BriefResponse | undefined): Map<string, PlayerView> {
+  const all = [...rows, ...(brief?.playing_today ?? []), ...(brief?.injured ?? []), ...(brief?.alerts.map((a) => a.player) ?? [])]
+  return new Map(all.map((p) => [p.player_id, p]))
+}
+
 export default function Overview() {
-  const { ctx, overview, performers, predictions, userId, linked } = useOverviewData()
+  const { ctx, overview, performers, predictions, brief, userId, linked } = useOverviewData()
+  const navigate = useNavigate()
   const status = useStatus()
   const recent = useRecent((s) => s.players)
   const sid = ctx.sessionId
@@ -60,6 +68,21 @@ export default function Overview() {
   const freshness = status.data?.data
   const period = performers.data?.period ?? ov?.current_period ?? 1
   const performersHref = sid && userId ? fantasyHref('performers', sid, { team: userId, week: String(period) }) : ''
+  const briefData = brief?.data
+  const hand = rosterRows(performers.data, briefData)
+  const byId = playersById(hand, briefData)
+  // Cards leave the copilot the way Performers does: to the NBA profile, with a way back here.
+  const openPlayer = (p: PlayerView) => {
+    const nbaId = nbaIdOf(p)
+    if (nbaId != null) navigate(`/players/${nbaId}`, { state: { from: { href: '/', label: 'Overview' } } })
+    else if (performersHref) navigate(performersHref)
+  }
+  const tickerItems = briefData
+    ? briefTickerItems(briefData, (id) => {
+        const p = byId.get(id)
+        if (p) openPlayer(p)
+      })
+    : []
   const nextActions = sid && ov && linked ? buildNextActions(sid, ov, userId, period, names) : []
   const lede = sid
     ? linked && ov
@@ -93,7 +116,7 @@ export default function Overview() {
         <div className="flex flex-col gap-5">
           <div className="grid gap-5 lg:grid-cols-12">
             <Panel question="This week's matchup" className="lg:col-span-8" actions={<Link to={fantasyHref('season', sid, { tab: 'matchups' })} className="text-xs text-accent hover:underline">Full matchup →</Link>}>
-              <MatchupBlock ov={ov} userId={userId} names={names} />
+              <LobbyMatchup ov={ov} brief={briefData} userId={userId} names={names} />
             </Panel>
             <Panel question="Season outlook" className="lg:col-span-4" actions={<Link to={fantasyHref('season', sid, { tab: 'power' })} className="text-xs text-accent hover:underline">All teams →</Link>}>
               {myPower ? (
@@ -111,6 +134,14 @@ export default function Overview() {
               ) : <p className="text-sm text-ink-3">Power rankings need a synced league.</p>}
             </Panel>
           </div>
+
+          {tickerItems.length > 0 && <Ticker items={tickerItems} label="Alerts and injuries" />}
+
+          {hand.length > 0 && (
+            <Section title="Your roster" still aside={performersHref ? <Link to={performersHref} className="text-xs text-accent hover:underline">Performers →</Link> : undefined}>
+              <RosterHand rows={hand} playingToday={briefData?.playing_today ?? []} slots={briefData?.slots ?? 0} onOpen={openPlayer} />
+            </Section>
+          )}
 
           <div className="grid gap-5 md:grid-cols-3">
             {performers.isLoading && <><Skeleton className="h-28" /><Skeleton className="h-28" /></>}

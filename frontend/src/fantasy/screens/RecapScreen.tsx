@@ -1,7 +1,12 @@
+import { useViewMode, ViewToggle } from '../../components/game/ViewToggle'
 import { api } from '../api/client'
+import type { DraftStateView } from '../api/types'
 import { ProfileTable } from '../components/draft/CategoryProfileTable'
 import { OpponentRosters } from '../components/draft/OpponentRosters'
 import { PlayerDrawer } from '../components/draft/PlayerDrawer'
+import { TeamHand } from '../components/draft/TeamHand'
+import { addedLine } from '../lib/addedLine'
+import { RecapRoster } from '../components/recap/RecapRoster'
 import { Icon } from '../components/ui/Icon'
 import { PageHeader, type ContextChip } from '../components/ui/PageHeader'
 import { StatCard, StatRow } from '../components/ui/StatCard'
@@ -9,7 +14,33 @@ import { EmptyState, LoadingState } from '../components/ui/States'
 import { buildUrl } from '../lib/router'
 import { selectRecCurrent, useDraftStore } from '../store/draftStore'
 
-/** Draft recap: picks recorded, my category profile, and every final roster. */
+/** Every manager's final roster as a hand of mini cards, with who was added after the draft. */
+function TeamHands({ state }: { state: DraftStateView }) {
+  const players = useDraftStore((s) => s.players)
+  const openDrawer = useDraftStore((s) => s.openDrawer)
+  const uid = state.league.user_manager_id
+  return (
+    <div className="stack recap-hands">
+      {state.league.managers.map((m) => {
+        const drafted = state.rosters[m.id] ?? []
+        const ids = state.has_roster_moves ? state.current_rosters[m.id] ?? drafted : drafted
+        const added = addedLine(ids, drafted, (id) => players[id]?.name ?? id, () => null)
+        return (
+          <div key={m.id} className="recap-hand">
+            <h3>
+              {m.name}
+              {m.id === uid ? ' (you)' : ''} · {ids.length} players
+            </h3>
+            <TeamHand ids={ids} label={`${m.name} roster`} onOpen={openDrawer} />
+            {added && <p className="muted small-text">{added}</p>}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Draft recap: picks recorded, my roster as cards, my category profile, and every final roster. */
 export function RecapScreen() {
   const sessionId = useDraftStore((s) => s.sessionId)
   const state = useDraftStore((s) => s.state)
@@ -17,6 +48,7 @@ export function RecapScreen() {
   const current = useDraftStore(selectRecCurrent)
   const notify = useDraftStore((s) => s.notify)
   const stateStatus = useDraftStore((s) => s.stateStatus)
+  const [rosterView, setRosterView] = useViewMode('recap-rosters', 'cards')
   if (!state && stateStatus === 'loading') return <LoadingState title="Loading session" />
   if (!sessionId || !state) {
     return (
@@ -69,6 +101,13 @@ export function RecapScreen() {
       </StatRow>
       <section className="panel">
         <div className="section-title">
+          <h2>My final roster</h2>
+          <span className="muted">{state.has_roster_moves ? 'in pick order, then players added after the draft' : 'in pick order'}</span>
+        </div>
+        <RecapRoster managerId={uid} />
+      </section>
+      <section className="panel stat-sheet">
+        <div className="section-title">
           <h2>My category profile</h2>
           <span className="muted">projected season totals</span>
         </div>
@@ -78,8 +117,10 @@ export function RecapScreen() {
         <div className="section-title">
           <h2>Final rosters</h2>
           <span className="muted">{state.has_roster_moves ? 'current rosters; players added after the draft are marked' : 'as drafted'}</span>
+          <span className="spacer" />
+          <ViewToggle mode={rosterView} onChange={setRosterView} />
         </div>
-        <OpponentRosters />
+        {rosterView === 'cards' ? <TeamHands state={state} /> : <OpponentRosters />}
       </section>
       <PlayerDrawer />
     </div>

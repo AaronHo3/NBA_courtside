@@ -177,4 +177,10 @@ describe('scoreboardForToday', () => {
   it('has no board (and so never says bye) when there is no matchup at all', () => {
     expect(scoreboardForToday(early, 'Me', null, names, 'me', cats)).toBeNull()
   })
+
+  it('keeps the simulated odds as a footer under the live score', () => {
+    expect(scoreboardForToday(live, 'Me', pair, names, 'me', cats)?.footer).toBe(scoreboardFromMatchup(pair, null, names, 'me', cats).footer)
+    expect(scoreboardForToday(live, 'Me', pair, names, 'me', cats)?.footer).toBeTruthy()
+    expect(scoreboardForToday(live, 'Me', { ...pair, odds: null }, names, 'me', cats)?.footer).toBeUndefined()
+  })
 })

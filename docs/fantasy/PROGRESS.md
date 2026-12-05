@@ -282,3 +282,9 @@ Real data: `make refresh && make build-snapshot`. Ports 8000/5173 may be busy on
   fantasy OVR and tier on every card, My league tabs (Matchups, Today, Power, Free agents, Results,
   All players) as scoreboards and card grids with a Cards/List toggle, and Performers as a squad of
   player cards (default Cards; the table is the List view, charts and key-player cards unchanged).
+- 2026-12-05: game-UI phase 3 done (DEC-40). Overview lobby: matchup jumbotron with the odds folded
+  under it, an alerts ticker, and the roster as mini cards (playing today first). Draft: the top
+  recommendation as a full card, the shortlist with a Cards view that previews, the pick clock in
+  LED digits, and the Teams tab as each team's hand. Recap: my roster as cards in pick order with a
+  user-triggered reveal, every team's hand (table as List), and the category profile as a stat
+  sheet. `game-look.spec.ts` guards the hand, the reveal, the pick clock face and Teams-tab overflow.

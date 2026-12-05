@@ -430,3 +430,25 @@ above is therefore rosterable.
   expectation on the session snapshot (DEC-33); only the player view is rated in-season. Calls with
   no session state (some draft routes) leave all three `None`.
 - Spec: `docs/superpowers/specs/2026-12-04-courtside-game-ui-design.md`.
+
+## DEC-40 — 2026-12-05 — Game UI phase 3: Overview lobby, draft cards, recap
+Overview, the draft screen and the recap now use the shared game components. Plan:
+`docs/superpowers/plans/2026-12-05-courtside-game-ui-phase3.md`. Rulings:
+- Overview: the spec's "starters" and "today's games" are one roster hand in two groups,
+  "Playing today (n / slots)" and "Rest of the roster", each sorted by OVR. There is no live NBA
+  scores feed, so "today's games" is the user's players with a game today, and two rows would show
+  the same cards twice. The simulated odds sit in a disclosure under the jumbotron. When the brief
+  is loading or fails, the old matchup summary shows instead. Card clicks open the NBA profile with
+  a way back to Overview; players with no NBA id open Performers.
+- The live Today board keeps the simulated odds as its footer (`scoreboardForToday`), as the
+  matchup view already did.
+- Draft: the hero leads with a full card (Value, Fills, ADP), and Draft stays the next focusable
+  element. The shortlist defaults to List (`courtside.view.draft-shortlist`) because its rows carry
+  Draft, Preview and Compare. A card click only previews that player in the hero, so a pick is
+  never one stray click away. Draft and Recap cards show the session-snapshot OVR from
+  `PlayerView`, not `CandidateView.tier` (the value-tier number).
+- Recap: the "revealed in order" grid is static. It plays only when the user presses "Reveal in
+  pick order", never under reduced motion, and a second press restarts it. This is the spec's
+  "nothing animates on load" anti-goal. Final rosters default to Cards (one hand per manager) and
+  keep the table as List.
+- New game pieces skip the Overview's `rise-in` entrance animation, for the same reason.

@@ -47,15 +47,15 @@ export function Scoreboard() {
       <div className="cell">
         <span className="k">Round · pick</span>
         <span className="v tabular">
-          <span data-testid="top-round">{cp ? cp.round : '—'}</span>
+          <span className="gx-digits gx-glow" data-testid="top-round">{cp ? cp.round : '—'}</span>
           <span className="dim"> · </span>
-          <span data-testid="top-overall">{cp ? `${cp.overall} / ${total}` : `complete (${total})`}</span>
+          <span className="gx-digits gx-glow" data-testid="top-overall">{cp ? `${cp.overall} / ${total}` : `complete (${total})`}</span>
         </span>
       </div>
       <div className="cell">
         <span className="k">My next pick</span>
         <span className="v tabular">
-          <span data-testid="top-my-next">{state.user_next_pick ? `#${state.user_next_pick.overall} (R${state.user_next_pick.round})` : '—'}</span>
+          <span className="gx-digits gx-glow" data-testid="top-my-next">{state.user_next_pick ? `#${state.user_next_pick.overall} (R${state.user_next_pick.round})` : '—'}</span>
           <span className="away">
             <span data-testid="top-picks-until">{picksAway ?? '—'}</span> {picksAway === 1 ? 'pick away' : 'picks away'}
           </span>

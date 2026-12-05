@@ -841,6 +841,7 @@ table.grid.fa-table tr.fa-detail-row > td {
   gap: var(--s-2);
 }
 .today-pickups {
+  container-type: inline-size;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -861,8 +862,10 @@ table.grid.fa-table tr.fa-detail-row > td {
   align-self: center;
   font-weight: 600;
 }
-/* narrow: add, gain, drop stack in one column */
-@media (max-width: 480px) {
+/* narrow: add, gain, drop stack in one column. Keyed to the list's own width, not the viewport, so it
+   also stacks when the sidebar leaves the content column too narrow; under 460px a pickup is full width
+   (see the minmax above) and the three columns no longer fit. */
+@container (max-width: 459px) {
   .today-pickup {
     grid-template-columns: 1fr;
     justify-items: center;

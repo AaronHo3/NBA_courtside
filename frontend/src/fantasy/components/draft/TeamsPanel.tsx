@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { positionsText } from '../../lib/format'
 import { useDraftStore } from '../../store/draftStore'
 import { useSeasonStore } from '../../store/seasonStore'
-import { PlayerName } from '../common/PlayerName'
+import { addedLine } from '../../lib/addedLine'
+import { TeamHand } from './TeamHand'
 
 /** Inspect any manager's roster without leaving my own context (my roster stays in its own tab). */
 export function TeamsPanel() {
   const state = useDraftStore((s) => s.state)
   const players = useDraftStore((s) => s.players)
+  const openDrawer = useDraftStore((s) => s.openDrawer)
   const moves = useSeasonStore((s) => s.moves)
   const [selected, setSelected] = useState<string | null>(null)
   if (!state) return null
@@ -18,7 +19,12 @@ export function TeamsPanel() {
   const m = state.league.managers.find((x) => x.id === mid)
   const drafted = mid ? state.rosters[mid] ?? [] : []
   const ids = mid ? (state.has_roster_moves ? state.current_rosters[mid] ?? drafted : drafted) : []
-  const added = new Set(ids.filter((id) => !drafted.includes(id)))
+  const added = addedLine(
+    ids,
+    drafted,
+    (id) => players[id]?.name ?? id,
+    (id) => (addedThisWeek.has(`${mid}:${id}`) ? moves?.period ?? null : null),
+  )
   const counts: Record<string, number> = {}
   for (const id of ids) {
     const pp = players[id]?.primary_position ?? '?'
@@ -57,24 +63,16 @@ export function TeamsPanel() {
               No players yet.
             </p>
           ) : (
-            <ul className="roster-list" style={{ marginTop: 8 }} aria-label={`${m.name} roster`}>
-              {ids.map((id, i) => (
-                <li key={id}>
-                  <span className="slot">{i + 1}</span>
-                  <span className="who">
-                    <PlayerName playerId={id} />
-                    {added.has(id) && (
-                      <span className={addedThisWeek.has(`${mid}:${id}`) ? 'badge ok' : 'badge accent'} title={addedThisWeek.has(`${mid}:${id}`) ? `added in week ${moves?.period} (ESPN sync)` : 'added after the draft (ESPN sync)'}>
-                        {addedThisWeek.has(`${mid}:${id}`) ? `added wk ${moves?.period}` : 'added'}
-                      </span>
-                    )}
-                  </span>
-                  <span className="side">
-                    {players[id]?.team ?? '—'} · {positionsText(players[id]?.eligible_positions)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <div style={{ marginTop: 8 }}>
+                <TeamHand ids={ids} label={`${m.name} roster`} onOpen={openDrawer} />
+              </div>
+              {added && (
+                <p className="muted small-text" data-testid="teams-added" style={{ marginTop: 6 }}>
+                  {added}
+                </p>
+              )}
+            </>
           )}
         </>
       )}

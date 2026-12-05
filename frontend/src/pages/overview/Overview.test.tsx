@@ -1,9 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter } from 'react-router-dom'
+import { createMemoryRouter, MemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
 import { vi } from 'vitest'
 import { api, ApiError } from '@/fantasy/api/client'
-import type { CategoryDef, MatchupOddsView, PerformerRow, PredictionsResponse, SeasonOverview, TeamPowerView } from '@/fantasy/api/types'
+import type { AlertView, BriefResponse, CategoryDef, MatchupOddsView, PerformerRow, PerformersResponse, PlayerView, PredictionsResponse, SeasonOverview, TeamPowerView } from '@/fantasy/api/types'
+import { makePlayer } from '@/fantasy/test/seasonFixtures'
 import { SESSION_KEY } from '@/fantasy/lib/storage'
 import Overview from '../Overview'
 import { FeatureCard } from './FeatureCard'
@@ -49,12 +50,22 @@ const predictions = (decided: number): PredictionsResponse => ({
 
 const q = <T,>(data: T | undefined) => ({ data, isLoading: false, error: null, refetch: vi.fn() })
 
-function setup({ ov = overview(), decided = 0, linked = true, sid = 'demo1' as string | null } = {}) {
+interface SetupOpts {
+  ov?: SeasonOverview
+  decided?: number
+  linked?: boolean
+  sid?: string | null
+  brief?: { data?: BriefResponse; error?: Error }
+  performers?: PerformersResponse
+}
+
+function setup({ ov = overview(), decided = 0, linked = true, sid = 'demo1' as string | null, brief, performers }: SetupOpts = {}) {
   mockData.current = {
     ctx: { sessionId: sid, isComplete: true, isDemo: false },
     overview: q(sid ? ov : undefined),
-    performers: q(undefined),
+    performers: q(performers),
     predictions: q(predictions(decided)),
+    brief: brief ? { data: brief.data, isLoading: false, error: brief.error ?? null, refetch: vi.fn() } : undefined,
     userId: ov.power.find((p) => p.is_user)?.manager_id ?? null,
     linked,
   }
@@ -63,6 +74,27 @@ function setup({ ov = overview(), decided = 0, linked = true, sid = 'demo1' as s
       <MemoryRouter><Overview /></MemoryRouter>
     </QueryClientProvider>,
   )
+}
+
+const player = (id: string, name: string, ovr: number | null, nbaId: number | null = Number(id.replace(/\D/g, '')) || null): PlayerView =>
+  ({ ...makePlayer(id, name), ovr, nba_id: nbaId, espn_id: null }) as PlayerView
+
+function makeBrief(patch: Partial<BriefResponse> = {}): BriefResponse {
+  return {
+    ids: {} as BriefResponse['ids'], date: '2026-10-25', period: 1, opponent_id: 'm02', opponent: 'Manager 02', record: [0, 0, 0],
+    categories: [{ key: 'PTS', label: 'Points', mine: 120, theirs: 100, leader: 'me', close: false }] as BriefResponse['categories'],
+    playing_today: [], slots: 10, injured: [], alerts: [], pickups: [], headline: '', lines: [],
+    ...patch,
+  }
+}
+
+function performersOf(rows: { p: PlayerView; onRoster: boolean }[]): PerformersResponse {
+  return {
+    period: 1,
+    categories: CATEGORIES,
+    contributors: rows.map(({ p, onRoster }, i) => ({ rank: i + 1, player: p, on_roster: onRoster, games: 1, flags: [] })),
+    overperformers: [],
+  } as unknown as PerformersResponse
 }
 
 describe('Overview', () => {
@@ -167,6 +199,117 @@ describe('Overview', () => {
       getSession.mockRestore()
       window.localStorage.removeItem(SESSION_KEY)
     }
+  })
+})
+
+describe('Overview lobby', () => {
+  it('leads with the jumbotron and keeps the simulated odds in a disclosure', () => {
+    const { container } = setup({ brief: { data: makeBrief() } })
+    const board = container.querySelector('.gx-board--jumbotron')
+    expect(board).not.toBeNull()
+    expect(board).toHaveTextContent('WEEK 1')
+    expect(within(screen.getByTestId('matchup-odds')).getByTestId('matchup-outcome')).toBeInTheDocument()
+    expect(board?.querySelector('.gx-board-foot')?.textContent).toMatch(/^projected:/)
+  })
+
+  it('overview lobby falls back to the projected board', () => {
+    const { container } = setup({ brief: { data: makeBrief({ categories: [] }) } })
+    const board = container.querySelector('.gx-board--jumbotron')
+    expect(board).not.toBeNull()
+    expect(board).toHaveTextContent('projected')
+  })
+
+  it('bye', () => {
+    const { container } = setup({
+      ov: overview({ user_matchup: { period: 1, home_manager_id: 'm05', away_manager_id: null, odds: null } }),
+      brief: { data: makeBrief({ categories: [], opponent: null, opponent_id: null }) },
+    })
+    const board = container.querySelector('.gx-board--jumbotron')
+    expect(board).not.toBeNull()
+    expect(board).toHaveTextContent('bye week')
+    expect(screen.queryByTestId('matchup-odds')).not.toBeInTheDocument()
+  })
+
+  it('brief error keeps the matchup summary', () => {
+    const { container } = setup({ brief: { error: new Error('x') } })
+    expect(screen.getByTestId('matchup-outcome')).toBeVisible()
+    expect(screen.queryByTestId('matchup-odds')).not.toBeInTheDocument()
+    expect(container.querySelector('.gx-board--jumbotron')).toBeNull()
+  })
+
+  it('shows the roster as a hand: playing today first, then the rest', () => {
+    const today = player('nba:1', 'Today Guy', 80)
+    const low = player('nba:2', 'Low Guy', 72)
+    const high = player('nba:3', 'High Guy', 90)
+    const former = player('nba:4', 'Former Guy', 95)
+    setup({
+      brief: { data: makeBrief({ playing_today: [today] }) },
+      performers: performersOf([{ p: today, onRoster: true }, { p: low, onRoster: true }, { p: high, onRoster: true }, { p: former, onRoster: false }]),
+    })
+    const playing = screen.getByRole('list', { name: 'Playing today (1 / 10)' })
+    expect(within(playing).getAllByRole('button')).toHaveLength(1)
+    const rest = screen.getByRole('list', { name: 'Rest of the roster' })
+    const names = within(rest).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent ?? '')
+    expect(names).toHaveLength(2)
+    expect(names[0]).toMatch(/High Guy/)
+    expect(names[1]).toMatch(/Low Guy/)
+    expect(screen.queryByRole('button', { name: /Former Guy/ })).not.toBeInTheDocument()
+  })
+
+  it('falls back to today\'s players while performers has no box scores yet', () => {
+    const today = player('nba:1', 'Today Guy', 80)
+    setup({ brief: { data: makeBrief({ playing_today: [today] }) }, performers: performersOf([]) })
+    expect(within(screen.getByRole('list', { name: 'Playing today (1 / 10)' })).getByRole('button', { name: /Today Guy/ })).toBeInTheDocument()
+  })
+
+  it('card without an NBA id opens performers', () => {
+    const noId = player('espn:77', 'Two Way Guy', 61, null)
+    mockData.current = {
+      ctx: { sessionId: 'demo1', isComplete: true, isDemo: false },
+      overview: q(overview()),
+      performers: q(performersOf([{ p: noId, onRoster: true }])),
+      predictions: q(predictions(0)),
+      brief: { data: makeBrief(), isLoading: false, error: null, refetch: vi.fn() },
+      userId: 'm05',
+      linked: true,
+    }
+    function Probe() {
+      const loc = useLocation()
+      return <p data-testid="probe">{loc.pathname + loc.search + loc.hash}</p>
+    }
+    const router = createMemoryRouter([{ path: '/', element: <Overview /> }, { path: '*', element: <Probe /> }], { initialEntries: ['/'] })
+    render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>)
+    fireEvent.click(screen.getByRole('button', { name: /Two Way Guy/ }))
+    expect(screen.getByTestId('probe')).toHaveTextContent('/fantasy?session=demo1#/performers?team=m05&week=1')
+  })
+
+  it('card with an NBA id opens the profile with a way back to the Overview', () => {
+    const p = player('nba:201939', 'Shooter Guy', 88)
+    mockData.current = {
+      ctx: { sessionId: 'demo1', isComplete: true, isDemo: false },
+      overview: q(overview()),
+      performers: q(performersOf([{ p, onRoster: true }])),
+      predictions: q(predictions(0)),
+      brief: { data: makeBrief(), isLoading: false, error: null, refetch: vi.fn() },
+      userId: 'm05',
+      linked: true,
+    }
+    function Probe() {
+      const loc = useLocation()
+      const from = (loc.state as { from?: { href: string; label: string } } | null)?.from
+      return <p data-testid="probe">{loc.pathname}|{from ? `${from.label}|${from.href}` : 'none'}</p>
+    }
+    const router = createMemoryRouter([{ path: '/', element: <Overview /> }, { path: '/players/:id', element: <Probe /> }], { initialEntries: ['/'] })
+    render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>)
+    fireEvent.click(screen.getByRole('button', { name: /Shooter Guy/ }))
+    expect(screen.getByTestId('probe')).toHaveTextContent('/players/201939|Overview|/')
+  })
+
+  it('ticker lists alerts', () => {
+    const p = player('nba:9', 'Hurt Guy', 70)
+    const alerts = [{ kind: 'injury', player: p, message: 'Hurt Guy is out' }] as unknown as AlertView[]
+    setup({ brief: { data: makeBrief({ alerts }) } })
+    expect(screen.getByRole('region', { name: 'Alerts and injuries' })).toBeInTheDocument()
   })
 })
 

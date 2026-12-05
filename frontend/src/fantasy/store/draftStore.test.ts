@@ -251,3 +251,14 @@ describe('optimistic commit, rollback and retry', () => {
     expect(store.getState().notices.some((n) => /still being saved/.test(n.text))).toBe(true)
   })
 })
+
+describe('player index', () => {
+  it('loads players with the session so draft cards carry the league Fantasy OVR', async () => {
+    const s0 = makeState()
+    const players = vi.fn<ApiClient['players']>(() => Promise.resolve([]))
+    const store = createDraftStore({ ...fastDeps, api: fakeApi(s0, { players }), storage: memoryStorage() })
+    await store.getState().loadSession('sess')
+    await tick()
+    expect(players).toHaveBeenCalledWith('demo-test', expect.objectContaining({ sessionId: 'sess' }))
+  })
+})

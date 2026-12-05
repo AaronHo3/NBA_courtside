@@ -95,4 +95,35 @@ describe('Ticker', () => {
     fireEvent.blur(button, { relatedTarget: document.body })
     expect(container.querySelector('.gx-ticker--live')).not.toBeNull()
   })
+
+  it('a scrolling ticker has a pause button that works without hover or focus (touch)', () => {
+    mockLayout(200, 600)
+    const { container } = render(<Ticker items={items} label="Alerts" />)
+    const pause = screen.getByRole('button', { name: 'Pause ticker' })
+    expect(pause).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(pause)
+    expect(pause).toHaveAttribute('aria-pressed', 'true')
+    expect(container.querySelector('.gx-ticker--paused')).not.toBeNull()
+    fireEvent.click(pause)
+    expect(container.querySelector('.gx-ticker--paused')).toBeNull()
+  })
+
+  it('focusing the pause button (mouse click in Chrome, or Tab) keeps the strip scrolling so it can pause and resume', async () => {
+    mockLayout(200, 600)
+    const { container } = render(<Ticker items={items} label="Alerts" />)
+    const pause = screen.getByRole('button', { name: 'Pause ticker' })
+    await userEvent.click(pause)
+    expect(pause).toHaveFocus()
+    expect(container.querySelector('.gx-ticker--live')).not.toBeNull()
+    expect(container.querySelector('.gx-ticker--paused')).not.toBeNull()
+    await userEvent.click(pause)
+    expect(container.querySelector('.gx-ticker--live')).not.toBeNull()
+    expect(container.querySelector('.gx-ticker--paused')).toBeNull()
+  })
+
+  it('a ticker that fits has no pause button', () => {
+    mockLayout(800, 200)
+    render(<Ticker items={items} label="Alerts" />)
+    expect(screen.queryByRole('button', { name: 'Pause ticker' })).toBeNull()
+  })
 })

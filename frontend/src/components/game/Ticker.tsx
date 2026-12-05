@@ -6,8 +6,9 @@ import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, typ
  * scrolls only when one copy of the list overflows the strip (measured with ResizeObserver; without
  * it the ticker stays static). Then it renders the list twice for a seamless loop; the copy is
  * `aria-hidden` and `inert`, so items are reachable once. While focus is inside, the strip goes
- * static (wrapped, copy removed, scrollLeft reset) so the focused item is in view. Reduced motion
- * is handled in game.css.
+ * static (wrapped, copy removed, scrollLeft reset) so the focused item is in view. A scrolling strip
+ * also gets a pause toggle, since touch screens have no hover and iOS does not focus a tapped button
+ * (WCAG 2.2.2 asks for a pause control on moving content anyway). Reduced motion is handled in game.css.
  * Plain `gx-` classes, no Tailwind.
  */
 
@@ -70,6 +71,7 @@ export function Ticker({ items, label }: { items: TickerItem[]; label: string })
   const probeRef = useRef<HTMLUListElement>(null)
   const [overflows, setOverflows] = useState(false)
   const [focused, setFocused] = useState(false)
+  const [paused, setPaused] = useState(false)
 
   // Measured on a hidden nowrap probe, so the answer never depends on the visible layout mode.
   const measure = useCallback(() => {
@@ -96,22 +98,32 @@ export function Ticker({ items, label }: { items: TickerItem[]; label: string })
 
   if (items.length === 0) return null
   const live = overflows && !focused
+  const className = ['gx-ticker', live && 'gx-ticker--live', overflows && 'gx-ticker--scrolls', paused && 'gx-ticker--paused'].filter(Boolean).join(' ')
   const style = { '--gx-ticker-duration': `${durationSeconds(items)}s` } as CSSProperties
   return (
     <section
       ref={stripRef}
-      className={live ? 'gx-ticker gx-ticker--live' : 'gx-ticker'}
+      className={className}
       aria-label={label}
-      onFocus={() => setFocused(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false)
-      }}
     >
-      <div className="gx-ticker-track" style={style}>
+      {/* Focus is tracked on the track only: focusing the pause button must not stop the strip it controls. */}
+      <div
+        className="gx-ticker-track"
+        style={style}
+        onFocus={() => setFocused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false)
+        }}
+      >
         <ItemList items={items} />
         {live ? <ItemList items={items} copy /> : null}
       </div>
       <ItemList items={items} copy probe listRef={probeRef} />
+      {overflows ? (
+        <button type="button" className="gx-ticker-pause" aria-label="Pause ticker" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+          <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span>
+        </button>
+      ) : null}
     </section>
   )
 }

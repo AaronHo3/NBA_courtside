@@ -69,3 +69,11 @@ describe('DraftScreen My team panel', () => {
     expect(screen.getByRole('dialog', { name: 'My team' })).toBeInTheDocument()
   })
 })
+
+describe('DraftScreen status strip', () => {
+  it('pick clock digits use the LED face', () => {
+    viewport(1600)
+    render(<DraftScreen />)
+    for (const id of ['top-round', 'top-overall', 'top-my-next']) expect(screen.getByTestId(id)).toHaveClass('gx-digits')
+  })
+})

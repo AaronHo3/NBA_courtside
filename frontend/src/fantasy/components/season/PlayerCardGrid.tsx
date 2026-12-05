@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { PlayerCard, type CardStat, type CardTag } from '../../../components/game/PlayerCard'
 import type { PlayerView } from '../../api/types'
 import { fantasyCardProps } from '../../lib/cardProps'
@@ -19,14 +20,16 @@ interface PlayerCardGridProps {
   /** Marks one card as selected (aria-pressed); omit when the grid has no selection. */
   selectedId?: string | null
   label?: string
+  /** Plays the staggered reveal (CSS only); the caller decides when, and never under reduced motion. */
+  reveal?: boolean
 }
 
 /** Cards in the order given; each calls onOpen with its player id. */
-export function PlayerCardGrid({ items, onOpen, selectedId, label }: PlayerCardGridProps) {
+export function PlayerCardGrid({ items, onOpen, selectedId, label, reveal = false }: PlayerCardGridProps) {
   return (
-    <div className="gx-grid" data-testid="player-card-grid" role="list" aria-label={label}>
-      {items.map((item) => (
-        <div role="listitem" key={item.player.player_id} style={{ display: 'contents' }}>
+    <ul className={`gx-grid gx-grid--list${reveal ? ' gx-grid--reveal' : ''}`} data-testid="player-card-grid" role="list" aria-label={label}>
+      {items.map((item, i) => (
+        <li key={item.player.player_id} style={reveal ? ({ '--gx-i': i } as CSSProperties) : undefined}>
           <PlayerCard
             {...fantasyCardProps(item.player)}
             owner={item.owner}
@@ -37,8 +40,8 @@ export function PlayerCardGrid({ items, onOpen, selectedId, label }: PlayerCardG
             selected={selectedId === undefined ? undefined : selectedId === item.player.player_id}
             onOpen={() => onOpen(item.player.player_id)}
           />
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }

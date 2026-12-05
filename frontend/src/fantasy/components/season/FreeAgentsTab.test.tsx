@@ -3,12 +3,16 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDraftStore } from '../../store/draftStore'
 import { useSeasonStore } from '../../store/seasonStore'
-import { makeFreeAgent as fa, makeOverview } from '../../test/seasonFixtures'
+import { makeActual, makeFreeAgent as fa, makeOverview } from '../../test/seasonFixtures'
 import { FreeAgentsTab } from './FreeAgentsTab'
 
 const overview = makeOverview()
 
-afterEach(() => window.localStorage.clear())
+afterEach(() => {
+  window.localStorage.clear()
+  // the rank toggle writes ?rank= into the hash; reset it so the next test starts on projection
+  window.history.replaceState(null, '', '/')
+})
 
 describe('FreeAgentsTab', () => {
   beforeEach(() => {
@@ -108,6 +112,25 @@ describe('FreeAgentsTab cards view', () => {
     expect(screen.getByTestId('fa-advanced')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Cards' }))
     expect(screen.queryByTestId('fa-advanced')).toBeNull()
+  })
+
+  it('in actual-rank mode the cards show actual value, the gap to the projection and games, not projected stats', () => {
+    const base = useSeasonStore.getState().freeAgents!
+    useSeasonStore.setState({
+      freeAgents: { ...base, items: [{ ...base.items[0], actual: makeActual() }, base.items[1]], actuals: { scope: 'week' as const, period: 3, window_start: '2026-11-03', window_end: '2026-11-09', fetched_at: null, rows: 400, max_game_date: '2026-11-08' } },
+    })
+    render(<FreeAgentsTab sessionId="sess" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Cards' }))
+    fireEvent.click(screen.getByTestId('rank-actual-week'))
+    const hot = screen.getByRole('button', { name: /First Guy.*OVR/ })
+    expect(hot).toHaveTextContent('16.8')
+    expect(hot).toHaveTextContent('Actual value')
+    expect(hot).toHaveTextContent('+18.4')
+    expect(hot).toHaveTextContent('Games')
+    expect(hot).not.toHaveTextContent('REB')
+    const idle = screen.getByRole('button', { name: /Second Guy.*OVR/ })
+    expect(idle).toHaveTextContent('no games in week 3')
+    expect(idle).not.toHaveTextContent('REB')
   })
 
   it('choice persists after remount', () => {

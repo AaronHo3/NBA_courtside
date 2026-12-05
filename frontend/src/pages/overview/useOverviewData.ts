@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/fantasy/api/client'
-import type { PerformersResponse, PredictionsResponse, SeasonOverview } from '@/fantasy/api/types'
+import type { BriefResponse, PerformersResponse, PredictionsResponse, SeasonOverview } from '@/fantasy/api/types'
 import { useFantasyContext } from '@/lib/fantasyBridge'
 
 /** Everything the Overview needs from the copilot, keyed so the season screens share the cache. */
@@ -18,5 +18,6 @@ export function useOverviewData() {
     staleTime: 60_000,
   })
   const predictions = useQuery<PredictionsResponse>({ queryKey: ['fantasy', 'predictions', sid], enabled: ready && linked, queryFn: () => api.seasonPredictions(sid!), staleTime: 60_000 })
-  return { ctx, overview, performers, predictions, userId, linked }
+  const brief = useQuery<BriefResponse>({ queryKey: ['fantasy', 'brief', sid], enabled: ready && linked, queryFn: () => api.seasonBrief(sid!), staleTime: 60_000 })
+  return { ctx, overview, performers, predictions, brief, userId, linked }
 }
