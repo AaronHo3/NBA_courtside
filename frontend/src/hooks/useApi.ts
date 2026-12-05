@@ -1,8 +1,9 @@
+import { useMemo } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type UseQueryOptions } from '@tanstack/react-query'
 import { apiGet, apiPost, apiSend, type Envelope, type QueryValue } from '@/lib/api'
 import type {
   Capabilities, CourtGeometry, DefenseDashRow, EventDetail, EvidenceItem, ExplorerMeta, Game, GameCoverage, GameEvent, HexBin,
-  IngestionStatus, Lens, Manifest, MatchupMeta, MatchupRow, Metric, Normalization, PageMeta, Percentiles, PlayerProfile, PlayerRow,
+  IngestionStatus, Lens, Manifest, NbaRatingMeta, NbaRatingRow, MatchupMeta, MatchupRow, Metric, Normalization, PageMeta, Percentiles, PlayerProfile, PlayerRow,
   PlayerSearchHit, RankingMeta, RankingRow, RosterMetricsRow, Shot, ShotEvidence, ShotEvidenceMeta, ShotFilterOptions, ShotMeta,
   CandidateMeta, CandidateRow, Report, ReportSummary, RoleTemplateDto, ScoutingProfile,
   Shortlist, ShortlistSummary, Status, Team, TeamSeason, TeamSeasonDetail, ZoneSummary,
@@ -71,6 +72,21 @@ export const useTeamSeason = (id: number | null, params: Params) =>
 export const useTeamLeague = (params: Params) => useEnvelopeQuery<TeamSeason[], { caveat: string }>(['team-league', params], '/api/analytics/teams/league', params, { enabled: Boolean(params.season), ...KEEP })
 export const useRosterMetrics = (params: Params) =>
   useEnvelopeQuery<RosterMetricsRow[], { caveat: string; definitions: Record<string, string> }>(['roster-metrics', params], '/api/analytics/teams/roster-metrics', params, { enabled: Boolean(params.season), ...KEEP })
+
+export interface NbaRatings {
+  get: (playerId: number) => NbaRatingRow | undefined
+  meta: NbaRatingMeta | undefined
+  isLoading: boolean
+  isError: boolean
+}
+
+/** NBA OVR for every current-season player, fetched once; never blocks a page (get() is undefined until loaded). */
+export function useNbaRatings(): NbaRatings {
+  const q = useEnvelopeQuery<NbaRatingRow[], NbaRatingMeta>(['nba-ratings'], '/api/analytics/ratings/nba', undefined, { ...STATIC, retry: 1 })
+  const rows = q.data?.data
+  const byId = useMemo(() => new Map((rows ?? []).map((r) => [r.player_id, r])), [rows])
+  return { get: (playerId) => byId.get(playerId), meta: q.data?.meta, isLoading: q.isLoading, isError: q.isError }
+}
 
 export const useLenses = () => useEnvelopeQuery<Lens[], { disclaimer: string }>(['lenses'], '/api/analytics/rankings/lenses', undefined, STATIC)
 export const useRanking = (params: Params, enabled = true) =>

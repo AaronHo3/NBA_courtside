@@ -819,3 +819,23 @@ export type Report = {
   updated_at: string
 }
 export type ReportSummary = { report_id: string; title: string; status: string; season: string; season_type: string; shortlist_id: string | null; llm_mode: string; claim_count: number; created_at: string; updated_at: string }
+
+/** One row of GET /api/analytics/ratings/nba (NBA OVR, current regular season). */
+export interface NbaRatingRow {
+  player_id: number
+  ovr: number | null
+  tier: string | null
+  reason: string | null
+  source: string
+  fetched_at: string | null
+}
+
+export interface NbaRatingMeta {
+  season: string | null
+  season_type: string
+  lens: string
+  min_gp: number
+  min_minutes: number
+  population_size: number
+  method: string
+}

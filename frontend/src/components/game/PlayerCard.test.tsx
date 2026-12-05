@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { PlayerCard, type PlayerCardProps } from './PlayerCard'
@@ -147,5 +147,13 @@ describe('PlayerCard', () => {
   it('announces below expectation in the accessible description of a dimmed card', () => {
     render(<PlayerCard {...base} accent="dimmed" />)
     expect(screen.getByRole('button')).toHaveAccessibleDescription(/below expectation/)
+  })
+
+  it('uses the given headshot source', () => {
+    const { container } = render(<PlayerCard {...base} espnId={12345} portraitSrc="https://cdn.nba.com/x.png" />)
+    const img = container.querySelector('img')!
+    expect(img).toHaveAttribute('src', 'https://cdn.nba.com/x.png')
+    fireEvent.error(img)
+    expect(screen.getByTestId('portrait-fallback')).toHaveTextContent('AM')
   })
 })
