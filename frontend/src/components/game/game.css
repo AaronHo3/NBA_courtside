@@ -162,6 +162,23 @@
   min-width: 0;
 }
 
+/* The recap's reveal: cards rise in pick order, only after the user presses Reveal (never on load). */
+@keyframes gx-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.gx-grid--reveal > li {
+  animation: gx-reveal 240ms ease-out both;
+  animation-delay: calc(var(--gx-i, 0) * 60ms);
+}
+
 /* A team's roster as a wrapping row of mini cards (a real <ul>). */
 .gx-hand {
   display: flex;
@@ -1078,6 +1095,10 @@ button.gx-ticker-link:focus-visible {
   :root {
     --gx-lift: 0px;
     --gx-fade-ms: 0ms;
+  }
+
+  .gx-grid--reveal > li {
+    animation: none;
   }
 
   /* the strip is static here, so its pause toggle has nothing to pause */
