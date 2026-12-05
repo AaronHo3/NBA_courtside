@@ -27,6 +27,7 @@ beforeEach(() => {
     refineResult: null,
     compareIds: [],
     commitPick,
+    playersStatus: 'ready',
     setPreview: (id: string | null, cand: CandidateView | null = null) => useDraftStore.setState({ previewPlayerId: id, previewCandidate: cand }),
     players: {
       a: { ...makePlayer('a', 'Alpha Guy'), ovr: 90 },
@@ -71,5 +72,17 @@ describe('ShortlistTable', () => {
     const items = within(grid).getAllByRole('listitem')
     expect(items[1]).toHaveTextContent('same tier')
     expect(items[2]).not.toHaveTextContent('same tier')
+  })
+
+  it('cards view still shows a candidate the player index does not have', () => {
+    window.localStorage.setItem('courtside.view.draft-shortlist', 'cards')
+    useDraftStore.setState({ players: {} })
+    render(<ShortlistTable />)
+    const grid = screen.getByRole('list', { name: 'Recommendations' })
+    expect(within(grid).getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Alpha Guy, Fantasy OVR, Unrated',
+      'Bravo Guy, Fantasy OVR, Unrated',
+      'Charlie Guy, Fantasy OVR, Unrated',
+    ])
   })
 })

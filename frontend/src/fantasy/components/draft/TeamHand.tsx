@@ -1,5 +1,5 @@
 import { PlayerCard } from '../../../components/game/PlayerCard'
-import { fantasyCardProps } from '../../lib/cardProps'
+import { fantasyCardProps, placeholderPlayer } from '../../lib/cardProps'
 import { useDraftStore } from '../../store/draftStore'
 
 interface TeamHandProps {
@@ -8,16 +8,17 @@ interface TeamHandProps {
   onOpen: (playerId: string) => void
 }
 
-/** A team's roster as a hand of mini cards, in the order given. Ids the store does not know are skipped. */
+/** A team's roster as a hand of mini cards, in the order given. Ids the store does not know get an unrated card. */
 export function TeamHand({ ids, label, onOpen }: TeamHandProps) {
   const players = useDraftStore((s) => s.players)
-  const known = ids.filter((id) => players[id])
+  const loading = useDraftStore((s) => s.playersStatus === 'loading')
+  if (loading) return <p className="muted">Loading players…</p>
   return (
     // role="list": Safari drops list semantics from an unstyled ul.
     <ul role="list" aria-label={label} className="gx-hand">
-      {known.map((id) => (
+      {ids.map((id) => (
         <li key={id}>
-          <PlayerCard {...fantasyCardProps(players[id])} size="mini" onOpen={() => onOpen(id)} />
+          <PlayerCard {...fantasyCardProps(players[id] ?? placeholderPlayer(id))} size="mini" onOpen={() => onOpen(id)} />
         </li>
       ))}
     </ul>

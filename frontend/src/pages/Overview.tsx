@@ -41,10 +41,11 @@ function buildNextActions(sid: string, ov: SeasonOverview, userId: string | null
   return actions
 }
 
-/** The user's roster for the hand: performers' current-roster rows, or today's players before performers load. */
+/** The user's roster for the hand: performers' current-roster rows, or today's players until performers has any. */
 function rosterRows(performers: PerformersResponse | undefined, brief: BriefResponse | undefined): PlayerView[] {
-  if (performers) return performers.contributors.filter((r) => r.on_roster).map((r) => r.player)
-  return brief?.playing_today ?? []
+  // Before the first box score performers has no rows at all: fall back to today's players then too.
+  const rows = performers?.contributors.filter((r) => r.on_roster).map((r) => r.player) ?? []
+  return rows.length > 0 ? rows : brief?.playing_today ?? []
 }
 
 /** Every player the brief or the roster mentions, by copilot id, so ticker items can open the right profile. */

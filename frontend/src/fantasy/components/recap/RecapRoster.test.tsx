@@ -20,6 +20,7 @@ function seed(patch: Partial<DraftStateView> = {}) {
   } as DraftStateView
   useDraftStore.setState({
     state,
+    playersStatus: 'ready',
     players: {
       p1: { ...makePlayer('p1', 'One Guy'), ovr: 70 },
       p2: { ...makePlayer('p2', 'Two Guy'), ovr: 91 },
@@ -62,6 +63,21 @@ describe('RecapRoster', () => {
     expect(names.some((n) => n.startsWith('Three Guy'))).toBe(false)
     expect(names[2]).toMatch(/^Four Guy/)
     expect(cards()[2]).toHaveAccessibleDescription(/added/)
+  })
+
+  it('keeps a pickup the snapshot does not know, tagged added', () => {
+    seed({ has_roster_moves: true, current_rosters: { ...base.current_rosters, [uid]: ['p2', 'espn:9'] } })
+    render(<RecapRoster managerId={uid} />)
+    const last = cards()[cards().length - 1]
+    expect(last).toHaveAccessibleName('espn:9, Fantasy OVR, Unrated')
+    expect(last).toHaveAccessibleDescription(/added/)
+  })
+
+  it('says players are loading rather than "No players yet"', () => {
+    seed()
+    useDraftStore.setState({ players: {}, playersStatus: 'loading' })
+    render(<RecapRoster managerId={uid} />)
+    expect(screen.getByText('Loading players…')).toBeInTheDocument()
   })
 
   it('reveal', () => {

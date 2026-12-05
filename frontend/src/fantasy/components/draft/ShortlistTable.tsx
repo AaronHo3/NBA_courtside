@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState } from 'react'
 import { useViewMode, ViewToggle } from '../../../components/game/ViewToggle'
 import type { CandidateView, PlayerView, RefinedCandidate } from '../../api/types'
 import { managerName, userIsOnClock } from '../../lib/draftState'
+import { placeholderPlayer } from '../../lib/cardProps'
 import { draftCardStats } from '../../lib/cardStats'
 import { categoryLabel, fmtCategoryDelta, fmtCategoryValue, fmtNum, fmtPct, fmtSigned, positionsText, topContributions } from '../../lib/format'
 import { selectRecCurrent, selectRefineCurrent, useDraftStore } from '../../store/draftStore'
@@ -9,13 +10,12 @@ import { PlayerName } from '../common/PlayerName'
 import { Icon } from '../ui/Icon'
 import { PlayerCardGrid, type PlayerCardItem } from '../season/PlayerCardGrid'
 
-/** Shortlist rows as cards, in ranking order; rows whose player is not in the store are skipped. */
+/** Shortlist rows as cards, in ranking order; a row the player index lacks shows unrated under the candidate's name. */
 function shortlistCards(rows: CandidateView[], players: Record<string, PlayerView>, topTier: number | null, topId: string | null): PlayerCardItem[] {
-  return rows.flatMap((c) => {
-    const player = players[c.player_id]
-    if (!player) return []
+  return rows.map((c) => {
+    const player = players[c.player_id] ?? placeholderPlayer(c.player_id, { name: c.name, team: c.team, eligible_positions: c.eligible_positions })
     const sameTier = topTier !== null && c.player_id !== topId && c.tier === topTier
-    return [{ player, owner: '', stats: draftCardStats(c), tags: sameTier ? [{ text: 'same tier' }] : undefined }]
+    return { player, owner: '', stats: draftCardStats(c), tags: sameTier ? [{ text: 'same tier' }] : undefined }
   })
 }
 

@@ -256,6 +256,12 @@ describe('Overview lobby', () => {
     expect(screen.queryByRole('button', { name: /Former Guy/ })).not.toBeInTheDocument()
   })
 
+  it('falls back to today\'s players while performers has no box scores yet', () => {
+    const today = player('nba:1', 'Today Guy', 80)
+    setup({ brief: { data: makeBrief({ playing_today: [today] }) }, performers: performersOf([]) })
+    expect(within(screen.getByRole('list', { name: 'Playing today (1 / 10)' })).getByRole('button', { name: /Today Guy/ })).toBeInTheDocument()
+  })
+
   it('card without an NBA id opens performers', () => {
     const noId = player('espn:77', 'Two Way Guy', 61, null)
     mockData.current = {

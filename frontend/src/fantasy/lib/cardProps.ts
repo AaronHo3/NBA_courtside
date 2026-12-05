@@ -21,3 +21,21 @@ export function fantasyCardProps(player: PlayerView): CardIdentity {
     preseasonOvr: player.ovr_preseason,
   }
 }
+
+/**
+ * A stand-in for a player the snapshot index does not have (an ESPN pickup with no crosswalk match,
+ * or a list still loading): it shows as an unrated card under the best name we know, never vanishes.
+ */
+export function placeholderPlayer(playerId: string, known: Partial<PlayerView> = {}): PlayerView {
+  return {
+    player_id: playerId,
+    name: playerId,
+    team: null,
+    espn_id: null,
+    eligible_positions: [],
+    ovr: null,
+    ovr_preseason: null,
+    per_game: {},
+    ...known,
+  } as PlayerView
+}

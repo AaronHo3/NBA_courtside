@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { DraftStateView } from '../../api/types'
+import { placeholderPlayer } from '../../lib/cardProps'
 import { leagueCategoryStats } from '../../lib/cardStats'
 import { useDraftStore } from '../../store/draftStore'
 import { PlayerCardGrid, type PlayerCardItem } from '../season/PlayerCardGrid'
@@ -41,13 +42,15 @@ export function RecapRoster({ managerId }: { managerId: string }) {
   const state = useDraftStore((s) => s.state)
   const players = useDraftStore((s) => s.players)
   const openDrawer = useDraftStore((s) => s.openDrawer)
+  const loading = useDraftStore((s) => s.playersStatus === 'loading')
   // 0 = never revealed; each press bumps it, remounting the grid so the reveal restarts.
   const [revealKey, setRevealKey] = useState(0)
   if (!state) return null
+  if (loading) return <p className="muted">Loading players…</p>
   const categories = state.league.categories ?? []
-  const items: PlayerCardItem[] = rosterEntries(state, managerId).flatMap(({ playerId, tag }) => {
-    const player = players[playerId]
-    return player ? [{ player, owner: '', stats: leagueCategoryStats(player, categories), tags: tag }] : []
+  const items: PlayerCardItem[] = rosterEntries(state, managerId).map(({ playerId, tag }) => {
+    const player = players[playerId] ?? placeholderPlayer(playerId)
+    return { player, owner: '', stats: leagueCategoryStats(player, categories), tags: tag }
   })
   if (items.length === 0) return <p className="muted">No players yet.</p>
   const revealing = revealKey > 0 && !prefersReducedMotion()
