@@ -2,9 +2,12 @@ import { useCallback, useMemo } from 'react'
 import type { Config, Data, Layout, PlotMouseEvent, PlotSelectionEvent, Shape } from 'plotly.js'
 import { baseConfig, Plot, useChartTheme } from '@/components/charts/Plot'
 import { SEQUENTIAL_BLUE, toColorscale } from '@/components/charts/palette'
+import { TIER_COLOURS, TIER_NAMES, tierFor } from '@/components/game/tiers'
+import { useNbaRatings } from '@/hooks/useApi'
+import { NBA_RATING_LABEL } from '@/lib/nbaRating'
 import { formatMetric, metricLabelWithNorm } from '@/lib/format'
 import type { Metric, Normalization, PlayerRow } from '@/lib/types'
-import { activePreset, axisReversed, encodingLegend, formatWithUnit, isLowSample, median, numeric, NONE, POSITION, POSITIONS, primaryPosition } from './helpers'
+import { activePreset, axisReversed, encodingLegend, formatWithUnit, isLowSample, median, numeric, NONE, POSITION, POSITIONS, primaryPosition, TIER } from './helpers'
 
 const CHART_HEIGHT = 520
 const BASE_SIZE = 7
@@ -53,6 +56,11 @@ function axisTitle(metric: Metric | undefined, key: string, normalization: Norma
   return axisReversed(metric) ? `${base}${unit} — reversed, lower is better` : `${base}${unit}`
 }
 
+function ovrLine(ovr: number | null | undefined): string | null {
+  const tier = tierFor(ovr)
+  return tier ? `${NBA_RATING_LABEL} ${ovr} · ${tier}` : null
+}
+
 function tickFormat(metric: Metric | undefined): string | undefined {
   return metric?.kind === 'pct' ? '.0%' : undefined
 }
@@ -64,7 +72,9 @@ export function ExplorerChart(props: ExplorerChartProps) {
   const ym = getMetric(y)
   const sm = size !== NONE ? getMetric(size) : undefined
   const colorIsPosition = color === POSITION
-  const cm = !colorIsPosition && color !== NONE ? getMetric(color) : undefined
+  const colorIsTier = color === TIER
+  const cm = !colorIsPosition && !colorIsTier && color !== NONE ? getMetric(color) : undefined
+  const { get: ratingOf } = useNbaRatings()
 
   const plotted = useMemo(() => rows.filter((r) => numeric(r, x) !== null && numeric(r, y) !== null), [rows, x, y])
   const unplotted = rows.length - plotted.length
@@ -80,11 +90,12 @@ export function ExplorerChart(props: ExplorerChartProps) {
         sm ? line(size, sm, 'size') : null,
         cm ? line(color, cm, 'colour') : null,
         `${formatWithUnit(r.ts_pct, getMetric('ts_pct'))} TS% · ${formatWithUnit(r.usg_pct, getMetric('usg_pct'))} USG%`,
+        ovrLine(ratingOf(r.player_id)?.ovr),
         isLowSample(r, minGp, minMinutes) ? '<i>Below sample thresholds</i>' : null,
       ]
       return parts.filter(Boolean).join('<br>')
     },
-    [x, y, size, color, xm, ym, sm, cm, normalization, getMetric, minGp, minMinutes],
+    [x, y, size, color, xm, ym, sm, cm, normalization, getMetric, minGp, minMinutes, ratingOf],
   )
 
   const data = useMemo<Data[]>(() => {
@@ -113,7 +124,16 @@ export function ExplorerChart(props: ExplorerChartProps) {
     }
 
     const traces: Data[] = []
-    if (colorIsPosition) {
+    if (colorIsTier) {
+      // One trace per tier in tier order, named by tier, so the legend carries the meaning as text.
+      const tierOfRow = (r: PlayerRow) => tierFor(ratingOf(r.player_id)?.ovr)
+      TIER_NAMES.forEach((name) => {
+        const subset = plotted.filter((r) => tierOfRow(r) === name)
+        if (subset.length) traces.push(traceFor(name, subset, TIER_COLOURS[name]))
+      })
+      const unrated = plotted.filter((r) => tierOfRow(r) === null)
+      if (unrated.length) traces.push(traceFor('Unrated', unrated, TIER_COLOURS.Unrated))
+    } else if (colorIsPosition) {
       POSITIONS.forEach((p, i) => {
         const subset = plotted.filter((r) => primaryPosition(r.position) === p)
         if (subset.length) traces.push(traceFor(p === 'G' ? 'Guards' : p === 'F' ? 'Forwards' : 'Centers', subset, t.series[i]))
@@ -165,7 +185,7 @@ export function ExplorerChart(props: ExplorerChartProps) {
     const selected = plotted.filter((r) => r.player_id === selectedId)
     if (selected.length) traces.push(ring('Selected', selected, t.accent, 2.5))
     return traces
-  }, [plotted, colorIsPosition, cm, sm, x, y, size, color, t, hoverFor, minGp, minMinutes, markedIds, selectedId, normalization])
+  }, [plotted, colorIsPosition, colorIsTier, ratingOf, cm, sm, x, y, size, color, t, hoverFor, minGp, minMinutes, markedIds, selectedId, normalization])
 
   const legendTraces = data.filter((d) => (d as { showlegend?: boolean }).showlegend !== false).length
   const layout = useMemo<Partial<Layout>>(() => {

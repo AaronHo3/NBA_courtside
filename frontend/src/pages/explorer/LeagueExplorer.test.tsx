@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import type { Metric, PlayerRow } from '@/lib/types'
 import { useCompare } from '@/store/compare'
+import { TIER_NAMES } from '@/components/game/tiers'
 import LeagueExplorer from '../LeagueExplorer'
 
 const metric = (key: string, label: string, kind: Metric['kind']): Metric => ({ key, label, kind, definition: '', formula: null, higher_is_better: true, unit: null, source: 'test', decimals: 1 })
@@ -29,6 +30,12 @@ vi.mock('@/hooks/useApi', () => ({
   },
   useTeams: () => ({ data: undefined }),
   useStatus: () => ({ data: undefined }),
+  useNbaRatings: () => ({
+    get: (id: number) => (id === 101 ? { player_id: 101, ovr: 93, tier: 'Diamond', reason: null, source: 'demo', fetched_at: null } : undefined),
+    meta: undefined,
+    isLoading: false,
+    isError: false,
+  }),
 }))
 vi.mock('@/hooks/useSeason', () => ({ useSeason: () => ({ season: '2025-26', seasonType: 'Regular Season', ready: true }) }))
 vi.mock('@/components/charts/Plot', () => ({
@@ -37,6 +44,7 @@ vi.mock('@/components/charts/Plot', () => ({
   // A stand-in for Plotly: one button per plotted point that fires the click handler with its customdata.
   Plot: ({ data, onClick }: { data: Array<{ name?: string; customdata?: number[]; hoverinfo?: string }>; onClick?: (e: unknown) => void }) => (
     <div data-testid="plot">
+      {data.filter((t) => t.hoverinfo !== 'skip').map((t) => <span key={`name-${t.name}`} data-testid="trace-name">{t.name}</span>)}
       {data.filter((t) => t.hoverinfo !== 'skip').flatMap((t) => (t.customdata ?? []).map((id) => (
         <button key={`${t.name}-${id}`} type="button" onClick={() => onClick?.({ points: [{ customdata: id }] })}>point {id}</button>
       )))}
@@ -120,5 +128,27 @@ describe('LeagueExplorer interaction', () => {
     fireEvent.change(position, { target: { value: '' } })
     expect(new URLSearchParams(location().split('?')[1]).get('pos')).toBeNull()
     expect(details.open).toBe(true)
+  })
+
+  it('colours by tier', () => {
+    renderPage()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Colour' }), { target: { value: '__tier' } })
+    const names = screen.getAllByTestId('trace-name').map((n) => n.textContent)
+    const allowed = [...TIER_NAMES, 'Unrated']
+    expect(names.length).toBeGreaterThan(0)
+    expect(names.every((n) => allowed.includes(n as (typeof allowed)[number]))).toBe(true)
+    expect(names).toEqual(['Diamond', 'Unrated'])
+    expect(screen.getByTestId('explorer-encoding')).toHaveTextContent('Colour: Tier (NBA OVR)')
+  })
+
+  it('selected player shows the card', () => {
+    renderPage()
+    const table = screen.getByRole('table')
+    fireEvent.click(within(table).getByText('Ann Archer').closest('tr')!)
+    const strip = screen.getByTestId('explorer-selection')
+    const card = within(strip).getByRole('button', { name: /NBA OVR/ })
+    expect(card).toHaveAccessibleName(/Ann Archer, NBA OVR 93, Diamond/)
+    fireEvent.click(card)
+    expect(location()).toMatch(/^\/players\/101/)
   })
 })

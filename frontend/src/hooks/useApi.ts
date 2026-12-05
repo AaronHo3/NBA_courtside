@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type UseQueryOptions } from '@tanstack/react-query'
 import { apiGet, apiPost, apiSend, type Envelope, type QueryValue } from '@/lib/api'
 import type {
@@ -85,7 +85,8 @@ export function useNbaRatings(): NbaRatings {
   const q = useEnvelopeQuery<NbaRatingRow[], NbaRatingMeta>(['nba-ratings'], '/api/analytics/ratings/nba', undefined, { ...STATIC, retry: 1 })
   const rows = q.data?.data
   const byId = useMemo(() => new Map((rows ?? []).map((r) => [r.player_id, r])), [rows])
-  return { get: (playerId) => byId.get(playerId), meta: q.data?.meta, isLoading: q.isLoading, isError: q.isError }
+  const get = useCallback((playerId: number) => byId.get(playerId), [byId])
+  return { get, meta: q.data?.meta, isLoading: q.isLoading, isError: q.isError }
 }
 
 export const useLenses = () => useEnvelopeQuery<Lens[], { disclaimer: string }>(['lenses'], '/api/analytics/rankings/lenses', undefined, STATIC)

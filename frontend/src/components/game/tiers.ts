@@ -40,3 +40,20 @@ export function tierFor(ovr: number | null | undefined): TierName | null {
 export function tierSlug(t: TierName | null): string {
   return t === null ? 'unrated' : t.toLowerCase().replace(/\s+/g, '-')
 }
+
+/**
+ * Plot colours per tier for Plotly, which cannot read CSS variables. These are the dark-theme
+ * `--gx-tier-<slug>-a` values in game.css; keep the two in step.
+ */
+export const TIER_COLOURS: Record<TierName | 'Unrated', string> = {
+  'Pink Diamond': '#ff8cc6',
+  Diamond: '#b8ecfa',
+  Amethyst: '#9b7bff',
+  Ruby: '#ef5a6c',
+  Sapphire: '#5f8ff0',
+  Emerald: '#3fbf82',
+  Gold: '#e0a63a',
+  Silver: '#c9ccd2',
+  Bronze: '#c07a4a',
+  Unrated: '#3a3b40',
+}

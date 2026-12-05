@@ -1,4 +1,4 @@
-import { TIER_NAMES, tierFor, tierSlug } from './tiers'
+import { TIER_COLOURS, TIER_NAMES, tierFor, tierSlug } from './tiers'
 
 describe('tierFor', () => {
   it('mirrors the service tier boundaries', () => {
@@ -40,5 +40,12 @@ describe('tierSlug', () => {
 
   it('gives every tier a distinct slug', () => {
     expect(new Set(TIER_NAMES.map(tierSlug)).size).toBe(9)
+  })
+})
+
+describe('TIER_COLOURS', () => {
+  it('has a plot colour for every tier and unrated', () => {
+    expect(Object.keys(TIER_COLOURS)).toEqual([...TIER_NAMES, 'Unrated'])
+    for (const c of Object.values(TIER_COLOURS)) expect(c).toMatch(/^#[0-9a-f]{6}$/)
   })
 })

@@ -5,6 +5,9 @@ import type { Metric, MetricKind, Normalization, PlayerRow } from '@/lib/types'
 export const NONE = 'none'
 /** Sentinel for colouring by listed position. */
 export const POSITION = 'position'
+/** Sentinel for colouring by NBA OVR tier (current regular season). */
+export const TIER = '__tier'
+export const TIER_LABEL = 'Tier (NBA OVR)'
 
 export const KIND_ORDER: MetricKind[] = ['counting', 'pct', 'rate', 'rating', 'physical', 'context']
 export const KIND_LABEL: Record<MetricKind, string> = {
@@ -121,7 +124,7 @@ export const IDENTITY_COLUMNS = ['age', 'gp', 'min']
 export function tableMetricKeys(active: string[]): string[] {
   const out: string[] = []
   for (const k of [...active, ...DEFAULT_TABLE_METRICS]) {
-    if (k === NONE || k === POSITION || IDENTITY_COLUMNS.includes(k) || out.includes(k)) continue
+    if (k === NONE || k === POSITION || k === TIER || IDENTITY_COLUMNS.includes(k) || out.includes(k)) continue
     out.push(k)
   }
   return out
@@ -130,7 +133,7 @@ export function tableMetricKeys(active: string[]): string[] {
 /** "Size: Points / game · Colour: none", from the metric registry labels. */
 export function encodingLegend(size: string, color: string, getMetric: (key: string) => Metric | undefined, normalization: Normalization): string {
   const sizeLabel = size === NONE ? 'none' : metricLabelWithNorm(getMetric(size), size, normalization)
-  const colourLabel = color === NONE ? 'none' : color === POSITION ? 'Position (G / F / C)' : metricLabelWithNorm(getMetric(color), color, normalization)
+  const colourLabel = color === NONE ? 'none' : color === POSITION ? 'Position (G / F / C)' : color === TIER ? TIER_LABEL : metricLabelWithNorm(getMetric(color), color, normalization)
   return `Size: ${sizeLabel} · Colour: ${colourLabel}`
 }
 
