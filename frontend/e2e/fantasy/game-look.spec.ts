@@ -8,20 +8,20 @@ import { expect, test, type Page } from '@playwright/test'
 
 const LEAGUE_ID = 1000000001
 
-async function completeDraft(page: Page, sessionId: string) {
+/** Records the schedule's picks [from, to) with the snapshot's players in order; returns the new state. */
+async function recordPicks(page: Page, sessionId: string, from: number, to?: number) {
   const health = await (await page.request.get('/api/fantasy/health')).json()
   const players = await (await page.request.get(`/api/fantasy/snapshots/${health.default_snapshot_id}/players?limit=200`)).json()
   const state = await (await page.request.get(`/api/fantasy/sessions/${sessionId}/state`)).json()
-  const items = state.schedule.map((p: { overall: number; manager_id: string }, i: number) => ({
+  const slots: { overall: number; manager_id: string }[] = state.schedule.slice(from, to)
+  const items = slots.map((p, i) => ({
     type: 'pick_committed',
-    payload: { overall: p.overall, manager_id: p.manager_id, player_id: players[i].player_id },
+    payload: { overall: p.overall, manager_id: p.manager_id, player_id: players[from + i].player_id },
     idempotency_key: `e2e-pick-${p.overall}`,
   }))
   const res = await page.request.post(`/api/fantasy/sessions/${sessionId}/events/batch`, { data: { items, source: 'import' } })
   expect(res.ok()).toBeTruthy()
-  const done = await res.json()
-  expect(done.is_complete).toBe(true)
-  return { state: done, players }
+  return { state: await res.json(), players }
 }
 
 /** Computed style of the first match, read inside the page. */
@@ -38,7 +38,25 @@ test('game components keep their own look inside .fantasy-root', async ({ page }
   await page.getByTestId('setup-create').click()
   await expect(page).toHaveURL(/\?session=[a-z0-9]+#\/draft/)
   const sessionId = new URL(page.url()).searchParams.get('session') ?? ''
-  const { state, players } = await completeDraft(page, sessionId)
+  const root = '.fantasy-root'
+  const size = page.viewportSize()!
+
+  // --- draft (mid-draft: a finished draft shows the recap here): LED pick clock; team hands fit -------
+  await recordPicks(page, sessionId, 0, 24)
+  await page.reload()
+  expect(await styleOf(page, `${root} [data-testid='top-overall']`, 'font-family')).toContain('IBM Plex Mono')
+  for (const width of [1024, 1280]) {
+    await page.setViewportSize({ width, height: size.height })
+    await page.getByTestId('tab-teams').first().click()
+    const hand = page.locator(`${root} .gx-hand`).first()
+    await expect(hand).toBeVisible()
+    expect(await hand.evaluate((n) => n.scrollWidth <= n.clientWidth && n.getBoundingClientRect().right <= window.innerWidth)).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  }
+  await page.setViewportSize(size)
+
+  const { state, players } = await recordPicks(page, sessionId, 24)
+  expect(state.is_complete).toBe(true)
   const managers: { id: string; name: string }[] = state.league.managers
   const userId: string = state.league.user_manager_id
   const opponent = managers.find((m) => m.id !== userId)!
@@ -101,7 +119,6 @@ test('game components keep their own look inside .fantasy-root', async ({ page }
 
   await page.goto(`/fantasy?session=${sessionId}#/season`)
   await page.reload()
-  const root = '.fantasy-root'
 
   // --- player cards: gradient border, tier colours resolve per tier --------------------------------
   await page.getByTestId('season-tab-today').click()
@@ -120,7 +137,6 @@ test('game components keep their own look inside .fantasy-root', async ({ page }
   // --- pickups: add, gain, drop side by side when the list is wide; stacked when the column is narrow -
   const tracks = async () => (await styleOf(page, `${root} .today-pickup`, 'grid-template-columns')).split(' ').length
   expect(await tracks()).toBe(3)
-  const size = page.viewportSize()!
   // 520px leaves a ~454px list: three columns would squeeze the 180px cards (the old viewport breakpoint
   // was 480px, so 481–525px overflowed)
   await page.setViewportSize({ width: 520, height: size.height })
@@ -145,5 +161,15 @@ test('game components keep their own look inside .fantasy-root', async ({ page }
   const idleBg = await styleOf(page, `${root} .gx-toggle__btn[aria-pressed='false']`, 'background-color')
   expect(pressedBg).not.toBe(idleBg)
   expect(pressedBg).not.toBe('rgba(0, 0, 0, 0)')
+
+  // --- draft recap: team hands wrap as a row of mini cards; nothing animates until Reveal ------------
+  await page.goto(`/fantasy?session=${sessionId}#/recap`)
+  expect(await styleOf(page, `${root} .gx-hand`, 'display')).toBe('flex')
+  expect(await styleOf(page, `${root} .gx-hand .gx-card--mini`, '--gx-card-a')).not.toBe('')
+  const myRoster = `${root} [aria-label='My final roster'] > li`
+  expect(await styleOf(page, myRoster, 'animation-name')).toBe('none')
+  await page.getByRole('button', { name: 'Reveal in pick order' }).click()
+  expect(await styleOf(page, myRoster, 'animation-name')).toBe('gx-reveal')
+
   await page.unrouteAll({ behavior: 'ignoreErrors' })
 })
