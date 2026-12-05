@@ -1,8 +1,10 @@
 import { useMemo } from 'react'
 import type { Data, Layout } from 'plotly.js'
 import { Plot, useChartTheme } from '@/components/charts/Plot'
+import { PlayerCard } from '@/components/game/PlayerCard'
+import { useMatchupPairAt, useNbaRatings, useStatus } from '@/hooks/useApi'
+import { nbaCardProps } from '@/lib/nbaRating'
 import { Button, EmptyState, Panel, Refetching } from '@/components/ui'
-import { useMatchupPairAt } from '@/hooks/useApi'
 import { formatNumber, formatPct, wilsonText } from '@/lib/format'
 import type { MatchupRow } from '@/lib/types'
 import { formatPpp, isLowSample, priorText } from './helpers'
@@ -24,6 +26,22 @@ function SeasonRow({ r, total }: { r: MatchupRow; total?: boolean }) {
       <td className={`${CELL} text-right tnum`}>{formatPct(r.fg_pct_shrunk)}</td>
       <td className={`${CELL} text-right tnum text-ink-2`}>{wilsonText(r.ci_low, r.ci_high).replace(' (95% Wilson)', '') || '–'}</td>
     </tr>
+  )
+}
+
+/** Scorer's card, a decorative VS, the defender's card; stacks on narrow widths. */
+function VsHeader({ r }: { r: MatchupRow }) {
+  const ratings = useNbaRatings()
+  const isDemo = useStatus().data?.data.is_demo
+  const card = (id: number, name: string, position: string | null) => (
+    <PlayerCard {...nbaCardProps({ player_id: id, full_name: name, position }, ratings.get(id), ratings.meta, isDemo)} size="full" />
+  )
+  return (
+    <div className="mb-4 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-6" data-testid="pair-vs">
+      {card(r.off_player_id, r.off_player_name, r.off_position)}
+      <span aria-hidden="true" className="gx-board-week gx-glow text-2xl font-semibold">VS</span>
+      {card(r.def_player_id, r.def_player_name, r.def_position)}
+    </div>
   )
 }
 
@@ -63,6 +81,8 @@ export function PairDetail({ offId, defId, priorStrength, onClear }: Props) {
           {res.isLoading ? <p className="text-sm text-ink-3">Loading…</p> : !seasons.length ? (
             <EmptyState title="These two have no recorded matchup" body="The pair endpoint returned no seasons." />
           ) : (
+            <>
+            <VsHeader r={seasons[seasons.length - 1]} />
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
               <div className="overflow-auto rounded-[var(--radius-control)] border border-line">
                 <table className="w-full border-collapse text-sm">
@@ -91,6 +111,7 @@ export function PairDetail({ offId, defId, priorStrength, onClear }: Props) {
                 <p className="self-center text-xs text-ink-3">Only one season on record; the trend line needs at least two.</p>
               )}
             </div>
+            </>
           )}
         </Refetching>
       )}

@@ -46,6 +46,7 @@ vi.mock('@/hooks/useApi', () => ({
   useHexbins: () => ok([bin(0, 6, 20, 10), bin(1, 6, 3, 1)], { available: true, total_fga: 23, total_fgm: 11 }),
   useZones: () => ok([zone('Mid-Range', 23, 11), zone('Restricted Area', 40, 26)], { available: true }),
   useShotEvidence: () => idle(),
+  useNbaRatings: () => ({ get: () => ({ player_id: 1, ovr: 81, tier: 'Ruby', reason: null, source: 'demo', fetched_at: null }), meta: undefined, isLoading: false, isError: false }),
 }))
 
 const { default: ShootingLab } = await import('./ShootingLab')
@@ -106,5 +107,13 @@ describe('ShootingLab', () => {
     fireEvent.click(row)
     expect(new URLSearchParams(loc.search).get('sel')).toBe('z:Restricted Area')
     expect(screen.getByTestId('zone-outline')).toHaveAttribute('data-zone', 'Restricted Area')
+  })
+
+  it('shows the player card beside the court', () => {
+    const { unmount } = renderAt('/shooting?season=2025-26&player=1')
+    expect(within(screen.getByTestId('shooting-court')).getByRole('button', { name: /Test Shooter, NBA OVR 81, Ruby/ })).toBeInTheDocument()
+    unmount()
+    renderAt('/shooting?season=2025-26&team=5')
+    expect(screen.queryByRole('button', { name: /NBA OVR/ })).toBeNull()
   })
 })

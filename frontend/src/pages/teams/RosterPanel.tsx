@@ -1,4 +1,8 @@
 import { useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { PlayerCard } from '@/components/game/PlayerCard'
+import { useNbaRatings, useStatus } from '@/hooks/useApi'
+import { nbaCardProps } from '@/lib/nbaRating'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { Data, Layout } from 'plotly.js'
 import { ChartFrame } from '@/components/charts/ChartFrame'
@@ -62,6 +66,24 @@ function CompareButton({ row }: { row: RosterRow }) {
   )
 }
 
+/** The roster as a hand of mini cards, most minutes first; each opens the player's profile. */
+function RosterHand({ roster, team }: { roster: RosterRow[]; team: string }) {
+  const navigate = useNavigate()
+  const ratings = useNbaRatings()
+  const isDemo = useStatus().data?.data.is_demo
+  const byMinutes = useMemo(() => [...roster].sort((a, b) => (num(b.min) ?? -1) - (num(a.min) ?? -1)), [roster])
+  if (!byMinutes.length) return null
+  return (
+    <ul role="list" aria-label={`${team} roster`} className="gx-hand">
+      {byMinutes.map((r) => (
+        <li key={r.player_id}>
+          <PlayerCard {...nbaCardProps(r, ratings.get(r.player_id), ratings.meta, isDemo)} size="mini" onOpen={() => navigate(`/players/${r.player_id}`)} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
 
 /** Shares of additive totals (minutes, points) plus a per-player table. Ratings are never summed. */
@@ -105,6 +127,7 @@ export function RosterPanel({ roster, team, caveat }: { roster: RosterRow[]; tea
       }
     >
       <div className="flex flex-col gap-4">
+        <RosterHand roster={roster} team={team.abbreviation} />
         <SharesChart roster={roster} />
         <DataTable key={sortId} data={roster} columns={columns} rowKey={(r) => r.player_id} initialSort={[{ id: sortId, desc: true }]} maxHeight={520} dense pinFirstColumn emptyMessage="No roster rows for this season." />
         <Note>{roster.length} players. {caveat ?? 'Team ratings are provider/derived estimates; player ratings do not add up to them.'} On/off net is raw and not adjusted for teammates, opponents or minutes. Traded players show their stint with this team only.</Note>

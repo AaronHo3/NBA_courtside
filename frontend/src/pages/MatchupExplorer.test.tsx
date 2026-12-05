@@ -10,6 +10,7 @@ const row = (defId: number, name: string, poss: number, ppp: number, fga: number
   fg_pct: 0.5, fg3_pct: null, fg_pct_shrunk: 0.48, ci_low: 0.3, ci_high: 0.7, pts_per_poss: ppp, team_pts_per_poss: null, qualifies: poss >= 10,
 })
 
+const pairState = vi.hoisted(() => ({ on: false }))
 const ROWS = [row(11, 'Low Defender', 14.5, 0.4, 4), row(12, 'Mid Defender', 30, 1.0, 22), row(13, 'High Defender', 22.25, 1.47, 12), row(14, 'Tiny Sample', 3, 3.0, 2)]
 const WORDING = 'Values describe the lowest observed efficiency among qualifying matchups, not a verdict.'
 
@@ -28,7 +29,8 @@ vi.mock('@/hooks/useApi', () => ({
   usePlayerSearch: () => idle(),
   useMatchupOffense: () => ok(ROWS, { prior: { mean: 0.476, strength: 25 }, wording: WORDING, shrinkage: 'Shrunk toward the prior.' }),
   useMatchupDefense: () => idle(),
-  useMatchupPairAt: () => idle(),
+  useMatchupPairAt: () => (pairState.on ? ok({ seasons: [{ ...row(12, 'Defender Guy', 30, 1.0, 22), off_player_name: 'Scorer Guy' }], total: null, prior: null }) : idle()),
+  useNbaRatings: () => ({ get: () => undefined, meta: undefined, isLoading: true, isError: false }),
   useMatchupHeatmap: () => idle(),
   useTeams: () => ok([]),
   useDefenseDash: () => idle(),
@@ -66,5 +68,14 @@ describe('MatchupExplorer', () => {
     const strip = screen.getByTestId('matchup-result-strip')
     const chart = screen.getByRole('heading', { name: 'Against whom did his efficiency differ?' })
     expect(strip.compareDocumentPosition(chart) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('pair detail faces the two players', () => {
+    pairState.on = true
+    render(<MemoryRouter initialEntries={['/matchups?season=2025-26&player=1628983&pair_off=1628983&pair_def=12']}><MatchupExplorer /></MemoryRouter>)
+    const scorer = screen.getByRole('group', { name: /Scorer Guy, NBA OVR/ })
+    const defender = screen.getByRole('group', { name: /Defender Guy, NBA OVR/ })
+    expect(scorer.compareDocumentPosition(defender) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    pairState.on = false
   })
 })
