@@ -11,6 +11,10 @@ import { useSeasonStore } from '@/fantasy/store/seasonStore'
 import { browserStorage, SESSION_KEY } from '@/fantasy/lib/storage'
 
 export { fantasyHref, type FantasyRoute } from '@/fantasy/lib/router'
+export { fantasyCardProps } from '@/fantasy/lib/cardProps'
+export { scoreboardForToday } from '@/fantasy/lib/scoreboardData'
+export { briefTickerItems } from '@/fantasy/lib/briefTicker'
+export { leagueCategoryStats } from '@/fantasy/lib/cardStats'
 
 /** The NBA person id behind a copilot player, if it has one. */
 export function nbaIdOf(p: Pick<PlayerView, 'player_id' | 'nba_id'>): number | null {

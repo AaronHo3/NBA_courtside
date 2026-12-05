@@ -148,7 +148,11 @@ export function scoreboardForToday(
   userId: string,
   categories: CategoryDef[],
 ): ScoreboardProps | null {
-  if (brief.categories.length > 0) return scoreboardFromBrief(brief, myName)
+  if (brief.categories.length > 0) {
+    const board = scoreboardFromBrief(brief, myName)
+    // The live score keeps the simulated odds underneath, as the matchup view does.
+    return matchup?.odds ? { ...board, footer: projectedFooter(matchup.odds, matchup.home_manager_id === userId) } : board
+  }
   if (!matchup) return null
   return scoreboardFromMatchup(matchup, null, names, userId, categories)
 }
