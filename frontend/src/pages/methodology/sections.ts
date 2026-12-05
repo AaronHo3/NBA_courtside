@@ -10,6 +10,7 @@ export const SECTIONS = [
   { id: 'shooting', title: 'Shooting' },
   { id: 'matchups', title: 'Matchups' },
   { id: 'rankings', title: 'Rankings' },
+  { id: 'ratings', title: 'Ratings (OVR)' },
   { id: 'measurements', title: 'Measurement provenance' },
   { id: 'demo', title: 'Demo dataset' },
   { id: 'video-coverage', title: 'Video coverage' },

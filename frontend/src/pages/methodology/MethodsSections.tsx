@@ -1,4 +1,8 @@
 import { Link } from 'react-router-dom'
+import { TIER_NAMES, tierFor, type TierName } from '@/components/game/tiers'
+import { useLenses, useNbaRatings } from '@/hooks/useApi'
+import { FANTASY_RATING_HELP } from '@/lib/fantasyBridge'
+import { nbaRatingHelp } from '@/lib/nbaRating'
 import { Code, Dl, Formula, P, Section, Ul } from './Prose'
 
 export function ThresholdsSection() {
@@ -94,6 +98,57 @@ export function RankingsSection() {
         <>No named impact metric is fabricated. "Impact indicators" are the provider's PIE, net rating, on/off differentials and plus-minus, labelled as such; none is adjusted for teammates, opponents or minutes distribution. No RAPM, EPM or RAPTOR-style estimates exist here.</>,
       ]} />
       <P>Build your own in <Link className="text-accent hover:underline" to="/rankings?lens=custom">Rankings → Custom composite</Link>; the definition is encoded in the URL so it can be shared.</P>
+    </Section>
+  )
+}
+
+/** "95–99", "50–59", "under 50": each tier's OVR span, derived from tierFor so it cannot drift from the cards. */
+function tierSpan(name: TierName): string {
+  const hits = Array.from({ length: 100 }, (_, ovr) => ovr).filter((ovr) => tierFor(ovr) === name)
+  const lo = Math.min(...hits)
+  const hi = Math.max(...hits)
+  return lo === 0 ? `under ${hi + 1}` : `${lo}–${hi}`
+}
+
+function TierTable() {
+  return (
+    <table aria-label="OVR tiers" className="max-w-xs text-sm">
+      <thead>
+        <tr className="text-left text-xs text-ink-3"><th className="py-1 pr-6 font-medium">Tier</th><th className="py-1 font-medium">OVR</th></tr>
+      </thead>
+      <tbody>
+        {TIER_NAMES.map((name) => (
+          <tr key={name} className="border-t border-line"><td className="py-1 pr-6 text-ink">{name}</td><td className="py-1 tnum text-ink-2">{tierSpan(name)}</td></tr>
+        ))}
+        <tr className="border-t border-line"><td className="py-1 pr-6 text-ink">Unrated</td><td className="py-1 text-ink-2">— (shown with the reason)</td></tr>
+      </tbody>
+    </table>
+  )
+}
+
+export function RatingsSection() {
+  const lenses = useLenses()
+  const { meta } = useNbaRatings()
+  const balanced = lenses.data?.data.find((l) => l.key === 'balanced')
+  return (
+    <Section id="ratings" question="What do the OVR numbers on the cards mean?" method="Two user-defined indices that share one tier scale. Neither is an official rating.">
+      <h3 className="text-sm font-semibold text-ink">NBA OVR</h3>
+      <P>{nbaRatingHelp(meta)}</P>
+      <Ul items={[
+        <>Components of the Balanced lens (see <a className="text-accent hover:underline" href="#rankings">Rankings</a>):{' '}
+          {balanced
+            ? balanced.components.map((c, i) => <span key={c.metric}>{i > 0 && ', '}<span>{c.label} (weight {c.weight}{c.higher_is_better ? '' : ', lower is better'})</span></span>)
+            : 'loading…'}
+          .</>,
+        <>Population: players with at least {meta?.min_gp ?? 10} games and {meta?.min_minutes ?? 100} minutes in the current regular season. The best score in that population is 99, the lowest 40, and everyone else is placed linearly by rank between them.</>,
+        <>Unrated ("—") means the player is under those minimums ("not enough games"), is missing a lens component ("missing components"), or has no current regular-season row ("not in the current season"). An unrated player is never shown as 40.</>,
+        <>Cards always show the current regular season's rating, whatever season a page's tables show. It is recomputed when the data is refreshed.</>,
+      ]} />
+      <h3 className="mt-3 text-sm font-semibold text-ink">Fantasy OVR</h3>
+      <P>{FANTASY_RATING_HELP}</P>
+      <P>Shown on fantasy pages, and on a player profile as a toggle when a fantasy session knows the player.</P>
+      <h3 className="mt-3 text-sm font-semibold text-ink">Tiers (both ratings)</h3>
+      <TierTable />
     </Section>
   )
 }

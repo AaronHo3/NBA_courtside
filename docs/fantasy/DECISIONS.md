@@ -452,3 +452,31 @@ Overview, the draft screen and the recap now use the shared game components. Pla
   "nothing animates on load" anti-goal. Final rosters default to Cards (one hand per manager) and
   keep the table as List.
 - New game pieces skip the Overview's `rise-in` entrance animation, for the same reason.
+
+## DEC-41 — 2026-12-05 — Game UI phase 4a: NBA OVR and the research pages
+Every NBA player now has an NBA OVR and tier, and the player profile, Compare, Rankings, Explorer,
+Teams, Matchups and Shooting use the shared game components. Plan:
+`docs/superpowers/plans/2026-12-05-courtside-game-ui-phase4a.md`. Rulings:
+- NBA OVR is served by one endpoint, `GET /api/ratings/nba` (`app/analytics/rating.py`), and the
+  frontend joins it to rows by `player_id` with one cached query. No existing analytics route or
+  response changed. It is the Balanced lens percentile for the current regular season (at least 10
+  games and 100 minutes), mapped linearly to 40–99, cached per namespace and data refresh.
+- Unrated players show "—" with a reason: "not enough games", "missing components", or "not in the
+  current season" (the player has no current regular-season row, e.g. retired). Never 40.
+- Phase 4 is split: 4a is this plan; Scouting & film and the "system menu" restyle of Data &
+  methods and Fantasy data health are 4b, with their own plan. 4a adds only the "Ratings (OVR)"
+  method section to Data & methods.
+- Teams: the spec's "team banner" is the existing `TeamHeader`, unchanged. Lineups and on/off stay
+  tables, not scoreboards: their rows are not paired with opponents, and a one-sided scoreboard
+  would mislead.
+- Matchups: no "opposing bars". The pair's numbers are one player's possessions against the other,
+  not two comparable stat lines, so the season table stays under the VS header.
+- Shooting: the court is unchanged. It is already themed and its zones are already coloured by FG%
+  against the league.
+- Explorer: Plotly hover cannot render React, so the "hover shows the card" behaviour lives in the
+  selection strip. While a player is selected, the strip's card follows the hovered marker or table
+  row; with nothing selected the strip keeps its hint, so no tall card pops in and out under the
+  chart.
+- Rankings keeps its sortable table with an OVR tier column rather than becoming the 4-column
+  `Leaderboard`: the table carries every lens component, a contribution panel per row and CSV
+  export, which the leaderboard cannot. No movement arrows (no previous ranking is stored).

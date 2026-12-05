@@ -288,3 +288,10 @@ Real data: `make refresh && make build-snapshot`. Ports 8000/5173 may be busy on
   LED digits, and the Teams tab as each team's hand. Recap: my roster as cards in pick order with a
   user-triggered reveal, every team's hand (table as List), and the category profile as a stat
   sheet. `game-look.spec.ts` guards the hand, the reveal, the pick clock face and Teams-tab overflow.
+- 2026-12-05: game-UI phase 4a done (DEC-41). NBA OVR from the Balanced lens, served at
+  `/api/ratings/nba` and documented in Data & methods ("Ratings (OVR)"). The player profile leads
+  with the card (NBA OVR, Fantasy OVR on a toggle when a session knows the player), Compare shows
+  the players as cards, Rankings has an OVR tier column, Explorer colours by tier and shows the
+  selected player's card, Teams opens with the roster as a hand, Matchups faces the two players,
+  and Shooting shows the shooter's card. `e2e/game-look.spec.ts` guards the profile card, the
+  rankings tier and Compare at 390px.
