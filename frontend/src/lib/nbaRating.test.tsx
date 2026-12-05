@@ -41,6 +41,12 @@ describe('nbaCardProps', () => {
     expect(p.tags?.[0].text).toBe('not enough games')
   })
 
+  it('a player missing from loaded ratings is not in the current season', () => {
+    const p = nbaCardProps(shai, undefined, meta)
+    expect(p.ovr).toBeNull()
+    expect(p.tags?.[0].text).toBe('not in the current season')
+  })
+
   it('no tag while ratings load', () => {
     const p = nbaCardProps(shai, undefined, undefined)
     expect(p.tags ?? []).toHaveLength(0)

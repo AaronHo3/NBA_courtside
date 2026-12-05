@@ -11,7 +11,7 @@ import { ApiError } from '@/lib/api'
 import { useParam } from '@/lib/urlState'
 import { CareerTimeline } from './player/CareerTimeline'
 import { FocusSummary } from './player/FocusSummary'
-import { groupTimeline, playedSeasons, resolveFocusSeason, seasonRows, teamOrder } from './player/helpers'
+import { groupTimeline, perGameStats, playedSeasons, resolveFocusSeason, seasonRows, teamOrder } from './player/helpers'
 import { MatchupSummary } from './player/MatchupSummary'
 import { MeasurementsPanel } from './player/MeasurementsPanel'
 import { PercentilesPanel } from './player/PercentilesPanel'
@@ -60,6 +60,7 @@ export default function PlayerProfile() {
   const teams = useMemo(() => teamOrder(profile?.timeline ?? []), [profile])
   const perSeason = useMemo(() => seasonRows(profile?.seasons ?? []), [profile])
   const focusRow = perSeason.find((r) => r.season === focusSeason)
+  const cardStats = useMemo(() => perGameStats(focusRow), [focusRow])
 
   // On/off net is not part of the season log; the percentile call for the focus season carries the raw value.
   const pct = usePercentiles(validId && focusSeason ? playerId : null, { season: focusSeason, season_type: seasonType, population: 'all' })
@@ -92,6 +93,7 @@ export default function PlayerProfile() {
         focusTimeline={timeline.find((s) => s.season === focusSeason)}
         playedSeasons={seasonsPlayed}
         onFocusChange={setFocus}
+        cardStats={cardStats}
       />
       <div className="flex flex-col gap-5">
         <FocusSummary season={focusSeason} row={focusRow} onOffNet={onOffNet} />

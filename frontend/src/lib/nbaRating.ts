@@ -34,7 +34,8 @@ export function nbaCardProps(p: NbaCardPlayer, rating: NbaRatingRow | undefined,
     ovr,
     ratingLabel: NBA_RATING_LABEL,
     ratingHelp: nbaRatingHelp(meta),
-    tags: ovr === null && loaded ? [{ text: rating?.reason ?? 'not enough games' }] : [],
+    // Task 1 rates every player with a current regular-season row, so a loaded table without him means he did not play this season.
+    tags: ovr === null && loaded ? [{ text: rating ? (rating.reason ?? 'not enough games') : 'not in the current season' }] : [],
     demo: isDemo,
   }
 }
