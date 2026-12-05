@@ -162,6 +162,16 @@
   min-width: 0;
 }
 
+/* A team's roster as a wrapping row of mini cards (a real <ul>). */
+.gx-hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* ---------------------------------------------------------------------------------------------
    PlayerCard (gx-card)
    The tier colour lives only in the 2px gradient border and the chip outline; the inner panel is
