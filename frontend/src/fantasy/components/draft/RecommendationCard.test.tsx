@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDraftStore } from '../../store/draftStore'
 import { makeCandidate, makeIds, makeRec, makeState } from '../../test/fixtures'
+import { makePlayer } from '../../test/seasonFixtures'
 import { RecommendationCard } from './RecommendationCard'
 
 const state = makeState({ on_clock_manager_id: 'm06', picks_until_user_turn: 0, format_confirmed: true })
@@ -24,10 +25,28 @@ beforeEach(() => {
     refineJob: null,
     refineResult: null,
     compareIds: [],
+    players: { best: { ...makePlayer('best', 'Best Guy'), ovr: 88 }, alt: { ...makePlayer('alt', 'Alt Guy'), ovr: 80 } },
   })
 })
 
 describe('RecommendationCard', () => {
+  it('leads with the player card', () => {
+    const openDrawer = vi.fn()
+    useDraftStore.setState({ openDrawer })
+    render(<RecommendationCard />)
+    const card = screen.getByRole('button', { name: /Best Guy, Fantasy OVR 88, Amethyst/ })
+    expect(screen.getByTestId('rec-name')).toContainElement(card)
+    fireEvent.click(card)
+    expect(openDrawer).toHaveBeenCalledWith('best')
+  })
+
+  it('keeps the portrait header when the player is not in the store', () => {
+    useDraftStore.setState({ players: {} })
+    render(<RecommendationCard />)
+    expect(screen.queryByRole('button', { name: /Fantasy OVR/ })).toBeNull()
+    expect(screen.getByTestId('rec-name')).toHaveTextContent('Best Guy')
+  })
+
   it('shows the preview kicker and a way back when previewing', () => {
     const setPreview = vi.fn()
     const preview = candidate('pv', 'Preview Guy')

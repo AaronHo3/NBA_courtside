@@ -1,10 +1,23 @@
 import { Fragment, useMemo, useState } from 'react'
-import type { RefinedCandidate } from '../../api/types'
+import { useViewMode, ViewToggle } from '../../../components/game/ViewToggle'
+import type { CandidateView, PlayerView, RefinedCandidate } from '../../api/types'
 import { managerName, userIsOnClock } from '../../lib/draftState'
 import { categoryLabel, fmtCategoryDelta, fmtCategoryValue, fmtNum, fmtPct, fmtSigned, positionsText, topContributions } from '../../lib/format'
 import { selectRecCurrent, selectRefineCurrent, useDraftStore } from '../../store/draftStore'
 import { PlayerName } from '../common/PlayerName'
 import { Icon } from '../ui/Icon'
+import { PlayerCardGrid, type PlayerCardItem } from '../season/PlayerCardGrid'
+import { draftCardStats } from './RecommendationCard'
+
+/** Shortlist rows as cards, in ranking order; rows whose player is not in the store are skipped. */
+function shortlistCards(rows: CandidateView[], players: Record<string, PlayerView>, topTier: number | null, topId: string | null): PlayerCardItem[] {
+  return rows.flatMap((c) => {
+    const player = players[c.player_id]
+    if (!player) return []
+    const sameTier = topTier !== null && c.player_id !== topId && c.tier === topTier
+    return [{ player, owner: '', stats: draftCardStats(c), tags: sameTier ? [{ text: 'same tier' }] : undefined }]
+  })
+}
 
 export function ShortlistTable() {
   const state = useDraftStore((s) => s.state)
@@ -22,6 +35,9 @@ export function ShortlistTable() {
   const runCompare = useDraftStore((s) => s.runCompare)
   const clearCompare = useDraftStore((s) => s.clearCompare)
   const commitPick = useDraftStore((s) => s.commitPick)
+  const players = useDraftStore((s) => s.players)
+  // List stays the default on the clock: rows carry Draft, Preview and Compare; a card only previews.
+  const [view, setView] = useViewMode('draft-shortlist', 'list')
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set())
   const toggleExpanded = (id: string) =>
     setExpanded((prev) => {
@@ -71,9 +87,24 @@ export function ShortlistTable() {
             </>
           )}
           {!current && <span className="badge">recalculating…</span>}
+          <ViewToggle mode={view} onChange={setView} />
         </div>
       </div>
       {refineNote && <p className="muted" style={{ fontSize: 12 }}>{refineNote}</p>}
+      {view === 'cards' ? (
+        <div className="shortlist-cards" aria-busy={!current}>
+          <PlayerCardGrid
+            items={shortlistCards(rows, players, rec?.highlighted?.tier ?? null, rec?.highlighted?.player_id ?? null)}
+            onOpen={(id) => {
+              const c = rows.find((r) => r.player_id === id)
+              if (c) setPreview(id, c)
+            }}
+            selectedId={previewPlayerId}
+            label="Recommendations"
+          />
+          {rows.length === 0 && <div className="empty-state">{current ? 'No available players fit your remaining roster.' : 'Recalculating for the current board…'}</div>}
+        </div>
+      ) : (
       <div className="table-wrap tall">
         <table className="grid" data-testid="shortlist-table" aria-busy={!current}>
           <thead>
@@ -274,6 +305,7 @@ export function ShortlistTable() {
           </tbody>
         </table>
       </div>
+      )}
     </section>
   )
 }

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
+import { PlayerCard, type CardStat } from '../../../components/game/PlayerCard'
 import type { CandidateView, DraftStateView } from '../../api/types'
+import { fantasyCardProps } from '../../lib/cardProps'
 import { managerName, userIsOnClock } from '../../lib/draftState'
 import { fmtNum, positionsText } from '../../lib/format'
 import { selectRecCurrent, selectRefineCurrent, useDraftStore } from '../../store/draftStore'
@@ -15,6 +17,15 @@ const CARD_MIN_HEIGHT = '300px'
 const NO_NOTES: string[] = []
 const KEY_STATS = ['PTS', 'REB', 'AST'] as const
 const SHORT_LABEL: Record<string, string> = { FG3M: '3PM', FG_PCT: 'FG%', FT_PCT: 'FT%' }
+
+/** The three numbers a draft card shows: value over replacement, the slot it fills, and ADP. */
+export function draftCardStats(c: CandidateView): CardStat[] {
+  return [
+    { label: 'Value', value: fmtNum(c.score, 2) },
+    { label: 'Fills', value: c.slot ?? '—' },
+    { label: 'ADP', value: fmtNum(c.adp, 1) },
+  ]
+}
 
 function impactRows(state: DraftStateView, c: CandidateView): ImpactRow[] {
   return (state.league.categories ?? []).map((cat) => ({
@@ -48,7 +59,8 @@ export function RecommendationCard({ headerAside }: RecommendationCardProps) {
   const previewing = previewPlayerId !== null && previewCandidate !== null && previewCandidate.player_id === previewPlayerId
   // While recalculating, the last ranking stays on screen (dimmed, not draftable) so the card keeps its shape.
   const h = previewing ? previewCandidate : rec?.highlighted ?? null
-  const espnId = useDraftStore((s) => (h ? s.players[h.player_id]?.espn_id ?? null : null))
+  const player = useDraftStore((s) => (h ? s.players[h.player_id] ?? null : null))
+  const openDrawer = useDraftStore((s) => s.openDrawer)
   if (!state) return null
 
   const onClock = userIsOnClock(state)
@@ -88,11 +100,19 @@ export function RecommendationCard({ headerAside }: RecommendationCardProps) {
       {h && (
         <>
           <div className="rec-head">
-            <Portrait name={h.name} espnId={espnId} team={h.team} size={52} />
-            <div className="rec-id">
-              <div className="rec-name" data-testid="rec-name" data-player-id={h.player_id}>
-                <PlayerName playerId={h.player_id} name={h.name} />
+            {player ? (
+              <div className="rec-hero-card" data-testid="rec-name" data-player-id={h.player_id}>
+                <PlayerCard {...fantasyCardProps(player)} stats={draftCardStats(h)} onOpen={() => openDrawer(h.player_id)} />
               </div>
+            ) : (
+              <Portrait name={h.name} espnId={null} team={h.team} size={52} />
+            )}
+            <div className="rec-id">
+              {!player && (
+                <div className="rec-name" data-testid="rec-name" data-player-id={h.player_id}>
+                  <PlayerName playerId={h.player_id} name={h.name} />
+                </div>
+              )}
               <div className="rec-sub">
                 <span>
                   {h.team ?? 'FA'} · {positionsText(h.eligible_positions)}
