@@ -1,4 +1,4 @@
-import { TIER_COLOURS, TIER_NAMES, tierFor, tierSlug } from './tiers'
+import { TIER_COLOURS, TIER_NAMES, tierFor, tierPlotColours, tierSlug } from './tiers'
 
 describe('tierFor', () => {
   it('mirrors the service tier boundaries', () => {
@@ -47,5 +47,19 @@ describe('TIER_COLOURS', () => {
   it('has a plot colour for every tier and unrated', () => {
     expect(Object.keys(TIER_COLOURS)).toEqual([...TIER_NAMES, 'Unrated'])
     for (const c of Object.values(TIER_COLOURS)) expect(c).toMatch(/^#[0-9a-f]{6}$/)
+  })
+})
+
+describe('tierPlotColours', () => {
+  it('reads the current theme tier outline and a visible unrated colour', () => {
+    const root = document.documentElement.style
+    root.setProperty('--gx-tier-diamond-a', '#5fb8d6')
+    root.setProperty('--gx-tier-unrated-ink', '#6b665e')
+    const colours = tierPlotColours()
+    expect(colours.Diamond).toBe('#5fb8d6')
+    expect(colours.Unrated).toBe('#6b665e')
+    expect(colours.Gold).toBe(TIER_COLOURS.Gold)
+    root.removeProperty('--gx-tier-diamond-a')
+    root.removeProperty('--gx-tier-unrated-ink')
   })
 })

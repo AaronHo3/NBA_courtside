@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react'
 import type { Config, Data, Layout, PlotMouseEvent, PlotSelectionEvent, Shape } from 'plotly.js'
 import { baseConfig, Plot, useChartTheme } from '@/components/charts/Plot'
 import { SEQUENTIAL_BLUE, toColorscale } from '@/components/charts/palette'
-import { TIER_COLOURS, TIER_NAMES, tierFor } from '@/components/game/tiers'
+import { TIER_NAMES, tierFor, tierPlotColours } from '@/components/game/tiers'
 import { useNbaRatings } from '@/hooks/useApi'
 import { NBA_RATING_LABEL } from '@/lib/nbaRating'
 import { formatMetric, metricLabelWithNorm } from '@/lib/format'
@@ -21,6 +21,8 @@ const CHART_CONFIG: Partial<Config> = { ...baseConfig, modeBarButtons: [['select
 
 export interface ExplorerChartProps {
   rows: PlayerRow[]
+  /** The season the rows describe; tier colours come from the current season's NBA OVR, which may differ. */
+  season?: string
   getMetric: (key: string) => Metric | undefined
   normalization: Normalization
   x: string
@@ -56,9 +58,9 @@ function axisTitle(metric: Metric | undefined, key: string, normalization: Norma
   return axisReversed(metric) ? `${base}${unit} — reversed, lower is better` : `${base}${unit}`
 }
 
-function ovrLine(ovr: number | null | undefined): string | null {
+function ovrLine(ovr: number | null | undefined, ratingSeason: string | null): string | null {
   const tier = tierFor(ovr)
-  return tier ? `${NBA_RATING_LABEL} ${ovr} · ${tier}` : null
+  return tier ? `${NBA_RATING_LABEL}${ratingSeason ? ` (${ratingSeason})` : ''} ${ovr} · ${tier}` : null
 }
 
 function tickFormat(metric: Metric | undefined): string | undefined {
@@ -66,7 +68,7 @@ function tickFormat(metric: Metric | undefined): string | undefined {
 }
 
 export function ExplorerChart(props: ExplorerChartProps) {
-  const { rows, getMetric, normalization, x, y, size, color, medians, minGp, minMinutes, selectedId, markedIds, onPointClick, onLasso, onPointHover } = props
+  const { rows, season, getMetric, normalization, x, y, size, color, medians, minGp, minMinutes, selectedId, markedIds, onPointClick, onLasso, onPointHover } = props
   const t = useChartTheme()
   const xm = getMetric(x)
   const ym = getMetric(y)
@@ -74,7 +76,8 @@ export function ExplorerChart(props: ExplorerChartProps) {
   const colorIsPosition = color === POSITION
   const colorIsTier = color === TIER
   const cm = !colorIsPosition && !colorIsTier && color !== NONE ? getMetric(color) : undefined
-  const { get: ratingOf } = useNbaRatings()
+  const { get: ratingOf, meta: ratingMeta } = useNbaRatings()
+  const ratingSeason = ratingMeta?.season ?? null
 
   const plotted = useMemo(() => rows.filter((r) => numeric(r, x) !== null && numeric(r, y) !== null), [rows, x, y])
   const unplotted = rows.length - plotted.length
@@ -90,12 +93,12 @@ export function ExplorerChart(props: ExplorerChartProps) {
         sm ? line(size, sm, 'size') : null,
         cm ? line(color, cm, 'colour') : null,
         `${formatWithUnit(r.ts_pct, getMetric('ts_pct'))} TS% · ${formatWithUnit(r.usg_pct, getMetric('usg_pct'))} USG%`,
-        ovrLine(ratingOf(r.player_id)?.ovr),
+        ovrLine(ratingOf(r.player_id)?.ovr, ratingSeason),
         isLowSample(r, minGp, minMinutes) ? '<i>Below sample thresholds</i>' : null,
       ]
       return parts.filter(Boolean).join('<br>')
     },
-    [x, y, size, color, xm, ym, sm, cm, normalization, getMetric, minGp, minMinutes, ratingOf],
+    [x, y, size, color, xm, ym, sm, cm, normalization, getMetric, minGp, minMinutes, ratingOf, ratingSeason],
   )
 
   const data = useMemo<Data[]>(() => {
@@ -125,14 +128,16 @@ export function ExplorerChart(props: ExplorerChartProps) {
 
     const traces: Data[] = []
     if (colorIsTier) {
+      // Read per render of this memo: `t` changes with the theme, and so do the game.css tier variables.
+      const tierColours = tierPlotColours()
       // One trace per tier in tier order, named by tier, so the legend carries the meaning as text.
       const tierOfRow = (r: PlayerRow) => tierFor(ratingOf(r.player_id)?.ovr)
       TIER_NAMES.forEach((name) => {
         const subset = plotted.filter((r) => tierOfRow(r) === name)
-        if (subset.length) traces.push(traceFor(name, subset, TIER_COLOURS[name]))
+        if (subset.length) traces.push(traceFor(name, subset, tierColours[name]))
       })
       const unrated = plotted.filter((r) => tierOfRow(r) === null)
-      if (unrated.length) traces.push(traceFor('Unrated', unrated, TIER_COLOURS.Unrated))
+      if (unrated.length) traces.push(traceFor('Unrated', unrated, tierColours.Unrated))
     } else if (colorIsPosition) {
       POSITIONS.forEach((p, i) => {
         const subset = plotted.filter((r) => primaryPosition(r.position) === p)
@@ -240,10 +245,13 @@ export function ExplorerChart(props: ExplorerChartProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      {(current?.note || unplotted > 0 || lowCount > 0) && (
+      {(current?.note || unplotted > 0 || lowCount > 0 || (colorIsTier && ratingSeason && season && ratingSeason !== season)) && (
         <p className="text-xs text-ink-2">
           {current?.note && <span>{current.note} </span>}
           {unplotted > 0 && <span>{unplotted} of {rows.length} players lack a value for one of these axes and are not plotted (they stay in the table). </span>}
+          {colorIsTier && ratingSeason && season && ratingSeason !== season && (
+            <span data-testid="explorer-tier-season">Tier colours are each player's {ratingSeason} NBA OVR (the current regular season), not a {season} rating; players without a {ratingSeason} rating are Unrated. </span>
+          )}
           {lowCount > 0 && <span>Faded markers: {lowCount} players below the sample thresholds ({minGp} games, {minMinutes} minutes).</span>}
         </p>
       )}
@@ -255,7 +263,7 @@ export function ExplorerChart(props: ExplorerChartProps) {
         )}
       </div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs">
-        <p data-testid="explorer-encoding" className="text-ink-2">{encodingLegend(size, color, getMetric, normalization)}</p>
+        <p data-testid="explorer-encoding" className="text-ink-2">{encodingLegend(size, color, getMetric, normalization, ratingSeason)}</p>
         <p className="text-ink-3">Drag to box-select · lasso · reset</p>
       </div>
     </div>

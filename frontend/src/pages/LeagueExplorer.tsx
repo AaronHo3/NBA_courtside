@@ -162,6 +162,7 @@ export default function LeagueExplorer() {
           <Refetching loading={query.isFetching}>
             <ExplorerChart
               rows={rows}
+              season={season}
               getMetric={metrics.get}
               normalization={state.normalization}
               x={state.x}
