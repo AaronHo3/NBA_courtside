@@ -1,6 +1,6 @@
 """External-reference adapter: metadata only, never media URLs; bounded availability checks."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from app.evidence.adapters.nba_stats_events import NbaStatsEventsAdapter, metadata_from_payload
 from app.evidence.availability import check_availability, mark_stale_references
@@ -104,7 +104,8 @@ def test_available_references_go_stale_after_the_configured_age(state_db, layout
     )
     provider = ScriptedProvider({7: load_fixture(f"videoeventsasset__game_{GAME}__event_7")})
     check_availability(provider, layout, state_db, [asset["asset_id"]], max_calls=1)
-    now = datetime(2027, 1, 1, tzinfo=UTC)
+    # The check is stamped with the real clock, so "later" must be relative to it (a fixed date expires).
+    now = datetime.now(UTC) + timedelta(days=31)
     assert mark_stale_references(state_db, older_than_days=30, now=now) == 1
     assert get_asset(state_db, asset["asset_id"])["availability"] == "stale"
     assert mark_stale_references(state_db, older_than_days=30, now=now) == 0
