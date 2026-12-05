@@ -1070,6 +1070,15 @@ button.gx-ticker-link:focus-visible {
     --gx-fade-ms: 0ms;
   }
 
+  /* the strip is static here, so its pause toggle has nothing to pause */
+  .gx-ticker-pause {
+    display: none;
+  }
+
+  .gx-ticker--scrolls {
+    padding-right: 10px;
+  }
+
   .gx-ticker--live {
     white-space: normal;
   }

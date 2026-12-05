@@ -105,12 +105,16 @@ export function Ticker({ items, label }: { items: TickerItem[]; label: string })
       ref={stripRef}
       className={className}
       aria-label={label}
-      onFocus={() => setFocused(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false)
-      }}
     >
-      <div className="gx-ticker-track" style={style}>
+      {/* Focus is tracked on the track only: focusing the pause button must not stop the strip it controls. */}
+      <div
+        className="gx-ticker-track"
+        style={style}
+        onFocus={() => setFocused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false)
+        }}
+      >
         <ItemList items={items} />
         {live ? <ItemList items={items} copy /> : null}
       </div>
