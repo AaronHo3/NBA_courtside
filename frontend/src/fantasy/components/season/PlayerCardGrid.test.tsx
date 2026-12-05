@@ -54,4 +54,11 @@ describe('PlayerCardGrid', () => {
     expect(screen.getByRole('button', { name: /Second Guy/ })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })
+
+  it('uses real list elements, so list semantics survive in every browser', () => {
+    render(<PlayerCardGrid items={[{ player: star, owner: 'yours', stats: [] }]} onOpen={() => {}} label="Cards" />)
+    const list = screen.getByRole('list', { name: 'Cards' })
+    expect(list.tagName).toBe('UL')
+    expect(list.querySelector(':scope > li')).not.toBeNull()
+  })
 })

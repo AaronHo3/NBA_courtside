@@ -4,7 +4,7 @@
 #   make e2e-fantasy  -> fantasy copilot Playwright suite (own throwaway API on :8010, Vite on :5175)
 # Override ports: make dev ANALYTICS_PORT=8011 FANTASY_PORT=8012 FRONTEND_PORT=5183
 .PHONY: install dev analytics fantasy web demo-data fantasy-demo \
-        test test-analytics test-fantasy test-frontend typecheck lint build e2e e2e-fantasy
+        test test-analytics test-fantasy test-frontend typecheck lint build e2e e2e-fantasy demo-gif
 
 ANALYTICS_PORT ?= 8001
 FANTASY_PORT ?= 8002
@@ -76,3 +76,10 @@ e2e:
 # Fantasy copilot suite: boots its own fantasy API (:8010) on a temp data dir and a Vite server (:5175).
 e2e-fantasy:
 	cd frontend && npx playwright test -c playwright.fantasy.config.ts
+
+# README loop from the recorded MP4: 800px (about GitHub's README column), 10 fps, one 128-colour
+# palette built from changed pixels only. Keeps the GIF near 5 MB instead of 13 MB at 960px/12 fps.
+demo-gif:
+	ffmpeg -v error -y -i docs/media/courtside-demo.mp4 \
+	  -vf "fps=10,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff:max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" \
+	  docs/media/courtside-demo.gif

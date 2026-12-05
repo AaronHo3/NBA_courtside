@@ -93,7 +93,7 @@ test('game components keep their own look inside .fantasy-root', async ({ page }
       json: {
         ids, date: '2026-10-21', period: 1, opponent_id: opponent.id, opponent: opponent.name, record: [1, 0, 0],
         categories: [{ key: 'PTS', label: 'Points', mine: 400, theirs: 380, leader: 'me', close: false }],
-        playing_today: [star, role], slots: 10, injured: [], alerts: [], pickups: [],
+        playing_today: [star, role], slots: 10, injured: [], alerts: [], pickups: [{ add: { ...players[2], ovr: 70, tier: 'Emerald' }, drop: role, need_gain: 0.42 }],
         headline: 'Week 1: leading 1-0', lines: [],
       },
     }),
@@ -112,14 +112,38 @@ test('game components keep their own look inside .fantasy-root', async ({ page }
   expect(pink).not.toBe('')
   expect(gold).not.toBe('')
   expect(pink).not.toBe(gold)
+  // hover lifts the card (translateY(--gx-lift)); the fantasy button rules must not flatten it
+  const card = page.locator(`${root} .gx-card`).first()
+  await card.hover()
+  await expect.poll(() => card.evaluate((n) => new DOMMatrix(getComputedStyle(n).transform).m42)).toBeLessThan(0)
+
+  // --- pickups: add, gain, drop side by side when the list is wide; stacked when the column is narrow -
+  const tracks = async () => (await styleOf(page, `${root} .today-pickup`, 'grid-template-columns')).split(' ').length
+  expect(await tracks()).toBe(3)
+  const size = page.viewportSize()!
+  // 520px leaves a ~454px list: three columns would squeeze the 180px cards (the old viewport breakpoint
+  // was 480px, so 481–525px overflowed)
+  await page.setViewportSize({ width: 520, height: size.height })
+  await expect.poll(tracks).toBe(1)
+  const pickup = page.locator(`${root} .today-pickup`).first()
+  expect(await pickup.evaluate((n) => n.scrollWidth <= n.clientWidth)).toBe(true)
+  await page.setViewportSize(size)
 
   // --- scoreboard tiles: the clickable head keeps its 3-column grid ---------------------------------
   await page.getByTestId('season-tab-matchups').click()
   expect(await styleOf(page, `${root} .gx-board--tile .gx-board-head`, 'display')).toBe('grid')
   expect(await styleOf(page, `${root} .gx-board--tile .gx-board-head`, 'min-height')).not.toBe('34px')
 
-  // --- view toggle: game buttons, not fantasy buttons -----------------------------------------------
+  // --- leaderboard: team names stay bold -----------------------------------------------------------
+  await page.getByTestId('season-tab-power').click()
+  expect(Number(await styleOf(page, `${root} .gx-lb__name`, 'font-weight'))).toBeGreaterThanOrEqual(600)
+
+  // --- view toggle: game buttons, not fantasy buttons; the pressed one is filled ---------------------
   await page.getByTestId('season-tab-results').click()
   expect(await styleOf(page, `${root} .gx-toggle__btn`, 'min-height')).not.toBe('34px')
+  const pressedBg = await styleOf(page, `${root} .gx-toggle__btn[aria-pressed='true']`, 'background-color')
+  const idleBg = await styleOf(page, `${root} .gx-toggle__btn[aria-pressed='false']`, 'background-color')
+  expect(pressedBg).not.toBe(idleBg)
+  expect(pressedBg).not.toBe('rgba(0, 0, 0, 0)')
   await page.unrouteAll({ behavior: 'ignoreErrors' })
 })

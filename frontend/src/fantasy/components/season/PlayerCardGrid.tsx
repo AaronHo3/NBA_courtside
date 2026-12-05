@@ -24,9 +24,9 @@ interface PlayerCardGridProps {
 /** Cards in the order given; each calls onOpen with its player id. */
 export function PlayerCardGrid({ items, onOpen, selectedId, label }: PlayerCardGridProps) {
   return (
-    <div className="gx-grid" data-testid="player-card-grid" role="list" aria-label={label}>
+    <ul className="gx-grid gx-grid--list" data-testid="player-card-grid" role="list" aria-label={label}>
       {items.map((item) => (
-        <div role="listitem" key={item.player.player_id} style={{ display: 'contents' }}>
+        <li key={item.player.player_id}>
           <PlayerCard
             {...fantasyCardProps(item.player)}
             owner={item.owner}
@@ -37,8 +37,8 @@ export function PlayerCardGrid({ items, onOpen, selectedId, label }: PlayerCardG
             selected={selectedId === undefined ? undefined : selectedId === item.player.player_id}
             onOpen={() => onOpen(item.player.player_id)}
           />
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }

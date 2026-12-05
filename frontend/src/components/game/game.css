@@ -150,6 +150,18 @@
   gap: 12px;
 }
 
+/* A grid that is a real <ul>: each <li> is a one-cell grid so the card inside stretches to the row height. */
+.gx-grid--list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gx-grid--list > li {
+  display: grid;
+  min-width: 0;
+}
+
 /* ---------------------------------------------------------------------------------------------
    PlayerCard (gx-card)
    The tier colour lives only in the 2px gradient border and the chip outline; the inner panel is
@@ -869,8 +881,39 @@
 }
 
 .gx-ticker--live:hover .gx-ticker-track,
-.gx-ticker--live:focus-within .gx-ticker-track {
+.gx-ticker--live:focus-within .gx-ticker-track,
+.gx-ticker--paused .gx-ticker-track {
   animation-play-state: paused;
+}
+
+.gx-ticker--scrolls {
+  padding-right: 40px;
+}
+
+.gx-ticker-pause {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 32px;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--c-line);
+  background: var(--c-raised);
+  color: var(--c-ink-2);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.gx-ticker-pause:hover,
+.gx-ticker-pause[aria-pressed='true'] {
+  color: var(--c-ink);
+}
+
+.gx-ticker-pause:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: -2px;
 }
 
 .gx-ticker-link {
@@ -936,6 +979,10 @@ button.gx-ticker-link:focus-visible {
   padding: 5px 6px;
   text-align: left;
   font-weight: inherit;
+}
+
+.gx-lb th.gx-lb__name {
+  font-weight: 600;
 }
 
 .gx-lb__rank {

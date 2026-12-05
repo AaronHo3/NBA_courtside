@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { type CardStat } from '../../../components/game/PlayerCard'
+import { type CardStat, type CardTag } from '../../../components/game/PlayerCard'
 import { useViewMode, ViewToggle } from '../../../components/game/ViewToggle'
-import type { ActualsScope, CategoryDef, FreeAgentView, Strategy } from '../../api/types'
-import { categoryLabel, fmtCategoryValue, fmtNum, PRIMITIVE_POSITIONS } from '../../lib/format'
+import type { ActualsMetaView, ActualsScope, CategoryDef, FreeAgentView, Strategy } from '../../api/types'
+import { categoryLabel, fmtCategoryValue, fmtNum, fmtSigned, PRIMITIVE_POSITIONS } from '../../lib/format'
 import { readHashQuery, setHashQuery } from '../../lib/hashQuery'
 import { useDraftStore } from '../../store/draftStore'
 import { useSeasonStore } from '../../store/seasonStore'
@@ -31,6 +31,27 @@ function topCategoryStats(f: FreeAgentView, categories: CategoryDef[]): CardStat
     .sort(([, a], [, b]) => b - a)
     .slice(0, CARD_STATS)
     .map(([key]) => ({ label: categoryLabel(key, categories), value: fmtCategoryValue(key, f.player.per_game[key]) }))
+}
+
+interface CardFace {
+  stats: CardStat[]
+  tags?: CardTag[]
+}
+
+/** Ranked by actual production, a card shows the same numbers the table does: actual value, its gap to the projection, games. */
+function actualCardFace(f: FreeAgentView, actuals: ActualsMetaView | null): CardFace {
+  const a = f.actual
+  if (!a) {
+    const span = actuals ? (actuals.scope === 'week' ? `week ${actuals.period}` : 'the season so far') : 'this window'
+    return { stats: [], tags: [{ text: `no games in ${span}` }] }
+  }
+  return {
+    stats: [
+      { label: 'Actual value', value: fmtNum(a.value_actual, 1) },
+      { label: 'vs projection', value: fmtSigned(a.value_delta, 1) },
+      { label: 'Games', value: String(a.games) },
+    ],
+  }
 }
 
 const rankFromHash = (): RankBy => {
@@ -202,7 +223,12 @@ export function FreeAgentsTab({ sessionId }: { sessionId: string }) {
             )}
           </div>
           {view === 'cards' ? (
-            <PlayerCardGrid items={visible.map((f) => ({ player: f.player, owner: 'free agent', stats: topCategoryStats(f, cats) }))} onOpen={select} selectedId={selected?.player.player_id ?? null} label="Free agents" />
+            <PlayerCardGrid
+              items={visible.map((f) => ({ player: f.player, owner: 'free agent', ...(actualMode ? actualCardFace(f, actualsMeta) : { stats: topCategoryStats(f, cats) }) }))}
+              onOpen={select}
+              selectedId={selected?.player.player_id ?? null}
+              label="Free agents"
+            />
           ) : (
             <FreeAgentsTable items={visible} categories={cats} selectedId={selected?.player.player_id ?? null} onSelect={select} onOpen={(id) => openDrawer(id)} mode={actualMode ? 'actual' : 'projection'} actuals={actualsMeta} advanced={advanced} />
           )}
