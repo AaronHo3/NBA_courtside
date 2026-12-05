@@ -384,7 +384,8 @@ export function createDraftStore(overrides: Partial<StoreDeps> = {}) {
           const snapId = detail.meta.snapshot_id
           if (snapId) {
             set({ playersStatus: 'loading' })
-            void Promise.all([api.players(snapId, { limit: 2000 }), api.snapshots()])
+            // With the session the service rates each player for this league (Fantasy OVR on draft cards).
+            void Promise.all([api.players(snapId, { limit: 2000, sessionId: id }), api.snapshots()])
               .then(([players, snaps]) => {
                 if (get().sessionId !== id) return
                 const index: Record<string, PlayerView> = {}
