@@ -2,12 +2,12 @@ import { Fragment, useMemo, useState } from 'react'
 import { useViewMode, ViewToggle } from '../../../components/game/ViewToggle'
 import type { CandidateView, PlayerView, RefinedCandidate } from '../../api/types'
 import { managerName, userIsOnClock } from '../../lib/draftState'
+import { draftCardStats } from '../../lib/cardStats'
 import { categoryLabel, fmtCategoryDelta, fmtCategoryValue, fmtNum, fmtPct, fmtSigned, positionsText, topContributions } from '../../lib/format'
 import { selectRecCurrent, selectRefineCurrent, useDraftStore } from '../../store/draftStore'
 import { PlayerName } from '../common/PlayerName'
 import { Icon } from '../ui/Icon'
 import { PlayerCardGrid, type PlayerCardItem } from '../season/PlayerCardGrid'
-import { draftCardStats } from './RecommendationCard'
 
 /** Shortlist rows as cards, in ranking order; rows whose player is not in the store are skipped. */
 function shortlistCards(rows: CandidateView[], players: Record<string, PlayerView>, topTier: number | null, topId: string | null): PlayerCardItem[] {

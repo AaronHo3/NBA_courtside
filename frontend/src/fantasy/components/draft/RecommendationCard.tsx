@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { PlayerCard, type CardStat } from '../../../components/game/PlayerCard'
+import { PlayerCard } from '../../../components/game/PlayerCard'
 import type { CandidateView, DraftStateView } from '../../api/types'
 import { fantasyCardProps } from '../../lib/cardProps'
+import { draftCardStats } from '../../lib/cardStats'
 import { managerName, userIsOnClock } from '../../lib/draftState'
 import { fmtNum, positionsText } from '../../lib/format'
 import { selectRecCurrent, selectRefineCurrent, useDraftStore } from '../../store/draftStore'
@@ -17,15 +18,6 @@ const CARD_MIN_HEIGHT = '300px'
 const NO_NOTES: string[] = []
 const KEY_STATS = ['PTS', 'REB', 'AST'] as const
 const SHORT_LABEL: Record<string, string> = { FG3M: '3PM', FG_PCT: 'FG%', FT_PCT: 'FT%' }
-
-/** The three numbers a draft card shows: value over replacement, the slot it fills, and ADP. */
-export function draftCardStats(c: CandidateView): CardStat[] {
-  return [
-    { label: 'Value', value: fmtNum(c.score, 2) },
-    { label: 'Fills', value: c.slot ?? '—' },
-    { label: 'ADP', value: fmtNum(c.adp, 1) },
-  ]
-}
 
 function impactRows(state: DraftStateView, c: CandidateView): ImpactRow[] {
   return (state.league.categories ?? []).map((cat) => ({

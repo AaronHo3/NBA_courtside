@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useDraftStore } from '../../store/draftStore'
 import { useSeasonStore } from '../../store/seasonStore'
-import { addedLine, TeamHand } from './TeamHand'
+import { addedLine } from '../../lib/addedLine'
+import { TeamHand } from './TeamHand'
 
 /** Inspect any manager's roster without leaving my own context (my roster stays in its own tab). */
 export function TeamsPanel() {

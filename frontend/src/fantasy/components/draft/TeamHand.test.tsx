@@ -2,7 +2,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDraftStore } from '../../store/draftStore'
 import { makePlayer } from '../../test/seasonFixtures'
-import { addedLine, TeamHand } from './TeamHand'
+import { addedLine } from '../../lib/addedLine'
+import { TeamHand } from './TeamHand'
 
 beforeEach(() => {
   useDraftStore.setState({
