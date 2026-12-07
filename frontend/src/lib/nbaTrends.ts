@@ -1,5 +1,5 @@
 import type { NbaTrendRow } from './types'
-import type { TrendSeries } from './trends'
+import type { TrendSeries } from '@/components/game/trends'
 
 /** NBA listed-position groups used for NBA OVR trends (a G-F counts in both). */
 export const NBA_TREND_POSITIONS = ['G', 'F', 'C'] as const

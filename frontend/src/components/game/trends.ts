@@ -3,7 +3,7 @@
  * Pure functions over per-date series: window changes, movers, position rank and the table rows.
  * Windows count back from the latest date in the data, never from the clock (spec: OVR trends).
  */
-import { tierFor, type TierName } from '../components/game/tiers'
+import { tierFor, type TierName } from './tiers'
 
 export type TrendWindow = '7d' | '30d' | 'season'
 

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import type { TrendSeries } from '../../lib/trends'
+import type { TrendSeries } from './trends'
 import { TrendChart } from './TrendChart'
 
 const dates = ['2026-11-01', '2026-11-02', '2026-11-05']

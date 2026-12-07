@@ -10,7 +10,7 @@ import {
   type TrendRow,
   type TrendSeries,
   type TrendWindow,
-} from '../../lib/trends'
+} from './trends'
 import { TierBadge } from './TierBadge'
 import { TrendChart } from './TrendChart'
 

@@ -3,7 +3,7 @@ import { TrendChart } from '@/components/game/TrendChart'
 import { Panel } from '@/components/ui'
 import { useNbaTrends } from '@/hooks/useApi'
 import { NBA_TREND_RATING, nbaTrendSeries } from '@/lib/nbaTrends'
-import { rankLabel, rankMap } from '@/lib/trends'
+import { rankLabel, rankMap } from '@/components/game/trends'
 
 /** This player's NBA OVR trend for the season, with the rest of his position faint behind. Hidden without points. */
 export function OvrTrendPanel({ playerId, season }: { playerId: number; season: string | undefined }) {

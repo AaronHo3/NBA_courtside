@@ -1,5 +1,5 @@
 import type { JSX } from 'react'
-import type { TrendSeries } from '../../lib/trends'
+import type { TrendSeries } from './trends'
 import { TIER_FLOORS } from './tiers'
 
 interface TrendChartProps {

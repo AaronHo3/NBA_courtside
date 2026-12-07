@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import type { TrendSeries } from '../../lib/trends'
+import type { TrendSeries } from './trends'
 import { TrendsBoard } from './TrendsBoard'
 
 const D = ['2026-11-01', '2026-11-20', '2026-11-30', '2026-12-06']
