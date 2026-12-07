@@ -3,7 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient, type UseQueryO
 import { apiGet, apiPost, apiSend, type Envelope, type QueryValue } from '@/lib/api'
 import type {
   Capabilities, CourtGeometry, DefenseDashRow, EventDetail, EvidenceItem, ExplorerMeta, Game, GameCoverage, GameEvent, HexBin,
-  IngestionStatus, Lens, Manifest, NbaRatingMeta, NbaRatingRow, MatchupMeta, MatchupRow, Metric, Normalization, PageMeta, Percentiles, PlayerProfile, PlayerRow,
+  IngestionStatus, Lens, Manifest, NbaRatingMeta, NbaRatingRow, NbaTrendMeta, NbaTrendRow, MatchupMeta, MatchupRow, Metric, Normalization, PageMeta, Percentiles, PlayerProfile, PlayerRow,
   PlayerSearchHit, RankingMeta, RankingRow, RosterMetricsRow, Shot, ShotEvidence, ShotEvidenceMeta, ShotFilterOptions, ShotMeta,
   CandidateMeta, CandidateRow, Report, ReportSummary, RoleTemplateDto, ScoutingProfile,
   Shortlist, ShortlistSummary, Status, Team, TeamSeason, TeamSeasonDetail, ZoneSummary,
@@ -88,6 +88,10 @@ export function useNbaRatings(): NbaRatings {
   const get = useCallback((playerId: number) => byId.get(playerId), [byId])
   return { get, meta: q.data?.meta, isLoading: q.isLoading, isError: q.isError }
 }
+
+/** NBA OVR trend for a season (server default: latest season with game logs). */
+export const useNbaTrends = (season?: string) =>
+  useEnvelopeQuery<NbaTrendRow[], NbaTrendMeta>(['nba-trends', season ?? null], '/api/analytics/trends/nba', season ? { season } : undefined, { ...STATIC, ...KEEP, retry: 1 })
 
 export const useLenses = () => useEnvelopeQuery<Lens[], { disclaimer: string }>(['lenses'], '/api/analytics/rankings/lenses', undefined, STATIC)
 export const useRanking = (params: Params, enabled = true) =>

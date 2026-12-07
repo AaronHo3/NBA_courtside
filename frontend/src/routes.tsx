@@ -28,6 +28,7 @@ export const router = createBrowserRouter([
       { path: 'teams', element: page(() => import('./pages/Teams')) },
       { path: 'teams/:teamId', element: page(() => import('./pages/TeamDetail')) },
       { path: 'rankings', element: page(() => import('./pages/Rankings')) },
+      { path: 'trends', element: page(() => import('./pages/Trends')) },
       { path: 'scouting', element: page(() => import('./pages/Scouting')) },
       { path: 'scouting/shortlists/:shortlistId', element: page(() => import('./pages/ShortlistDetail')) },
       { path: 'scouting/reports/:reportId', element: page(() => import('./pages/ReportView')) },
