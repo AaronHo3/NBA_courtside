@@ -677,6 +677,10 @@ export type ShortlistEntry = {
   note: string | null
   created_at: string
   updated_at: string
+  /** From the players table at read time; null when the player is unknown in this namespace. */
+  full_name?: string | null
+  team_abbreviation?: string | null
+  position?: string | null
 }
 export type Shortlist = {
   shortlist_id: string

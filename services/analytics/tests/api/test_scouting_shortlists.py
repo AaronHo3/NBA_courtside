@@ -74,3 +74,58 @@ def test_validation_and_guards(client):
         or "provider" in r.json()["error"].lower()
     )
     assert client.get("/api/scouting/shortlists/01HZZZZZZZZZZZZZZZZZZZZZZZ").status_code == 404
+
+
+def _rebounders(client, limit=4):
+    created, _ = _ok(
+        client.post(
+            "/api/scouting/shortlists",
+            json={
+                "label": "Identity",
+                "season": "2024-25",
+                "season_type": "Regular Season",
+                "source": {
+                    "role": "rebounding_interior_player",
+                    "min_gp": 5,
+                    "min_minutes": 100,
+                    "limit": limit,
+                },
+            },
+        )
+    )
+    return created["shortlist_id"]
+
+
+def test_entries_carry_player_identity(client):
+    sid = _rebounders(client)
+    one, _ = _ok(client.get(f"/api/scouting/shortlists/{sid}"))
+    assert len(one["entries"]) == 4
+    for e in one["entries"]:
+        assert isinstance(e["full_name"], str) and e["full_name"]
+        assert "team_abbreviation" in e and "position" in e
+
+
+def test_unknown_player_identity_is_null(client):
+    sid = _rebounders(client, limit=1)
+    added, _ = _ok(
+        client.post(f"/api/scouting/shortlists/{sid}/entries", json={"player_ids": [9999991]})
+    )
+    unknown = [e for e in added["entries"] if e["player_id"] == 9999991][0]
+    assert unknown["full_name"] is None
+    assert unknown["team_abbreviation"] is None
+    assert unknown["position"] is None
+    one, _ = _ok(client.get(f"/api/scouting/shortlists/{sid}"))
+    assert [e for e in one["entries"] if e["player_id"] == 9999991][0]["full_name"] is None
+
+
+def test_report_shortlist_entries_carry_identity(client):
+    sid = _rebounders(client, limit=2)
+    report, _ = _ok(
+        client.post(
+            "/api/scouting/reports",
+            json={"title": "t", "shortlist_id": sid, "season": "2024-25", "min_gp": 5},
+        )
+    )
+    assert all(isinstance(e["full_name"], str) for e in report["shortlist"]["entries"])
+    again, _ = _ok(client.get(f"/api/scouting/reports/{report['report_id']}"))
+    assert all(isinstance(e["full_name"], str) for e in again["shortlist"]["entries"])

@@ -323,6 +323,23 @@ def _guard(fn, *args, **kwargs):
         raise HTTPException(422, str(exc)) from exc
 
 
+def _with_identities(db, shortlist: dict | None) -> dict | None:
+    """A copy of the shortlist whose entries carry name, team and position (None when unknown)."""
+    if not shortlist:
+        return shortlist
+    entries = shortlist.get("entries") or []
+    known = players_repo.identities(db, [e["player_id"] for e in entries])
+    blank = dict.fromkeys(players_repo.IDENTITY_FIELDS)
+    return {
+        **shortlist,
+        "entries": [{**e, **known.get(int(e["player_id"]), blank)} for e in entries],
+    }
+
+
+def _report_out(db, report: dict) -> dict:
+    return {**report, "shortlist": _with_identities(db, report.get("shortlist"))}
+
+
 @router.get("/shortlists")
 def shortlists(state_db=Depends(get_state_db)):
     rows = sl.list_shortlists(state_db)
@@ -382,30 +399,32 @@ def create_shortlist(
         player_ids=body.player_ids,
         notes=body.notes,
     )
-    return ok(clean(created))
+    return ok(clean(_with_identities(db, created)))
 
 
 @router.get("/shortlists/{shortlist_id}")
 def shortlist_detail(
-    shortlist_id: Annotated[str, Path(pattern=ULID)], state_db=Depends(get_state_db)
+    shortlist_id: Annotated[str, Path(pattern=ULID)],
+    db=Depends(get_db),
+    state_db=Depends(get_state_db),
 ):
     row = sl.get_shortlist(state_db, shortlist_id)
     if row is None:
         raise HTTPException(404, f"shortlist {shortlist_id} not found")
-    return ok(clean(row))
+    return ok(clean(_with_identities(db, row)))
 
 
 @router.patch("/shortlists/{shortlist_id}")
 def patch_shortlist(
     shortlist_id: Annotated[str, Path(pattern=ULID)],
     body: ShortlistPatch,
+    db=Depends(get_db),
     state_db=Depends(get_state_db),
 ):
-    return ok(
-        clean(
-            _guard(sl.update_shortlist, state_db, shortlist_id, label=body.label, notes=body.notes)
-        )
+    updated = _guard(
+        sl.update_shortlist, state_db, shortlist_id, label=body.label, notes=body.notes
     )
+    return ok(clean(_with_identities(db, updated)))
 
 
 @router.delete("/shortlists/{shortlist_id}")
@@ -420,19 +439,17 @@ def delete_shortlist(
 def add_shortlist_entries(
     shortlist_id: Annotated[str, Path(pattern=ULID)],
     body: EntriesIn,
+    db=Depends(get_db),
     state_db=Depends(get_state_db),
 ):
-    return ok(
-        clean(
-            _guard(
-                sl.add_entries,
-                state_db,
-                shortlist_id,
-                player_ids=body.player_ids,
-                added_by=body.added_by,
-            )
-        )
+    added = _guard(
+        sl.add_entries,
+        state_db,
+        shortlist_id,
+        player_ids=body.player_ids,
+        added_by=body.added_by,
     )
+    return ok(clean(_with_identities(db, added)))
 
 
 @router.patch("/shortlists/{shortlist_id}/entries/{player_id}")
@@ -440,27 +457,24 @@ def patch_entry(
     shortlist_id: Annotated[str, Path(pattern=ULID)],
     player_id: int,
     body: EntryPatch,
+    db=Depends(get_db),
     state_db=Depends(get_state_db),
 ):
-    return ok(
-        clean(
-            _guard(
-                sl.update_entry,
-                state_db,
-                shortlist_id,
-                player_id,
-                pinned=body.pinned,
-                note=body.note,
-            )
-        )
+    updated = _guard(
+        sl.update_entry, state_db, shortlist_id, player_id, pinned=body.pinned, note=body.note
     )
+    return ok(clean(_with_identities(db, updated)))
 
 
 @router.delete("/shortlists/{shortlist_id}/entries/{player_id}")
 def delete_entry(
-    shortlist_id: Annotated[str, Path(pattern=ULID)], player_id: int, state_db=Depends(get_state_db)
+    shortlist_id: Annotated[str, Path(pattern=ULID)],
+    player_id: int,
+    db=Depends(get_db),
+    state_db=Depends(get_state_db),
 ):
-    return ok(clean(_guard(sl.remove_entry, state_db, shortlist_id, player_id)))
+    removed = _guard(sl.remove_entry, state_db, shortlist_id, player_id)
+    return ok(clean(_with_identities(db, removed)))
 
 
 # --- reports (C-05) --------------------------------------------------------------------------------
@@ -516,39 +530,46 @@ def create_report(
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     return ok(
-        clean(report),
+        clean(_report_out(db, report)),
         {"llm_mode": report["llm_mode"], "data_fingerprint": report["data_fingerprint"]},
     )
 
 
 @router.get("/reports/{report_id}")
-def report_detail(report_id: Annotated[str, Path(pattern=ULID)], state_db=Depends(get_state_db)):
+def report_detail(
+    report_id: Annotated[str, Path(pattern=ULID)],
+    db=Depends(get_db),
+    state_db=Depends(get_state_db),
+):
     report = rp.get_report(state_db, report_id)
     if report is None:
         raise HTTPException(404, f"report {report_id} not found")
-    return ok(clean(report), {"llm_mode": report["llm_mode"]})
+    return ok(clean(_report_out(db, report)), {"llm_mode": report["llm_mode"]})
 
 
 @router.patch("/reports/{report_id}")
 def patch_report(
-    report_id: Annotated[str, Path(pattern=ULID)], body: ReportPatch, state_db=Depends(get_state_db)
+    report_id: Annotated[str, Path(pattern=ULID)],
+    body: ReportPatch,
+    db=Depends(get_db),
+    state_db=Depends(get_state_db),
 ):
-    return ok(
-        clean(
-            _guard(
-                rp.update_report,
-                state_db,
-                report_id,
-                title=body.title,
-                status=body.status,
-                interpretation=body.interpretation,
-            )
-        )
+    updated = _guard(
+        rp.update_report,
+        state_db,
+        report_id,
+        title=body.title,
+        status=body.status,
+        interpretation=body.interpretation,
     )
+    return ok(clean(_report_out(db, updated)))
 
 
 @router.post("/reports/{report_id}/claims")
 def add_report_claims(
-    report_id: Annotated[str, Path(pattern=ULID)], body: ClaimsIn, state_db=Depends(get_state_db)
+    report_id: Annotated[str, Path(pattern=ULID)],
+    body: ClaimsIn,
+    db=Depends(get_db),
+    state_db=Depends(get_state_db),
 ):
-    return ok(clean(_guard(rp.add_claims, state_db, report_id, body.claims)))
+    return ok(clean(_report_out(db, _guard(rp.add_claims, state_db, report_id, body.claims))))

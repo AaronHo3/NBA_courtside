@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import pandas as pd
 
 from app.analytics.aggregation import SUM_COLS, sum_then_ratio
@@ -50,6 +52,32 @@ def search(db: Database, q: str, limit: int = 20, season: str | None = None) -> 
     LIMIT ?
     """
     return db.query(sql, [f"%{q}%", limit])
+
+
+IDENTITY_FIELDS = ("full_name", "team_abbreviation", "position")
+
+
+def identities(db: Database, player_ids: Sequence[int]) -> dict[int, dict]:
+    """Name, latest team (as ``search`` picks it) and position for each known id; unknown ids are absent."""
+    ids = sorted({int(i) for i in player_ids})
+    if not ids:
+        return {}
+    marks = ", ".join("?" for _ in ids)
+    sql = f"""
+    SELECT p.player_id, p.full_name, p.position,
+           (SELECT team_abbreviation FROM player_season s
+             WHERE s.player_id = p.player_id AND NOT s.is_aggregate
+             ORDER BY s.season DESC, s.gp DESC LIMIT 1) AS team_abbreviation
+    FROM players p
+    WHERE p.player_id IN ({marks})
+    """
+    df = db.query(sql, ids)
+    out: dict[int, dict] = {}
+    for row in df.to_dict("records"):
+        out[int(row["player_id"])] = {
+            k: (None if pd.isna(row[k]) or row[k] == "" else row[k]) for k in IDENTITY_FIELDS
+        }
+    return out
 
 
 def bio(db: Database, player_id: int) -> dict | None:
