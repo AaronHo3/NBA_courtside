@@ -1417,3 +1417,82 @@ button.gx-trend-name:hover {
   font-size: 12px;
   font-weight: 600;
 }
+
+/* ---------------------------------------------------------------------------------------------
+   Play-by-play feed (gx-feed): the ticker's strip, one selectable line per action. Static.
+   --------------------------------------------------------------------------------------------- */
+
+.gx-feed {
+  display: flex;
+  flex-direction: column;
+  max-height: 520px;
+  overflow: auto;
+  margin: 0;
+  padding: 4px 0;
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  background: var(--c-raised);
+  list-style: none;
+}
+
+.gx-feed-item + .gx-feed-item {
+  border-top: 1px dotted var(--c-line);
+}
+
+.gx-feed-hit {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: baseline;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--c-ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gx-feed-hit:hover {
+  background: var(--c-accent-soft);
+}
+
+.gx-feed-hit:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: -2px;
+}
+
+.gx-feed-hit[aria-pressed='true'] {
+  background: var(--c-accent-soft);
+  box-shadow: inset 3px 0 0 var(--c-accent);
+}
+
+.gx-feed-stamp {
+  color: var(--c-amber);
+  font-weight: 700;
+}
+
+.gx-feed-score {
+  color: var(--c-ink-2);
+}
+
+.gx-feed-flag {
+  padding: 0 5px;
+  border: 1px solid var(--c-line);
+  border-radius: 3px;
+  color: var(--c-ink-3);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.gx-feed-item--muted .gx-feed-hit {
+  color: var(--c-ink-3);
+}
+
+.gx-feed-empty {
+  color: var(--c-ink-3);
+  font-size: 13px;
+}

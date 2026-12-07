@@ -32,7 +32,7 @@ test.describe('event-linked evidence', () => {
     test.skip(probe.status() !== 200, 'pilot game 0022400001 is not ingested in this namespace')
     const errors: string[] = []
     page.on('pageerror', (e) => errors.push(e.message))
-    await page.goto('/games/0022400001?season=2024-25&fg=1')
+    await page.goto('/games/0022400001?season=2024-25&fg=1&table=1')
     await expect(page.getByText('Play-by-play events')).toBeVisible()
     const rows = page.locator('tbody tr[data-index]')
     await expect(rows.first()).toBeVisible()
@@ -44,6 +44,17 @@ test.describe('event-linked evidence', () => {
     await expect(link).toHaveAttribute('href', /GameID=0022400001&GameEventID=\d+/)
     await expect(link).toHaveAttribute('target', '_blank')
     expect(errors).toEqual([])
+  })
+
+  test('feed shows events and selects one', async ({ page }) => {
+    const probe = await page.request.get('/api/analytics/games/0022400001')
+    test.skip(probe.status() !== 200, 'pilot game 0022400001 is not ingested in this namespace')
+    await page.goto('/games/0022400001?season=2024-25&fg=1')
+    const first = page.getByRole('list', { name: 'Play-by-play' }).getByRole('button').first()
+    await expect(first).toBeVisible()
+    await first.click()
+    await expect(first).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByTestId('event-detail')).toBeVisible()
   })
 
   test('shooting lab shot rows open the evidence panel', async ({ page }) => {

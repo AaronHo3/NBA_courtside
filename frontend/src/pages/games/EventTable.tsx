@@ -17,9 +17,6 @@ export function EventTable({ events, meta, selectedId, onSelect, onPage }: { eve
     { id: 'score', header: 'Score', accessorFn: (e) => (e.score_home !== null && e.score_away !== null ? `${e.score_away}–${e.score_home}` : ''), ...numeric },
     { id: 'video', header: 'Provider flag', accessorFn: (e) => (e.video_available ? 'video' : ''), cell: (c) => <span className="text-ink-3">{c.getValue<string>()}</span> },
   ], [])
-  const offset = meta?.offset ?? 0
-  const limit = meta?.limit ?? 100
-  const total = meta?.total ?? events.length
   return (
     <DataTable
       data={events}
@@ -31,16 +28,24 @@ export function EventTable({ events, meta, selectedId, onSelect, onPage }: { eve
       maxHeight={520}
       pinFirstColumn
       initialSort={[]}
-      toolbar={
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-3">
-          <span className="tnum">{total ? `${offset + 1}–${Math.min(offset + limit, total)} of ${total.toLocaleString()} events` : 'No events'}</span>
-          <div className="flex gap-1">
-            <Button size="sm" onClick={() => onPage(Math.max(0, offset - limit))} disabled={offset === 0}>Previous</Button>
-            <Button size="sm" onClick={() => onPage(offset + limit)} disabled={offset + limit >= total}>Next</Button>
-          </div>
-        </div>
-      }
+      toolbar={<EventPager meta={meta} count={events.length} onPage={onPage} />}
       emptyMessage={meta?.coverage ?? 'No events match.'}
     />
+  )
+}
+
+/** "1–100 of 512 events" with Previous/Next; shared by the feed and the table. */
+export function EventPager({ meta, count, onPage }: { meta: PageMeta | undefined; count: number; onPage: (offset: number) => void }) {
+  const offset = meta?.offset ?? 0
+  const limit = meta?.limit ?? 100
+  const total = meta?.total ?? count
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-3">
+      <span className="tnum">{total ? `${offset + 1}–${Math.min(offset + limit, total)} of ${total.toLocaleString()} events` : 'No events'}</span>
+      <div className="flex gap-1">
+        <Button size="sm" onClick={() => onPage(Math.max(0, offset - limit))} disabled={offset === 0}>Previous</Button>
+        <Button size="sm" onClick={() => onPage(offset + limit)} disabled={offset + limit >= total}>Next</Button>
+      </div>
+    </div>
   )
 }
