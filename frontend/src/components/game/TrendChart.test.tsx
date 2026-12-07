@@ -26,6 +26,11 @@ describe('TrendChart', () => {
     expect(screen.getByRole('img', { name: 'NBA OVR over time for Player a (70)' })).toBeInTheDocument()
   })
 
+  it('names each line with its description on hover', () => {
+    const { container } = render(<TrendChart label="NBA OVR" dates={dates} series={[mk('a', [60, 62, 70])]} describe={(s) => `${s.name}: 1st of 3 G`} />)
+    expect(container.querySelector('path.gx-trend-line title')?.textContent).toBe('Player a: 1st of 3 G')
+  })
+
   it('draws tier floor gridlines with labels', () => {
     const { container } = render(<TrendChart label="NBA OVR" dates={dates} series={[mk('a', [60, 62, 70])]} />)
     const labels = [...container.querySelectorAll('.gx-trend-grid text')].map((t) => t.textContent)

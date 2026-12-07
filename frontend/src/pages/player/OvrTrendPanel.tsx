@@ -12,7 +12,7 @@ export function OvrTrendPanel({ playerId, season }: { playerId: number; season: 
   const meta = q.data?.meta
   const all = useMemo(() => nbaTrendSeries(rows ?? []), [rows])
   const me = all.find((s) => s.id === String(playerId))
-  if (!meta || !me || me.points.length === 0) return null
+  if (!meta || (season && meta.season !== season) || !me || me.points.length === 0) return null
   const latest = meta.latest_date ?? ''
   const position = me.positions[0] ?? null
   const rank = rankMap(all, position, latest).get(me.id)

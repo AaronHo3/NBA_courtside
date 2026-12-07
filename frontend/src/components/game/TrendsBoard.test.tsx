@@ -50,6 +50,15 @@ describe('TrendsBoard', () => {
     expect(within(risers).getByText('1st of 2 F')).toBeInTheDocument()
   })
 
+  it('under All, movers and the chart legend rank each player at his own position', () => {
+    board()
+    const risers = screen.getByRole('list', { name: 'Risers' })
+    const a = within(risers).getAllByRole('listitem')[0]
+    expect(within(a).getByText('2nd of 2 G')).toBeInTheDocument()
+    const legend = screen.getByRole('figure').querySelector('figcaption') as HTMLElement
+    expect(within(legend).getByText(/2nd of 2 G/)).toBeInTheDocument()
+  })
+
   it('new players read "new" in the table and stay out of movers', () => {
     board()
     const row = screen.getByRole('row', { name: /Player n/ })

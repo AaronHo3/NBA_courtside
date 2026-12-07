@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TrendsResponse } from '../api/types'
 import { useDraftStore } from '../store/draftStore'
@@ -54,6 +54,15 @@ describe('TrendsScreen', () => {
     response = make({ series: [], dates: [], reason: 'no game logs stored yet' })
     render(<TrendsScreen />)
     expect(await screen.findByText('No game logs stored yet — refresh game logs on My league.')).toBeInTheDocument()
+  })
+
+  it('switching league never shows the previous league\'s board', async () => {
+    render(<TrendsScreen />)
+    await screen.findByRole('list', { name: 'Risers' })
+    response = new Promise<TrendsResponse>(() => {}) as unknown as TrendsResponse
+    act(() => useDraftStore.setState({ sessionId: 's2' }))
+    expect(screen.queryByText('Riser Guard')).toBeNull()
+    expect(screen.getByText('Rebuilding the season')).toBeInTheDocument()
   })
 
   it('waits for the draft to finish', () => {

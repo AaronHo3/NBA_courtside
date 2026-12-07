@@ -46,6 +46,13 @@ describe('Trends page', () => {
     expect(calls).toContain('2024-25')
   })
 
+  it('never shows another season\'s board while the picked season loads', () => {
+    render(<MemoryRouter initialEntries={['/trends?season=2024-25']}><Trends /></MemoryRouter>)
+    expect(screen.queryByRole('list', { name: 'Risers' })).toBeNull()
+    expect(screen.getByText(/Rebuilding the season/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Season')).toHaveValue('2024-25')
+  })
+
   it('marks demo data', () => {
     page()
     expect(screen.getByText('Demo (synthetic)')).toBeInTheDocument()

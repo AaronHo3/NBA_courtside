@@ -11,6 +11,8 @@ interface TrendChartProps {
   series: TrendSeries[]
   /** Other players for context, drawn faint behind. */
   context?: TrendSeries[]
+  /** Hover text for a selected line, e.g. name, OVR and position rank. */
+  describe?: (s: TrendSeries) => string
   height?: number
 }
 
@@ -28,7 +30,7 @@ function shortDate(iso: string): string {
 }
 
 /** OVR over time on a real date axis (inline SVG, no animation). Tier floors are the gridlines. */
-export function TrendChart({ label, dates, series, context = [], height = 260 }: TrendChartProps): JSX.Element {
+export function TrendChart({ label, dates, series, context = [], describe, height = 260 }: TrendChartProps): JSX.Element {
   const first = dates.length ? dayOf(dates[0]) : 0
   const last = dates.length ? dayOf(dates[dates.length - 1]) : 0
   const span = Math.max(last - first, 1)
@@ -64,9 +66,13 @@ export function TrendChart({ label, dates, series, context = [], height = 260 }:
         ))}
         {series.map((s, i) =>
           s.points.length === 1 ? (
-            <circle key={s.id} className={`gx-trend-dot gx-trend-c${i}`} cx={x(s.points[0].date)} cy={y(s.points[0].ovr)} r={3.5} />
+            <circle key={s.id} className={`gx-trend-dot gx-trend-c${i}`} cx={x(s.points[0].date)} cy={y(s.points[0].ovr)} r={3.5}>
+              {describe ? <title>{describe(s)}</title> : null}
+            </circle>
           ) : (
-            <path key={s.id} className={`gx-trend-line gx-trend-c${i}`} d={path(s)} />
+            <path key={s.id} className={`gx-trend-line gx-trend-c${i}`} d={path(s)}>
+              {describe ? <title>{describe(s)}</title> : null}
+            </path>
           ),
         )}
       </g>

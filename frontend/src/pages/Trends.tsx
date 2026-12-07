@@ -11,8 +11,11 @@ export default function Trends() {
   const [season, setSeason] = useParam('season')
   const q = useNbaTrends(season || undefined)
   const navigate = useNavigate()
-  const rows = q.data?.data
-  const meta = q.data?.meta
+  const rows = q.data && !(season && q.data.meta.season !== season) ? q.data.data : undefined
+  // Data for a different season than the one picked (a refetch in flight) is never shown.
+  const stale = Boolean(season && q.data && q.data.meta.season !== season)
+  const meta = stale ? undefined : q.data?.meta
+  const seasons = q.data?.meta.seasons ?? []
   const series = useMemo(() => nbaTrendSeries(rows ?? []), [rows])
   const isDemo = rows?.[0]?.source === 'demo'
 
@@ -23,9 +26,9 @@ export default function Trends() {
         lede="NBA OVR rebuilt for every game date this season: the biggest movers, a chart over time and every player with his rank overall and at his position."
       />
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        {meta && meta.seasons.length > 0 && (
-          <Select label="Season" value={meta.season ?? ''} onChange={(e) => setSeason(e.target.value || null)}>
-            {meta.seasons.map((s) => (
+        {seasons.length > 0 && (
+          <Select label="Season" value={season || meta?.season || ''} onChange={(e) => setSeason(e.target.value || null)}>
+            {seasons.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>

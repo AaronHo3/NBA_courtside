@@ -91,7 +91,7 @@ export function useNbaRatings(): NbaRatings {
 
 /** NBA OVR trend for a season (server default: latest season with game logs). */
 export const useNbaTrends = (season?: string) =>
-  useEnvelopeQuery<NbaTrendRow[], NbaTrendMeta>(['nba-trends', season ?? null], '/api/analytics/trends/nba', season ? { season } : undefined, { ...STATIC, ...KEEP, retry: 1 })
+  useEnvelopeQuery<NbaTrendRow[], NbaTrendMeta>(['nba-trends', season ?? null], '/api/analytics/trends/nba', season ? { season } : undefined, { ...STATIC, retry: 1 })
 
 export const useLenses = () => useEnvelopeQuery<Lens[], { disclaimer: string }>(['lenses'], '/api/analytics/rankings/lenses', undefined, STATIC)
 export const useRanking = (params: Params, enabled = true) =>

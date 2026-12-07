@@ -4,7 +4,6 @@ import {
   type Mover,
   movers,
   rankLabel,
-  rankMap,
   tableRows,
   TREND_WINDOWS,
   type TrendRow,
@@ -86,14 +85,14 @@ function Name({ s, onOpen }: { s: TrendSeries; onOpen?: (id: string) => void }):
 interface MoverListProps {
   title: string
   items: Mover[]
-  ranks: Map<string, { rank: number; of: number }>
-  rankPos: string | null
+  /** Position rank label for a player ("2nd of 180 G"), or null when unranked. */
+  rankOf: (id: string) => string | null
   selected: string[]
   onToggle: (id: string) => void
   onOpen?: (id: string) => void
 }
 
-function MoverList({ title, items, ranks, rankPos, selected, onToggle, onOpen }: MoverListProps): JSX.Element {
+function MoverList({ title, items, rankOf, selected, onToggle, onOpen }: MoverListProps): JSX.Element {
   return (
     <div className="gx-trend-movers">
       <h3 className="gx-trend-head">{title}</h3>
@@ -102,7 +101,7 @@ function MoverList({ title, items, ranks, rankPos, selected, onToggle, onOpen }:
       ) : (
         <ul aria-label={title} className="gx-trend-list">
           {items.map((m) => {
-            const r = ranks.get(m.series.id)
+            const r = rankOf(m.series.id)
             return (
               <li key={m.series.id} className="gx-trend-item">
                 <ChartButton s={m.series} on={selected.includes(m.series.id)} onToggle={onToggle} />
@@ -110,7 +109,7 @@ function MoverList({ title, items, ranks, rankPos, selected, onToggle, onOpen }:
                 <Name s={m.series} onOpen={onOpen} />
                 <span className="gx-trend-pos">{m.series.positions.join('/') || '—'}</span>
                 <TierBadge ovr={m.to} />
-                {r ? <span className="gx-trend-rank">{rankLabel(r, rankPos)}</span> : null}
+                {r ? <span className="gx-trend-rank">{r}</span> : null}
               </li>
             )
           })}
@@ -149,7 +148,7 @@ export function TrendsBoard({ series, dates, positions, ratingLabel, note, onOpe
   const moves = useMemo(() => movers(series, win, latest, pos), [series, win, latest, pos])
   const rows = useMemo(() => tableRows(series, win, latest, pos), [series, win, latest, pos])
   const sorted = useMemo(() => sortRows(rows, sort.key, sort.desc), [rows, sort])
-  const ranks = useMemo(() => rankMap(series, pos, latest), [series, pos, latest])
+  const rowById = useMemo(() => new Map(rows.map((r) => [r.series.id, r])), [rows])
 
   const fallback = moves.risers[0]?.series.id ?? rows[0]?.series.id
   const selected = useMemo(() => picked ?? (fallback ? [fallback] : []), [picked, fallback])
@@ -161,6 +160,16 @@ export function TrendsBoard({ series, dates, positions, ratingLabel, note, onOpe
     return <p className="gx-trend-empty">{empty ?? 'No trend data yet.'}</p>
   }
 
+  /** Rank at the filtered position, or under "All" at the player's own (first) position, as in the table. */
+  const rankOf = (id: string): string | null => {
+    const r = rowById.get(id)
+    return r?.rankPos ? rankLabel(r.rankPos, r.posLabel) : null
+  }
+  const describe = (s: TrendSeries): string => {
+    const r = rankOf(s.id)
+    const ovr = s.points[s.points.length - 1]?.ovr
+    return [s.name, ovr === undefined ? null : `${ratingLabel} ${ovr}`, r].filter(Boolean).join(' · ')
+  }
   const toggle = (id: string) => {
     const has = selected.includes(id)
     if (!has && selected.length >= MAX_CHART_PLAYERS) return
@@ -185,8 +194,8 @@ export function TrendsBoard({ series, dates, positions, ratingLabel, note, onOpe
       {note ? <div className="gx-trend-note">{note}</div> : null}
 
       <div className="gx-trend-columns">
-        <MoverList title="Risers" items={moves.risers} ranks={ranks} rankPos={pos} selected={selected} onToggle={toggle} onOpen={onOpen} />
-        <MoverList title="Fallers" items={moves.fallers} ranks={ranks} rankPos={pos} selected={selected} onToggle={toggle} onOpen={onOpen} />
+        <MoverList title="Risers" items={moves.risers} rankOf={rankOf} selected={selected} onToggle={toggle} onOpen={onOpen} />
+        <MoverList title="Fallers" items={moves.fallers} rankOf={rankOf} selected={selected} onToggle={toggle} onOpen={onOpen} />
       </div>
 
       <figure className="gx-trend-figure">
@@ -195,6 +204,7 @@ export function TrendsBoard({ series, dates, positions, ratingLabel, note, onOpe
             <span key={s.id} className={`gx-trend-chip gx-trend-c${i}`}>
               <span className="gx-trend-swatch" aria-hidden="true" />
               {s.name}
+              {rankOf(s.id) ? <span className="gx-trend-rank"> · {rankOf(s.id)}</span> : null}
               <button type="button" className="gx-trend-remove" aria-label={`Remove ${s.name} from the chart`} onClick={() => toggle(s.id)}>
                 ×
               </button>
@@ -205,7 +215,7 @@ export function TrendsBoard({ series, dates, positions, ratingLabel, note, onOpe
             {contextPos ? ` Faint lines: other ${contextPos}.` : ''}
           </span>
         </figcaption>
-        <TrendChart label={ratingLabel} dates={dates} series={chartSeries} context={context} />
+        <TrendChart label={ratingLabel} dates={dates} series={chartSeries} context={context} describe={describe} />
       </figure>
 
       <table className="gx-trend-table">

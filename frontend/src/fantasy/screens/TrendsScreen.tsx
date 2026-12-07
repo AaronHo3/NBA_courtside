@@ -22,8 +22,8 @@ export function TrendsScreen() {
   const sessionId = useDraftStore((s) => s.sessionId)
   const state = useDraftStore((s) => s.state)
   const stateStatus = useDraftStore((s) => s.stateStatus)
-  const [data, setData] = useState<TrendsResponse | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  // Results are kept with the session they belong to, so a league switch never shows the previous league's board.
+  const [loaded, setLoaded] = useState<{ sid: string; data: TrendsResponse | null; error: string | null } | null>(null)
   const ready = Boolean(sessionId && state?.is_complete)
 
   useEffect(() => {
@@ -32,19 +32,19 @@ export function TrendsScreen() {
     api
       .seasonTrends(sessionId)
       .then((res) => {
-        if (!cancelled) {
-          setData(res)
-          setError(null)
-        }
+        if (!cancelled) setLoaded({ sid: sessionId, data: res, error: null })
       })
       .catch((e: unknown) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : String(e))
+        if (!cancelled) setLoaded({ sid: sessionId, data: null, error: e instanceof Error ? e.message : String(e) })
       })
     return () => {
       cancelled = true
     }
   }, [sessionId, ready])
 
+  const current = loaded && loaded.sid === sessionId ? loaded : null
+  const data = current?.data ?? null
+  const error = current?.error ?? null
   const series = useMemo(() => (data ? toSeries(data) : []), [data])
 
   if (!state && stateStatus === 'loading') return <LoadingState title="Loading session" />

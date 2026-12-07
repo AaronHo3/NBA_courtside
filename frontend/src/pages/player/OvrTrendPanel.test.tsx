@@ -19,6 +19,12 @@ describe('OvrTrendPanel', () => {
     expect(container.querySelectorAll('path.gx-trend-context')).toHaveLength(1)
   })
 
+  it('draws nothing while another season\'s data is still on hand', () => {
+    rows = [row(1, ['F'], [60, 70, 80])]
+    const { container } = render(<OvrTrendPanel playerId={1} season="2024-25" />)
+    expect(container).toBeEmptyDOMElement()
+  })
+
   it('is hidden when the player has no points', () => {
     rows = [row(2, ['F'], [90, 90, 90])]
     const { container } = render(<OvrTrendPanel playerId={1} season="2025-26" />)
