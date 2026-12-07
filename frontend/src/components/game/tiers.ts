@@ -15,7 +15,7 @@ export type TierName =
   | 'Bronze'
 
 /** Lowest OVR for each tier, highest first. */
-const TIER_FLOORS: ReadonlyArray<readonly [number, TierName]> = [
+export const TIER_FLOORS: ReadonlyArray<readonly [number, TierName]> = [
   [95, 'Pink Diamond'],
   [90, 'Diamond'],
   [85, 'Amethyst'],

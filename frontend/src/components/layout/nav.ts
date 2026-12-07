@@ -16,6 +16,7 @@ import {
   Settings,
   Shield,
   Swords,
+  TrendingUp,
   Trophy,
   Users,
 } from 'lucide-react'
@@ -47,6 +48,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'teams', label: 'Teams', hint: 'Rosters, lineups, on/off', icon: Shield, to: '/teams' },
       { id: 'matchups', label: 'Matchups', hint: 'Offender vs defender', icon: Swords, to: '/matchups' },
       { id: 'rankings', label: 'Rankings', hint: 'Transparent lenses', icon: ListOrdered, to: '/rankings' },
+      { id: 'trends', label: 'Trends', hint: 'Who is rising and falling', icon: TrendingUp, to: '/trends' },
     ],
   },
   {
@@ -66,6 +68,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'recap', label: 'Recap', hint: 'Final rosters and profile', icon: Trophy, to: '#/recap', fantasy: true },
       { id: 'season', label: 'My league', hint: 'Matchups, power, free agents, results', icon: Users, to: '#/season', fantasy: true, afterDraft: true },
       { id: 'performers', label: 'Performers', hint: 'Who carried your team', icon: BarChart3, to: '#/performers', fantasy: true, afterDraft: true },
+      { id: 'fantasy-trends', label: 'Trends', hint: 'Fantasy OVR over the season', icon: TrendingUp, to: '#/trends', fantasy: true, afterDraft: true },
       { id: 'setup', label: 'Setup', hint: 'Sessions, league, imports', icon: Settings, to: '#/setup', fantasy: true },
     ],
   },

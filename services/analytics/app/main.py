@@ -29,6 +29,7 @@ from app.api.routers import (
     scouting,
     shots,
     teams,
+    trends,
 )
 from app.config import Settings, get_settings
 from app.data.db import Database
@@ -106,7 +107,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.db = Database(layout)
     app.state.state_db = open_state_db(layout)
     app.state.ingestion = IngestionManager(settings, on_complete=_make_on_complete(app, settings))
-    routers = [meta, players, league, shots, matchups, teams, rankings, ratings, games, events, evidence]
+    routers = [meta, players, league, shots, matchups, teams, rankings, ratings, trends, games, events, evidence]
     if settings.public_read_only:
         # Public hosts serve statistics and evidence listings only. Scouting (shortlists, reports,
         # custom roles), jobs and ingestion mutate state or trigger work and stay local until the

@@ -1,7 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
-import { RatingsSection } from './MethodsSections'
+import { RatingsSection, TrendsSection } from './MethodsSections'
+import { SECTIONS } from './sections'
 
 vi.mock('@/hooks/useApi', () => ({
   useLenses: () => ({
@@ -34,5 +35,19 @@ describe('RatingsSection', () => {
     expect(within(table).getByText('Pink Diamond')).toBeInTheDocument()
     expect(within(table).getByText('95–99')).toBeInTheDocument()
     expect(within(table).getByText('under 50')).toBeInTheDocument()
+  })
+})
+
+describe('TrendsSection', () => {
+  it('documents how trends are rebuilt, the plus/minus stand-in, windows and positions', () => {
+    render(<MemoryRouter><TrendsSection /></MemoryRouter>)
+    expect(document.getElementById('trends')).not.toBeNull()
+    expect(SECTIONS.map((s) => s.id)).toContain('trends')
+    expect(screen.getByText(/Trend OVR — uses plus\/minus in place of net rating/)).toBeInTheDocument()
+    expect(screen.getByText(/plus\/minus per minute/)).toBeInTheDocument()
+    expect(screen.getByText(/Last 7 days, Last 30 days, Season/)).toBeInTheDocument()
+    expect(screen.getByText(/G, F and C/)).toBeInTheDocument()
+    expect(screen.getByText(/PG, SG, SF, PF and C/)).toBeInTheDocument()
+    expect(screen.getByText(/Early-season moves partly reflect more players reaching 10 games/)).toBeInTheDocument()
   })
 })

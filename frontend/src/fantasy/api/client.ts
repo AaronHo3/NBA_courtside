@@ -12,6 +12,7 @@ import type {
   FastRecommendRequest,
   FreeAgentsResponse,
   GameLogsView,
+  TrendsResponse,
   ActualsScope,
   HealthView,
   ImportApplyResponse,
@@ -125,6 +126,8 @@ export interface ApiClient {
   seasonMatchup(id: string, period: number, teamA: string, teamB: string): Promise<MatchupResponse>
   seasonFreeAgents(id: string, opts?: { limit?: number; position?: string | null; q?: string | null; actuals?: ActualsScope }): Promise<FreeAgentsResponse>
   gameLogs(id: string): Promise<GameLogsView>
+  /** Fantasy OVR per game date (first date = preseason), rebuilt from the stored game logs. */
+  seasonTrends(id: string): Promise<TrendsResponse>
   refreshGameLogs(id: string): Promise<GameLogsView>
   seasonResults(id: string, period: number): Promise<WeekResultsResponse>
   seasonPredictions(id: string): Promise<PredictionsResponse>
@@ -211,6 +214,7 @@ export function createApiClient(fetchImpl: FetchLike = (i, o) => fetch(i, o), ba
     seasonFreeAgents: (id, opts = {}) =>
       request('GET', `/sessions/${encodeURIComponent(id)}/season/free-agents${qs({ limit: opts.limit, position: opts.position, q: opts.q, actuals: opts.actuals })}`),
     gameLogs: (id) => request('GET', `/sessions/${encodeURIComponent(id)}/season/game-logs`),
+    seasonTrends: (id) => request('GET', `/sessions/${encodeURIComponent(id)}/season/trends`),
     refreshGameLogs: (id) => request('POST', `/sessions/${encodeURIComponent(id)}/season/game-logs/refresh`),
     seasonResults: (id, period) => request('GET', `/sessions/${encodeURIComponent(id)}/season/results${qs({ period })}`),
     seasonPredictions: (id) => request('GET', `/sessions/${encodeURIComponent(id)}/season/predictions`),

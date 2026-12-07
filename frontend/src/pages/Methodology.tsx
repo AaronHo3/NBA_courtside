@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { CoverageMatrix } from './methodology/CoverageMatrix'
 import { DataStatus } from './methodology/DataStatus'
 import { MetricCatalog } from './methodology/MetricCatalog'
-import { MatchupsSection, MissingDataSection, RankingsSection, RatingsSection, ShootingSection, ThresholdsSection, UncertaintySection } from './methodology/MethodsSections'
+import { MatchupsSection, MissingDataSection, RankingsSection, RatingsSection, ShootingSection, TrendsSection, ThresholdsSection, UncertaintySection } from './methodology/MethodsSections'
 import { DemoSection, LimitationsSection, MeasurementsSection } from './methodology/ProvenanceSections'
 import { SectionNav } from './methodology/SectionNav'
 import { SourcesTable } from './methodology/SourcesTable'
@@ -36,6 +36,7 @@ export default function Methodology() {
           <MatchupsSection />
           <RankingsSection />
           <RatingsSection />
+          <TrendsSection />
           <MeasurementsSection />
           <DemoSection />
           <VideoCoverageSection />

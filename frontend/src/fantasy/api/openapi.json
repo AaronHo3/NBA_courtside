@@ -1386,6 +1386,46 @@
     }
    }
   },
+  "/api/sessions/{session_id}/season/trends": {
+   "get": {
+    "summary": "Season Trends",
+    "description": "Fantasy OVR per game date, rebuilt from the stored game logs (never fetches).",
+    "operationId": "season_trends_api_sessions__session_id__season_trends_get",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TrendsResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/sessions/{session_id}/season/game-logs/refresh": {
    "post": {
     "summary": "Season Game Logs Refresh",
@@ -7769,6 +7809,136 @@
      "to_manager_id"
     ],
     "title": "TradedPick"
+   },
+   "TrendPointView": {
+    "properties": {
+     "date": {
+      "type": "string",
+      "format": "date",
+      "title": "Date"
+     },
+     "ovr": {
+      "type": "integer",
+      "title": "Ovr"
+     }
+    },
+    "type": "object",
+    "required": [
+     "date",
+     "ovr"
+    ],
+    "title": "TrendPointView"
+   },
+   "TrendSeriesView": {
+    "properties": {
+     "player_id": {
+      "type": "string",
+      "title": "Player Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "team": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Team"
+     },
+     "positions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Positions"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/TrendPointView"
+      },
+      "type": "array",
+      "title": "Points"
+     }
+    },
+    "type": "object",
+    "required": [
+     "player_id",
+     "name",
+     "team",
+     "positions",
+     "points"
+    ],
+    "title": "TrendSeriesView"
+   },
+   "TrendsResponse": {
+    "properties": {
+     "dates": {
+      "items": {
+       "type": "string",
+       "format": "date"
+      },
+      "type": "array",
+      "title": "Dates"
+     },
+     "series": {
+      "items": {
+       "$ref": "#/components/schemas/TrendSeriesView"
+      },
+      "type": "array",
+      "title": "Series"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "fetched_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fetched At"
+     },
+     "is_demo": {
+      "type": "boolean",
+      "title": "Is Demo"
+     },
+     "overrides": {
+      "type": "integer",
+      "title": "Overrides"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "dates",
+     "series",
+     "source",
+     "fetched_at",
+     "is_demo",
+     "overrides",
+     "reason"
+    ],
+    "title": "TrendsResponse",
+    "description": "Fantasy OVR per game date, rebuilt from stored game logs (first date = preseason)."
    },
    "UnknownPlayerView": {
     "properties": {

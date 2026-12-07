@@ -1164,3 +1164,256 @@ button.gx-ticker-link:focus-visible {
   border-style: dashed;
   color: var(--gx-tier-unrated-ink);
 }
+
+/* ---------------------------------------------------------------------------------------------
+   OVR trends (gx-trend*): TrendsBoard and TrendChart. Line colours avoid teal/coral, which are
+   reserved for signed change (DEC-32), and follow the theme through the tier tokens.
+   --------------------------------------------------------------------------------------------- */
+
+.gx-trends {
+  display: grid;
+  gap: 16px;
+}
+
+.gx-trend-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gx-trend-note {
+  color: var(--c-ink-3);
+  font-size: 12px;
+}
+
+.gx-trend-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.gx-trend-movers,
+.gx-trend-figure {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-surface);
+}
+
+.gx-trend-head {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-ink-2);
+}
+
+.gx-trend-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gx-trend-item {
+  display: grid;
+  grid-template-columns: auto 3.2em minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.gx-trend-none,
+.gx-trend-empty {
+  margin: 0;
+  color: var(--c-ink-3);
+  font-size: 13px;
+}
+
+.gx-trend-delta {
+  font-weight: 700;
+  text-align: right;
+}
+
+.gx-trend-delta.gx-lead {
+  color: var(--c-pos);
+}
+
+.gx-trend-delta.gx-trail {
+  color: var(--c-neg);
+}
+
+.gx-trend-name {
+  all: unset;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--c-ink);
+  font-weight: 600;
+}
+
+button.gx-trend-name {
+  cursor: pointer;
+}
+
+button.gx-trend-name:hover {
+  text-decoration: underline;
+}
+
+.gx-trend-pos,
+.gx-trend-rank,
+.gx-trend-team {
+  color: var(--c-ink-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.gx-trend-pick,
+.gx-trend-remove,
+.gx-trend-sort,
+.gx-trend-more {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.gx-trend-pick {
+  color: var(--c-ink-3);
+  padding: 0 2px;
+}
+
+.gx-trend-pick[aria-pressed='true'] {
+  color: var(--c-accent);
+}
+
+.gx-trend-pick:focus-visible,
+.gx-trend-name:focus-visible,
+.gx-trend-remove:focus-visible,
+.gx-trend-sort:focus-visible,
+.gx-trend-more:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.gx-trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.gx-trend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 999px;
+  color: var(--c-ink);
+}
+
+.gx-trend-swatch {
+  width: 10px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  color: var(--gx-trend-colour, var(--c-ink-2));
+}
+
+.gx-trend-remove {
+  color: var(--c-ink-3);
+  padding: 0 2px;
+}
+
+.gx-trend-hint {
+  color: var(--c-ink-3);
+}
+
+.gx-trend-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gx-trend-grid line {
+  stroke: var(--c-line);
+  stroke-width: 1;
+}
+
+.gx-trend-grid text {
+  fill: var(--c-ink-3);
+  font-size: 10px;
+}
+
+.gx-trend-context {
+  fill: none;
+  stroke: var(--c-ink-4);
+  stroke-width: 1;
+  opacity: 0.35;
+}
+
+.gx-trend-line {
+  fill: none;
+  stroke: var(--gx-trend-colour);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.gx-trend-dot {
+  fill: var(--gx-trend-colour);
+}
+
+.gx-trend-c0 { --gx-trend-colour: var(--c-accent); }
+.gx-trend-c1 { --gx-trend-colour: var(--gx-tier-sapphire-a); }
+.gx-trend-c2 { --gx-trend-colour: var(--gx-tier-amethyst-a); }
+.gx-trend-c3 { --gx-trend-colour: var(--gx-tier-gold-a); }
+.gx-trend-c4 { --gx-trend-colour: var(--gx-tier-pink-diamond-a); }
+.gx-trend-c5 { --gx-trend-colour: var(--gx-tier-diamond-a); }
+
+.gx-trend-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.gx-trend-table th,
+.gx-trend-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--c-line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.gx-trend-table th {
+  color: var(--c-ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.gx-trend-sort {
+  text-transform: inherit;
+}
+
+.gx-trend-new {
+  color: var(--c-ink-3);
+  font-style: italic;
+}
+
+.gx-trend-more {
+  justify-self: start;
+  padding: 5px 12px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 8px;
+  color: var(--c-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}

@@ -14,6 +14,7 @@ import { FocusSummary } from './player/FocusSummary'
 import { groupTimeline, perGameStats, playedSeasons, resolveFocusSeason, seasonRows, teamOrder } from './player/helpers'
 import { MatchupSummary } from './player/MatchupSummary'
 import { MeasurementsPanel } from './player/MeasurementsPanel'
+import { OvrTrendPanel } from './player/OvrTrendPanel'
 import { PercentilesPanel } from './player/PercentilesPanel'
 import { ProfileHero } from './player/ProfileHero'
 import { FantasyPanel } from './player/FantasyPanel'
@@ -110,6 +111,7 @@ export default function PlayerProfile() {
         />
         {tab === 'performance' && (
           <div key="performance" className="rise-in flex flex-col gap-4">
+            <OvrTrendPanel playerId={playerId} season={focusSeason} />
             <CareerTimeline seasons={timeline} teams={teams} focusSeason={focusSeason} onFocus={setFocus} />
             <TrendGrid rows={perSeason} focusSeason={focusSeason} onFocus={setFocus} />
             <SeasonTable rows={profile.seasons} focusSeason={focusSeason} />

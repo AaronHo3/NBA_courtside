@@ -5,6 +5,7 @@ import { browserStorage, SESSION_KEY } from './lib/storage'
 import { DraftScreen } from './screens/DraftScreen'
 import { HealthScreen } from './screens/HealthScreen'
 import { PerformersScreen } from './screens/PerformersScreen'
+import { TrendsScreen } from './screens/TrendsScreen'
 import { RecapScreen } from './screens/RecapScreen'
 import { SeasonScreen } from './screens/SeasonScreen'
 import { SetupScreen } from './screens/SetupScreen'
@@ -46,6 +47,9 @@ export default function App() {
       break
     case 'performers':
       screen = <PerformersScreen />
+      break
+    case 'trends':
+      screen = <TrendsScreen />
       break
     default:
       screen = isComplete ? <RecapScreen /> : <DraftScreen />

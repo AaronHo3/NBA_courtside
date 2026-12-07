@@ -31,7 +31,9 @@ from app.season.power import matchup_odds, power_rankings
 from app.season.rates import DEFAULT_RATES, RateAdjustment, blend_rates
 from app.season.results import week_results
 from app.season.sync import SyncPlan, plan_sync
-from app.season.weeks import calendar_matches_espn, current_period, first_scoring_period_id, period_window
+from app.season.trends import _CACHE as _TRENDS_CACHE
+from app.season.trends import cached_fantasy_trend
+from app.season.weeks import calendar_matches_espn, current_period, first_scoring_period_id, period_window, season_start
 from app.sources.base import FetchError, SchemaError
 from app.sources.espn_league import EspnLeague, LeagueAccessError, parse_boxscore, parse_league, settings_diff
 
@@ -890,6 +892,62 @@ def game_logs_meta(ctx: AppContext, session_id: str) -> S.GameLogsView:
     if meta is None:
         return S.GameLogsView(season=season, fetched_at=None, rows=0, max_game_date=None)
     return S.GameLogsView(season=season, fetched_at=meta.fetched_at, rows=meta.rows, max_game_date=meta.max_game_date)
+
+
+# --- trends --------------------------------------------------------------------------------------
+
+NO_TREND_LOGS = "no game logs stored yet"
+
+
+def trends_cache_clear() -> None:
+    _TRENDS_CACHE.clear()
+
+
+def _trend_inputs(ctx: AppContext, state: DraftState, snap):
+    """(snapshot to compute on, logs, logs key, fetched_at). A demo snapshot gets synthetic logs
+    generated in memory and never reads the stored (real) logs."""
+    season = state.league.season
+    if snap.is_demo:
+        from app.demo.game_logs import generate_demo_game_logs, link_demo_ids
+
+        try:
+            start = season_start(season)
+        except ValueError:
+            return snap, None, None, None
+        end = gl.today_for_games() - timedelta(days=1)
+        logs = generate_demo_game_logs(snap, start, end)
+        return link_demo_ids(snap), logs, f"demo:{end.isoformat()}", None
+    logs, meta = gl.load_game_logs(ctx.settings.data_dir, season)
+    key = meta.fetched_at if meta else None
+    return snap, logs, key, key
+
+
+def trends(ctx: AppContext, session_id: str) -> S.TrendsResponse:
+    """Fantasy OVR per game date for this session's league (reads stored logs only; never fetches)."""
+    meta, state = _session(ctx, session_id)
+    snap = _snapshot(ctx, meta)
+    strategy = state.strategy
+    base, logs, key, fetched_at = _trend_inputs(ctx, state, snap)
+    overrides = dict(strategy.minutes_overrides)
+    dates, series = cached_fantasy_trend(base, state.league, logs, key, overrides, bool(strategy.in_season_minutes))
+    return S.TrendsResponse(
+        dates=dates,
+        series=[
+            S.TrendSeriesView(
+                player_id=t.player_id,
+                name=t.name,
+                team=t.team,
+                positions=list(t.positions),
+                points=[S.TrendPointView(date=d, ovr=o) for d, o in t.points],
+            )
+            for t in series
+        ],
+        source="demo" if snap.is_demo else "derived:fantasy-ovr-trend",
+        fetched_at=fetched_at,
+        is_demo=bool(snap.is_demo),
+        overrides=len(overrides),
+        reason=None if series else NO_TREND_LOGS,
+    )
 
 
 def refresh_game_logs(ctx: AppContext, session_id: str) -> S.GameLogsView:

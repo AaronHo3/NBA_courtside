@@ -3,14 +3,14 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { onLocationChange } from './hashQuery'
 
-export type Route = 'setup' | 'draft' | 'health' | 'recap' | 'season' | 'performers'
+export type Route = 'setup' | 'draft' | 'health' | 'recap' | 'season' | 'performers' | 'trends'
 
 export interface Location {
   route: Route
   sessionId: string | null
 }
 
-const ROUTES: Route[] = ['setup', 'draft', 'health', 'recap', 'season', 'performers']
+const ROUTES: Route[] = ['setup', 'draft', 'health', 'recap', 'season', 'performers', 'trends']
 
 export function parseLocation(search: string, hash: string): Location {
   const sessionId = new URLSearchParams(search).get('session')

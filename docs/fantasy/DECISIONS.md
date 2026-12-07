@@ -480,3 +480,27 @@ Teams, Matchups and Shooting use the shared game components. Plan:
 - Rankings keeps its sortable table with an OVR tier column rather than becoming the 4-column
   `Leaderboard`: the table carries every lens component, a contribution panel per row and CSV
   export, which the leaderboard cannot. No movement arrows (no previous ranking is stored).
+
+## DEC-42 — 2026-12-07 — OVR trends (NBA OVR and Fantasy OVR over a season)
+Both ratings now have a season history for watching (not for decisions): Movers, a chart over time
+and a full table with rank overall and at a position. Spec:
+`docs/superpowers/specs/2026-12-07-ovr-trends-design.md`; plan:
+`docs/superpowers/plans/2026-12-07-ovr-trends.md`. Rulings:
+- History is rebuilt, not stored: every point is recomputed from the stored game logs cut at that
+  date (approach B). A late refresh back-fills every day; changed settings recompute all history.
+- NBA trend (`app/analytics/rating_trend.py`, `GET /api/trends/nba?season=`) is the NBA OVR rule with
+  net rating replaced by plus/minus per minute, which game logs carry. It is labelled "Trend OVR —
+  uses plus/minus in place of net rating" and can differ by a few points from card NBA OVR. Positions
+  are the listed G/F/C (a G-F counts in both). Scoring is vectorised (`composite_scores`, tested equal
+  to `compute_composite`) so a full season builds in about a second.
+- Fantasy trend (`app/season/trends.py`, `GET /api/sessions/{id}/season/trends`) runs the same
+  pipeline as the cards (minutes overrides and blend, then the DEC-37 rate blend) per date; the
+  latest point equals the card and the first point is preseason (no overrides), equal to "since
+  preseason". Positions are ESPN eligibility PG/SG/SF/PF/C.
+- The demo league's trend uses synthetic game logs generated in memory (`app/demo/game_logs.py`),
+  never the stored real logs. They feed only the Trends endpoint, so demo cards elsewhere still show
+  preseason values.
+- The shared board, chart and trend logic live in `src/components/game` (`TrendsBoard`,
+  `TrendChart`, `trends.ts`) so the copilot imports only shared game modules (DEC-31). Research
+  mounts it at `/trends` and in a profile panel; fantasy at `#/trends`.
+- 2026-27 NBA data was loaded with the existing ingestion CLI (server-side).

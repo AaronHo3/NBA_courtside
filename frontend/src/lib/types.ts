@@ -839,3 +839,26 @@ export interface NbaRatingMeta {
   population_size: number
   method: string
 }
+
+/** GET /api/analytics/trends/nba: NBA OVR trend per game date (plus/minus stands in for net rating). */
+export interface NbaTrendRow {
+  player_id: number
+  name: string
+  team: string | null
+  positions: string[] // G, F, C
+  points: Array<{ date: string; ovr: number }>
+  source: string
+  fetched_at: string | null
+}
+
+export interface NbaTrendMeta {
+  season: string | null
+  seasons: string[]
+  season_type: string
+  dates: string[]
+  latest_date: string | null
+  label: string
+  min_gp: number
+  min_minutes: number
+  reason: string | null
+}

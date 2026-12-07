@@ -20,10 +20,14 @@ describe('nav', () => {
   })
   it('has one fantasy league item; the season tabs are its sub-items', () => {
     const fantasy = NAV_GROUPS.find((g) => g.id === 'fantasy')!
-    expect(fantasy.items.map((i) => i.id)).toEqual(['draft', 'recap', 'season', 'performers', 'setup'])
+    expect(fantasy.items.map((i) => i.id)).toEqual(['draft', 'recap', 'season', 'performers', 'fantasy-trends', 'setup'])
     expect(navItemById('season')).toMatchObject({ label: 'My league', to: '#/season' })
     expect(navItemById('league-matchups')).toBeUndefined()
     expect(SEASON_TABS.map((t) => t.id)).toEqual(['matchups', 'today', 'power', 'players', 'free-agents', 'compare', 'schedule', 'punt', 'results', 'predictions'])
+  })
+  it('the two Trends pages light their own item', () => {
+    expect(activeNavId('/fantasy', '#/trends')).toBe('fantasy-trends')
+    expect(activeNavId('/trends', '')).toBe('trends')
   })
   it('names fantasy crumbs from the hash', () => {
     expect(fantasyCrumbs('#/season?tab=free-agents')).toEqual(['My league', 'Free agents'])
