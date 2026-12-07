@@ -35,8 +35,13 @@ describe('SystemRows', () => {
   })
 
   it('tone is never colour alone', () => {
-    render(<SystemRows rows={[{ key: 'a', label: 'Backend', value: 'ok', tone: 'good' }, { key: 'b', label: 'Worker', value: 'down', tone: 'bad' }]} />)
+    render(<SystemRows rows={[{ key: 'a', label: 'Backend', value: 'running', tone: 'good' }, { key: 'b', label: 'Worker', value: 'down', tone: 'bad' }]} />)
     expect(screen.getByText('(ok)')).toBeInTheDocument()
     expect(screen.getByText('(error)')).toBeInTheDocument()
+  })
+  it('tone suffix is not repeated when the value already says it', () => {
+    render(<SystemRows rows={[{ key: 'a', label: 'Backend', value: 'ok', tone: 'good' }]} />)
+    expect(screen.queryByText('(ok)')).toBeNull()
+    expect(screen.getByText('ok')).toBeInTheDocument()
   })
 })

@@ -22,7 +22,7 @@ describe('HealthScreen', () => {
     const nav = await screen.findByRole('navigation', { name: 'On this page' })
     expect(within(nav).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['#status', '#snapshots', '#data-health'])
     expect(screen.getByText('Backend')).toBeInTheDocument()
-    expect(screen.getByText('(ok)')).toBeInTheDocument()
+    expect(screen.getByText('ok')).toBeInTheDocument()
     expect(screen.getByText('Sessions')).toBeInTheDocument()
   })
 

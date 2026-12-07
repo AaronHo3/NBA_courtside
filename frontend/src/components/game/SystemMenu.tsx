@@ -72,7 +72,7 @@ export function SystemRows({ rows }: { rows: ReadonlyArray<SystemRow> }): JSX.El
           <dt className="gx-sys-key">{r.label}</dt>
           <dd className={`gx-sys-value${r.tone ? ` gx-sys-value--${r.tone}` : ''}`}>
             <span className="gx-digits">{r.value}</span>
-            {r.tone ? <span className="gx-sys-tone"> ({TONE_TEXT[r.tone]})</span> : null}
+            {r.tone && String(r.value).toLowerCase() !== TONE_TEXT[r.tone] ? <span className="gx-sys-tone"> ({TONE_TEXT[r.tone]})</span> : null}
             {r.detail ? <span className="gx-sys-detail">{r.detail}</span> : null}
           </dd>
         </div>

@@ -1719,4 +1719,8 @@ button.gx-trend-name:hover {
     overflow: visible;
     padding: 0;
   }
+
+  .gx-sys-link {
+    white-space: normal;
+  }
 }
