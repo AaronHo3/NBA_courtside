@@ -7,9 +7,22 @@ test.describe('event-linked evidence', () => {
     const season = status.data.default_season as string
     await page.goto(`/games?season=${encodeURIComponent(season)}`)
     await expect(page.getByRole('heading', { name: 'Games', exact: true })).toBeVisible()
+    await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'List' }).click()
     const rows = page.locator('tbody tr[data-index]')
     await expect(rows.first()).toBeVisible()
     await rows.first().click()
+    await expect(page).toHaveURL(/\/games\/[0-9A-Z]\d{9}/)
+    await expect(page.getByText('Play-by-play events')).toBeVisible()
+  })
+
+  test('games list shows scoreboard tiles', async ({ page }) => {
+    const status = await (await page.request.get('/api/analytics/meta/status')).json()
+    const season = status.data.default_season as string
+    await page.goto(`/games?season=${encodeURIComponent(season)}`)
+    await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'Cards' }).click()
+    const tile = page.getByRole('list', { name: 'Games' }).getByRole('button').first()
+    await expect(tile).toBeVisible()
+    await tile.click()
     await expect(page).toHaveURL(/\/games\/[0-9A-Z]\d{9}/)
     await expect(page.getByText('Play-by-play events')).toBeVisible()
   })
