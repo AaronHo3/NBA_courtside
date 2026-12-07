@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { FilmFrame, type HudMode, ReplayHud } from '@/components/game/FilmRoom'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Badge, Button, EmptyState, ErrorState, Loading, Panel, Refetching, Segmented } from '@/components/ui'
 import { useCapabilities } from '@/hooks/useApi'
@@ -55,6 +56,9 @@ export default function EvidenceAsset() {
   const d = detail.data?.data
   const state = useMemo(() => (d ? assetState(d.asset, d.derivatives, d.permissions, caps.data?.data ?? null, d.job) : null), [d, caps.data])
   const durationMs = duration ?? d?.asset.duration_ms ?? 0
+  // The HUD names the class of the segment under the playhead (rejected segments don't count).
+  const atPlayhead = (segments.data?.data ?? []).find((s) => s.review_status !== 'rejected' && s.media_start_ms <= timeMs && timeMs < s.media_end_ms)
+  const hudMode: HudMode = (atPlayhead?.classification as HudMode | undefined) ?? null
   const windowMs: [number, number] | null = inMs >= 0 && outMs > inMs ? [inMs, outMs] : null
   const selectedSegment = segments.data?.data.find((s) => s.segment_id === seg) ?? null
   const selectedAnnotation = annotations.data?.data.find((a) => a.annotation_id === ann) ?? null
@@ -99,18 +103,21 @@ export default function EvidenceAsset() {
       />
       <div className="grid gap-4 xl:grid-cols-[3fr_2fr]">
         <div className="flex flex-col gap-3">
-          {state.canPlay ? (
-            <VideoPlayer src={`/api/analytics/media/${assetId}/playback`} seekToMs={seekTo} onTime={(ms) => setTimeMs(ms)} onDuration={setDuration} />
-          ) : (
-            <div className="flex aspect-video items-center justify-center rounded-[var(--radius-control)] bg-raised text-sm text-ink-2">No in-app playback for this state.</div>
-          )}
+          <FilmFrame title="Film room">
+            {state.canPlay ? (
+              <VideoPlayer src={`/api/analytics/media/${assetId}/playback`} seekToMs={seekTo} onTime={(ms) => setTimeMs(ms)} onDuration={setDuration} />
+            ) : (
+              <div className="flex aspect-video items-center justify-center rounded-[var(--radius-control)] bg-raised text-sm text-ink-2">No in-app playback for this state.</div>
+            )}
+            <ReplayHud time={fmtMs(timeMs)} total={fmtMs(durationMs)} mode={hudMode} />
+            <Timeline
+              durationMs={durationMs} timeMs={timeMs} windowMs={windowMs}
+              segments={segments.data?.data ?? []} anchors={anchors.data?.data ?? []} annotations={annotations.data?.data ?? []}
+              selectedSegment={seg || null} selectedAnnotation={ann || null}
+              onSeek={seek} onSelectSegment={(id) => setSeg(id)} onSelectAnnotation={(id) => setAnn(id)}
+            />
+          </FilmFrame>
           <AssetStateCard state={state} busy={busy} onRetry={() => m.retryProbe.mutate()} />
-          <Timeline
-            durationMs={durationMs} timeMs={timeMs} windowMs={windowMs}
-            segments={segments.data?.data ?? []} anchors={anchors.data?.data ?? []} annotations={annotations.data?.data ?? []}
-            selectedSegment={seg || null} selectedAnnotation={ann || null}
-            onSeek={seek} onSelectSegment={(id) => setSeg(id)} onSelectAnnotation={(id) => setAnn(id)}
-          />
           <p className="text-xs text-ink-3">Shortcuts: space play/pause · ← → ±1 s (shift ±5 s) · [ set window start · ] set window end{windowMs ? ` · window ${fmtMs(windowMs[0])}–${fmtMs(windowMs[1])}` : ''}{windowMs && <Button size="sm" variant="ghost" className="ml-2" onClick={() => writeParams({ in: null, out: null })}>clear</Button>}</p>
           {m.retryProbe.error ? <p className="text-xs text-critical" role="alert">{m.retryProbe.error.message}</p> : null}
         </div>

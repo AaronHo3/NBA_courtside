@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { FilmFrame } from '@/components/game/FilmRoom'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Badge, Button, Input, Panel, Refetching, Select, Toolbar } from '@/components/ui'
 import { EvidenceList } from '@/components/evidence/EvidenceList'
@@ -60,9 +61,11 @@ export default function EvidenceLibrary() {
                 />
               )}
               {m.upload.error ? <p className="text-xs text-critical" role="alert">{m.upload.error.message}</p> : null}
-              <Refetching loading={media.isFetching} error={localOnly ? undefined : media.error} retry={() => { void media.refetch() }}>
-                <AssetTable assets={media.data?.data ?? []} onOpen={(a) => nav(`/evidence/${a.asset_id}`)} />
-              </Refetching>
+              <FilmFrame title="Footage">
+                <Refetching loading={media.isFetching} error={localOnly ? undefined : media.error} retry={() => { void media.refetch() }}>
+                  <AssetTable assets={media.data?.data ?? []} onOpen={(a) => nav(`/evidence/${a.asset_id}`)} />
+                </Refetching>
+              </FilmFrame>
             </div>
           )}
         </Panel>
