@@ -295,3 +295,8 @@ Real data: `make refresh && make build-snapshot`. Ports 8000/5173 may be busy on
   selected player's card, Teams opens with the roster as a hand, Matchups faces the two players,
   and Shooting shows the shooter's card. `e2e/game-look.spec.ts` guards the profile card, the
   rankings tier and Compare at 390px.
+- 2026-12-07: OVR trends (DEC-42). NBA OVR and Fantasy OVR rebuilt per game date from stored game
+  logs, shown as Movers (7 days, 30 days, season), a chart and a table with rank overall and at a
+  position, on a research Trends page (season picker), a player-profile panel and a fantasy Trends
+  screen. 2026-27 NBA data loaded. e2e: `game-look.spec.ts` (research Trends) and
+  `fantasy/trends.spec.ts` (demo league).

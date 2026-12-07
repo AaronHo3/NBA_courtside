@@ -3,6 +3,7 @@ import { TIER_NAMES, tierFor, type TierName } from '@/components/game/tiers'
 import { useLenses, useNbaRatings } from '@/hooks/useApi'
 import { FANTASY_RATING_HELP } from '@/lib/fantasyBridge'
 import { nbaRatingHelp } from '@/lib/nbaRating'
+import { EARLY_SEASON_NOTE, NBA_TREND_LABEL } from '@/lib/nbaTrends'
 import { Code, Dl, Formula, P, Section, Ul } from './Prose'
 
 export function ThresholdsSection() {
@@ -149,6 +150,33 @@ export function RatingsSection() {
       <P>Shown on fantasy pages, and on a player profile as a toggle when a fantasy session knows the player.</P>
       <h3 className="mt-3 text-sm font-semibold text-ink">Tiers (both ratings)</h3>
       <TierTable />
+    </Section>
+  )
+}
+
+export function TrendsSection() {
+  return (
+    <Section id="trends" question="How are the OVR trends built?" method="Every point is recomputed from the stored game logs, cut at that date. Nothing is snapshotted.">
+      <P>The Trends pages show how each player's rating moved over a season. A point exists for every date with at least one game; the rating on a date uses only games played on or before it.</P>
+      <h3 className="text-sm font-semibold text-ink">NBA OVR trend</h3>
+      <P>{NBA_TREND_LABEL}.</P>
+      <Ul items={[
+        <>The NBA OVR rule rebuilt from game logs: Balanced-lens components, per-game rates, percentile per component, eligibility at 10 games and 100 minutes as of the date, linear 40–99.</>,
+        <>Game logs carry no net rating, so the trend uses plus/minus per minute (summed plus/minus ÷ summed minutes) in its place, with the same weight. The trend can differ by a few points from the NBA OVR on cards.</>,
+        <>{EARLY_SEASON_NOTE}</>,
+        <>Positions are the NBA listed position, grouped into G, F and C; a G-F counts in both.</>,
+      ]} />
+      <h3 className="mt-3 text-sm font-semibold text-ink">Fantasy OVR trend</h3>
+      <Ul items={[
+        <>The same calculation as the fantasy cards, run with the game logs cut at each date, so the latest point equals the card. The first point is preseason, so the season change equals the cards' "since preseason" line.</>,
+        <>History follows today's league settings and minutes overrides; changing them recomputes the whole season.</>,
+        <>Positions are ESPN eligibility, PG, SG, SF, PF and C; a player counts at each position he is eligible for.</>,
+      ]} />
+      <h3 className="mt-3 text-sm font-semibold text-ink">Windows and ranks</h3>
+      <Ul items={[
+        <>Windows: Last 7 days, Last 30 days, Season, counted back from the latest game date in the data. A change is the latest value minus the value on or before the window start; a player with no value by then reads "new" and is left out of the movers.</>,
+        <>Rank is among players with a value on the latest date, overall and at a position ("4th of 62 F"); ties share the better rank.</>,
+      ]} />
     </Section>
   )
 }

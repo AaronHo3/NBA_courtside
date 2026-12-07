@@ -39,3 +39,18 @@ test.describe('game look on the NBA research pages', () => {
     expect(overflow).toBeLessThanOrEqual(0)
   })
 })
+
+test.describe('OVR trends', () => {
+  test('the Trends page shows movers, the chart and the table', async ({ page }) => {
+    await page.goto('/trends')
+    await expect(page.getByText('Trend OVR — uses plus/minus in place of net rating')).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Risers' })).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Fallers' })).toBeVisible()
+    await expect(page.locator('svg.gx-trend-chart path.gx-trend-line')).toHaveCount(1)
+    await expect(page.locator('table.gx-trend-table tbody tr').first()).toBeVisible()
+    await page.getByRole('group', { name: 'Position' }).getByRole('button', { name: 'C' }).click()
+    await expect(page.getByRole('columnheader', { name: 'Rank at C' })).toBeVisible()
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(overflow).toBeLessThanOrEqual(0)
+  })
+})
