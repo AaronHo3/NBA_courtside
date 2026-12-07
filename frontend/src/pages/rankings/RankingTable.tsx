@@ -3,16 +3,21 @@ import type { ColumnDef } from '@tanstack/react-table'
 import { DataTable } from '@/components/table/DataTable'
 import { Badge, Button, PlayerIdentity } from '@/components/ui'
 import { MetricLabel } from '@/components/ui/MetricLabel'
-import { useMetricIndex } from '@/hooks/useApi'
+import { TierBadge } from '@/components/game/TierBadge'
+import { useMetricIndex, useNbaRatings } from '@/hooks/useApi'
 import { formatMetric, formatNumber } from '@/lib/format'
 import type { RankingMeta, RankingRow } from '@/lib/types'
 import { useCompare } from '@/store/compare'
 import { formatNormalized, formatScore } from './model'
 import { Swatch } from './ComponentChips'
 
+const OVR_TITLE = 'NBA OVR: current regular season, Balanced lens (see Data & methods). It does not change with the season shown here.'
+
 /** Sortable table of eligible players with a per-row contribution breakdown panel on click. */
 export function RankingTable({ rows, meta, colors }: { rows: RankingRow[]; meta: RankingMeta; colors: Map<string, string> }) {
   const { get } = useMetricIndex()
+  const ratings = useNbaRatings()
+  const rating = ratings.get
   const compare = useCompare()
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const selected = rows.find((r) => r.player_id === selectedId) ?? null
@@ -28,6 +33,15 @@ export function RankingTable({ rows, meta, colors }: { rows: RankingRow[]; meta:
       id: 'rank', header: () => <span title="Rank"><span aria-hidden="true">#</span><span className="sr-only">Rank</span></span>,
       accessorFn: (r) => r.rank ?? Infinity, sortDescFirst: false,
       cell: (c) => <span className="tnum text-ink-3">{c.row.original.rank ?? '–'}</span>, meta: { numeric: true },
+    },
+    {
+      // Always the current season's NBA OVR, whatever season the ranking shows (see the header title). Unrated sorts last.
+      id: 'ovr', header: () => <span title={OVR_TITLE}>OVR</span>,
+      accessorFn: (r) => rating(r.player_id)?.ovr ?? undefined, sortUndefined: 'last', sortDescFirst: true,
+      cell: (c) => {
+        const r = rating(c.row.original.player_id)
+        return <TierBadge ovr={r?.ovr} reason={r ? r.reason : ratings.meta ? 'not in the current season' : null} />
+      },
     },
     { id: 'team', header: 'Team', accessorFn: (r) => r.team_abbreviation ?? '', cell: (c) => c.getValue<string>() || '–' },
     { id: 'pos', header: 'Pos', accessorFn: (r) => r.position ?? '', cell: (c) => c.getValue<string>() || '–' },
@@ -60,7 +74,7 @@ export function RankingTable({ rows, meta, colors }: { rows: RankingRow[]; meta:
         )
       },
     },
-  ], [meta, colors, counting, get, compare])
+  ], [meta, colors, counting, get, compare, rating, ratings.meta])
 
   return (
     <div className="flex flex-col gap-3">

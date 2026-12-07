@@ -1131,3 +1131,36 @@ button.gx-ticker-link:focus-visible {
     display: none;
   }
 }
+
+/* ── Tier badge: "92 Diamond" pill for tables. Tier colour is the outline only; text keeps the page ink. ── */
+.gx-tier {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 1px 7px;
+  border: 1px solid var(--gx-tier-unrated-a);
+  border-radius: 999px;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.gx-tier .gx-digits {
+  font-weight: 700;
+}
+
+.gx-tier--pink-diamond { border-color: var(--gx-tier-pink-diamond-a); }
+.gx-tier--diamond { border-color: var(--gx-tier-diamond-a); }
+.gx-tier--amethyst { border-color: var(--gx-tier-amethyst-a); }
+.gx-tier--ruby { border-color: var(--gx-tier-ruby-a); }
+.gx-tier--sapphire { border-color: var(--gx-tier-sapphire-a); }
+.gx-tier--emerald { border-color: var(--gx-tier-emerald-a); }
+.gx-tier--gold { border-color: var(--gx-tier-gold-a); }
+.gx-tier--silver { border-color: var(--gx-tier-silver-a); }
+.gx-tier--bronze { border-color: var(--gx-tier-bronze-a); }
+.gx-tier--unrated {
+  border-style: dashed;
+  color: var(--gx-tier-unrated-ink);
+}

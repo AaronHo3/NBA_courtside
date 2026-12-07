@@ -11,7 +11,7 @@ import { useSeasonStore } from '@/fantasy/store/seasonStore'
 import { browserStorage, SESSION_KEY } from '@/fantasy/lib/storage'
 
 export { fantasyHref, type FantasyRoute } from '@/fantasy/lib/router'
-export { fantasyCardProps } from '@/fantasy/lib/cardProps'
+export { fantasyCardProps, FANTASY_RATING_LABEL, FANTASY_RATING_HELP } from '@/fantasy/lib/cardProps'
 export { scoreboardForToday } from '@/fantasy/lib/scoreboardData'
 export { briefTickerItems } from '@/fantasy/lib/briefTicker'
 export { leagueCategoryStats } from '@/fantasy/lib/cardStats'

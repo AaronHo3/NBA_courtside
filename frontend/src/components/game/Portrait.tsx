@@ -16,12 +16,16 @@ interface PortraitProps {
   espnId: number | null | undefined
   team: string | null | undefined
   size?: number
+  /** A headshot URL to use instead of the ESPN one (e.g. the NBA CDN for research pages). */
+  src?: string | null
 }
 
 /** Player headshot with a team-colored initials fallback when there is no id or the image fails. */
-export function Portrait({ name, espnId, team, size = 48 }: PortraitProps) {
-  const [failed, setFailed] = useState(false)
-  const url = portraitUrl(espnId)
+export function Portrait({ name, espnId, team, size = 48, src }: PortraitProps) {
+  const url = src ?? portraitUrl(espnId)
+  // Keyed by URL so a card reused for another player retries its headshot.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const failed = failedUrl !== null && failedUrl === url
   const color = teamColor(team)
   const style = { width: size, height: size, borderColor: color.primary }
   if (!url || failed) {
@@ -31,5 +35,5 @@ export function Portrait({ name, espnId, team, size = 48 }: PortraitProps) {
       </span>
     )
   }
-  return <img className="portrait gx-portrait" src={url} alt={name} width={size} height={size} loading="lazy" style={style} onError={() => setFailed(true)} />
+  return <img className="portrait gx-portrait" src={url} alt={name} width={size} height={size} loading="lazy" style={style} onError={() => setFailedUrl(url)} />
 }

@@ -1,4 +1,4 @@
-import { ageFromBirthdate, draftText, fg3aRate, groupTimeline, ratio, rescaleRow, resolveFocusSeason, seasonLabelFromYear, seasonRows, teamOrder, wingspanRatio } from './helpers'
+import { ageFromBirthdate, draftText, fg3aRate, groupTimeline, ratio, rescaleRow, resolveFocusSeason, seasonLabelFromYear, perGameStats, seasonRows, teamOrder, wingspanRatio } from './helpers'
 import type { PlayerSeasonRow } from '@/lib/types'
 
 const row = { season: '2025-26', gp: 10, min: 240, pts: 200, reb: 50, ast: 30, fga: 150, fg3a: 60, ts_pct: 0.6, usg_pct: 25, net_rating: 3.2, is_aggregate: false }
@@ -94,5 +94,26 @@ describe('bio text', () => {
     expect(seasonLabelFromYear(null)).toBeNull()
     expect(draftText({ draft_year: null, draft_round: null, draft_number: null })).toBe('Undrafted')
     expect(draftText({ draft_year: 2016, draft_round: 2, draft_number: 22 })).toBe('Drafted 2016, round 2, pick 22')
+  })
+})
+
+describe('perGameStats', () => {
+  it('divides season totals by games, one decimal', () => {
+    const row = { gp: 10, pts: 314, reb: 51, ast: 63 } as unknown as PlayerSeasonRow
+    expect(perGameStats(row)).toEqual([
+      { label: 'PTS', value: '31.4' },
+      { label: 'REB', value: '5.1' },
+      { label: 'AST', value: '6.3' },
+    ])
+  })
+
+  it('is empty with no row or no games', () => {
+    expect(perGameStats(undefined)).toEqual([])
+    expect(perGameStats({ gp: 0, pts: 1 } as unknown as PlayerSeasonRow)).toEqual([])
+  })
+
+  it('skips a missing stat', () => {
+    const row = { gp: 10, pts: 314, reb: null, ast: 63 } as unknown as PlayerSeasonRow
+    expect(perGameStats(row).map((s) => s.label)).toEqual(['PTS', 'AST'])
   })
 })

@@ -162,6 +162,7 @@ export default function LeagueExplorer() {
           <Refetching loading={query.isFetching}>
             <ExplorerChart
               rows={rows}
+              season={season}
               getMetric={metrics.get}
               normalization={state.normalization}
               x={state.x}
@@ -180,6 +181,7 @@ export default function LeagueExplorer() {
             <div className="mt-3">
               <SelectionStrip
                 row={selectedRow}
+                hoverRow={hoverId ? rowById.get(hoverId) ?? null : null}
                 season={season}
                 getMetric={metrics.get}
                 normalization={state.normalization}

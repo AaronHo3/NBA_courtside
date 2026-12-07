@@ -25,6 +25,8 @@ export interface PlayerCardProps {
   name: string
   team: string | null | undefined
   espnId: number | null | undefined
+  /** Headshot URL used instead of the ESPN one (NBA research cards use the NBA CDN). */
+  portraitSrc?: string | null
   positions: string[]
   ovr: number | null | undefined
   /** e.g. "Fantasy OVR" */
@@ -81,7 +83,7 @@ function cardDescription(parts: ReadonlyArray<string | null | undefined | false>
 }
 
 export function PlayerCard(props: PlayerCardProps): JSX.Element {
-  const { name, team, espnId, positions, ovr, ratingLabel, ratingHelp, owner, stats = [], preseasonOvr, accent, tags = [], faded, demo, size = 'full', selected, onOpen } = props
+  const { name, team, espnId, portraitSrc, positions, ovr, ratingLabel, ratingHelp, owner, stats = [], preseasonOvr, accent, tags = [], faded, demo, size = 'full', selected, onOpen } = props
   const helpId = useId()
   const rated = hasRating(ovr)
   const tier = tierFor(ovr)
@@ -125,7 +127,7 @@ export function PlayerCard(props: PlayerCardProps): JSX.Element {
         <span className="gx-card-tier">{tierLabel}</span>
       </span>
       <span className="gx-card-face">
-        <Portrait name={name} espnId={espnId} team={team} size={PORTRAIT_SIZE[size]} />
+        <Portrait name={name} espnId={espnId} src={portraitSrc} team={team} size={PORTRAIT_SIZE[size]} />
       </span>
       <span className="gx-card-id">
         <span className="gx-card-name">{name}</span>

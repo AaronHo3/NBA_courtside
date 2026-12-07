@@ -121,3 +121,19 @@ export function draftText(bio: { draft_year: number | null; draft_round: number 
   if (bio.draft_number !== null) parts.push(`pick ${bio.draft_number}`)
   return parts.join(', ')
 }
+
+const CARD_STATS = [
+  ['PTS', 'pts'],
+  ['REB', 'reb'],
+  ['AST', 'ast'],
+] as const
+
+/** Per-game PTS/REB/AST for the profile card, from a season's totals; [] without a row or games. */
+export function perGameStats(row: PlayerSeasonRow | undefined): Array<{ label: string; value: string }> {
+  const gp = row?.gp
+  if (!row || !gp) return []
+  return CARD_STATS.flatMap(([label, key]) => {
+    const total = row[key]
+    return typeof total === 'number' ? [{ label, value: (total / gp).toFixed(1) }] : []
+  })
+}

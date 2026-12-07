@@ -4,7 +4,7 @@ import { useStatus } from '@/hooks/useApi'
 import { NORMALIZATION_LABEL } from '@/lib/format'
 import { Toolbar } from '@/components/ui/Toolbar'
 import type { Normalization } from '@/lib/types'
-import { activePreset, NONE, POSITION, PRESETS, type MetricGroup, type Preset } from './helpers'
+import { activePreset, NONE, POSITION, PRESETS, TIER, TIER_LABEL, type MetricGroup, type Preset } from './helpers'
 
 export type ChartPatch = { x?: string; y?: string; size?: string; color?: string; medians?: boolean }
 
@@ -75,7 +75,7 @@ export function ChartControls({ groups, normalization, x, y, size, color, median
           value={color}
           onChange={(v) => onChange({ color: v })}
           groups={groups}
-          extras={<><option value={NONE}>None</option><option value={POSITION}>Position (G / F / C)</option></>}
+          extras={<><option value={NONE}>None</option><option value={POSITION}>Position (G / F / C)</option><option value={TIER}>{TIER_LABEL}</option></>}
         />
         <Select label="Normalization" value={normalization} onChange={(e) => onNormalization(e.target.value as Normalization)} className="w-full sm:w-32">
           {NORMALIZATIONS.map((n) => <option key={n} value={n}>{normLabels[n] ?? NORMALIZATION_LABEL[n]}</option>)}

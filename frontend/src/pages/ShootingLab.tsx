@@ -16,6 +16,7 @@ import { ShotEvidencePanel } from './shooting/ShotEvidencePanel'
 import { ShotTable } from './shooting/ShotTable'
 import { SubjectPicker } from './shooting/SubjectPicker'
 import { ViewControls } from './shooting/ViewControls'
+import { ShooterCard } from './shooting/ShooterCard'
 import { subjectParams, useShootingState } from './shooting/state'
 import { useSubjectLabel, useSubjectShots } from './shooting/useSubjectShots'
 import type { ZoneRow } from './shooting/ZoneTable'
@@ -191,11 +192,16 @@ export default function ShootingLab() {
               <div className="mb-4 border-b border-line pb-4"><ViewControls st={st} /></div>
               <CourtLayout
                 court={<>
-                  {!geometry ? <Loading label="Loading court geometry" /> : (
-                    <Refetching loading={loadingA || (st.subjectB ? loadingB : false)} error={errorA} retry={() => { void A.hexbins.refetch(); void A.zones.refetch() }}>
-                      {courts}
-                    </Refetching>
-                  )}
+                  <div className="flex flex-col gap-4 md:flex-row md:items-start">
+                    <ShooterCard subject={st.subjectA} />
+                    <div className="min-w-0 flex-1">
+                      {!geometry ? <Loading label="Loading court geometry" /> : (
+                        <Refetching loading={loadingA || (st.subjectB ? loadingB : false)} error={errorA} retry={() => { void A.hexbins.refetch(); void A.zones.refetch() }}>
+                          {courts}
+                        </Refetching>
+                      )}
+                    </div>
+                  </div>
                   {st.view === 'diff' && st.layer !== 'hex' && <p className="mt-2 text-xs text-ink-3">The difference view always uses hexbins; switch the view to see {st.layer} for A alone or side by side.</p>}
                 </>}
                 aside={<CourtAside
