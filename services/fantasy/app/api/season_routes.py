@@ -78,6 +78,12 @@ def season_game_logs(session_id: str, ctx: AppContext = Depends(get_context)):
     return _run(season.game_logs_meta, ctx, session_id)
 
 
+@router.get("/sessions/{session_id}/season/trends", response_model=S.TrendsResponse)
+def season_trends(session_id: str, ctx: AppContext = Depends(get_context)):
+    """Fantasy OVR per game date, rebuilt from the stored game logs (never fetches)."""
+    return _run(season.trends, ctx, session_id)
+
+
 @router.post("/sessions/{session_id}/season/game-logs/refresh", response_model=S.GameLogsView)
 def season_game_logs_refresh(session_id: str, ctx: AppContext = Depends(get_context)):
     """Fetch this season's NBA game logs and store them for the actuals columns (the only network call here)."""

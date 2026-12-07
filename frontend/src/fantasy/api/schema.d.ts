@@ -452,6 +452,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{session_id}/season/trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Season Trends
+         * @description Fantasy OVR per game date, rebuilt from the stored game logs (never fetches).
+         */
+        get: operations["season_trends_api_sessions__session_id__season_trends_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sessions/{session_id}/season/game-logs/refresh": {
         parameters: {
             query?: never;
@@ -2572,6 +2592,49 @@ export interface components {
             /** To Manager Id */
             to_manager_id: string;
         };
+        /** TrendPointView */
+        TrendPointView: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Ovr */
+            ovr: number;
+        };
+        /** TrendSeriesView */
+        TrendSeriesView: {
+            /** Player Id */
+            player_id: string;
+            /** Name */
+            name: string;
+            /** Team */
+            team: string | null;
+            /** Positions */
+            positions: string[];
+            /** Points */
+            points: components["schemas"]["TrendPointView"][];
+        };
+        /**
+         * TrendsResponse
+         * @description Fantasy OVR per game date, rebuilt from stored game logs (first date = preseason).
+         */
+        TrendsResponse: {
+            /** Dates */
+            dates: string[];
+            /** Series */
+            series: components["schemas"]["TrendSeriesView"][];
+            /** Source */
+            source: string;
+            /** Fetched At */
+            fetched_at: string | null;
+            /** Is Demo */
+            is_demo: boolean;
+            /** Overrides */
+            overrides: number;
+            /** Reason */
+            reason: string | null;
+        };
         /** UnknownPlayerView */
         UnknownPlayerView: {
             /** Espn Id */
@@ -3557,6 +3620,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GameLogsView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    season_trends_api_sessions__session_id__season_trends_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrendsResponse"];
                 };
             };
             /** @description Validation Error */

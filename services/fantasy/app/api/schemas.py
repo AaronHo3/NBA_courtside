@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -574,6 +575,31 @@ class ActualsMetaView(BaseModel):
     fetched_at: str  # when the stored game logs were refreshed
     rows: int  # game logs stored for the season
     max_game_date: str | None
+
+
+class TrendPointView(BaseModel):
+    date: dt.date
+    ovr: int
+
+
+class TrendSeriesView(BaseModel):
+    player_id: str
+    name: str
+    team: str | None
+    positions: list[str]  # ESPN eligibility: PG, SG, SF, PF, C
+    points: list[TrendPointView]
+
+
+class TrendsResponse(BaseModel):
+    """Fantasy OVR per game date, rebuilt from stored game logs (first date = preseason)."""
+
+    dates: list[dt.date]
+    series: list[TrendSeriesView]
+    source: str  # "demo" or "derived:fantasy-ovr-trend"
+    fetched_at: str | None  # the game logs' fetched_at
+    is_demo: bool
+    overrides: int  # minutes overrides applied to every date
+    reason: str | None  # why the series is empty
 
 
 class GameLogsView(BaseModel):
