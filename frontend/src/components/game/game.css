@@ -1588,3 +1588,135 @@ button.gx-trend-name:hover {
 .gx-hud-time {
   color: #e8ecf2;
 }
+
+/* ---------------------------------------------------------------------------------------------
+   System menu (gx-sys): plain layout for Data & methods and Fantasy data health. A numbered
+   section menu (▸ marks the current one, with aria-current) and key/value rows. No glow, no cards.
+   --------------------------------------------------------------------------------------------- */
+
+.gx-sys {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.gx-sys-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.gx-sys-list {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 4px;
+  overflow-x: auto;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.gx-sys-link {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-height: 28px;
+  padding: 5px 8px;
+  border-left: 2px solid transparent;
+  color: var(--c-ink-2);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.gx-sys-link:hover {
+  color: var(--c-ink);
+  background: var(--c-raised);
+}
+
+.gx-sys-link:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: -2px;
+}
+
+.gx-sys-link[aria-current='location'] {
+  border-left-color: var(--c-accent);
+  color: var(--c-ink);
+  font-weight: 700;
+}
+
+.gx-sys-mark {
+  display: inline-block;
+  width: 1ch;
+  color: var(--c-accent);
+}
+
+.gx-sys-index {
+  color: var(--c-ink-3);
+}
+
+.gx-sys-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.gx-sys-row {
+  display: grid;
+  grid-template-columns: minmax(8em, 14em) minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--c-line);
+  font-size: 13px;
+}
+
+.gx-sys-key {
+  color: var(--c-ink-2);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 12px;
+}
+
+.gx-sys-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  color: var(--c-ink);
+}
+
+.gx-sys-value--good .gx-sys-tone {
+  color: var(--c-pos);
+}
+
+.gx-sys-value--bad .gx-sys-tone {
+  color: var(--c-neg);
+}
+
+.gx-sys-detail {
+  color: var(--c-ink-3);
+}
+
+@media (min-width: 1024px) {
+  .gx-sys {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+
+  .gx-sys-nav {
+    position: sticky;
+    top: 64px;
+    align-self: start;
+  }
+
+  .gx-sys-list {
+    flex-direction: column;
+    overflow: visible;
+    padding: 0;
+  }
+}

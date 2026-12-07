@@ -1,17 +1,22 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import { SystemMenu } from '@/components/game/SystemMenu'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { CoverageMatrix } from './methodology/CoverageMatrix'
 import { DataStatus } from './methodology/DataStatus'
 import { MetricCatalog } from './methodology/MetricCatalog'
 import { MatchupsSection, MissingDataSection, RankingsSection, RatingsSection, ShootingSection, TrendsSection, ThresholdsSection, UncertaintySection } from './methodology/MethodsSections'
 import { DemoSection, LimitationsSection, MeasurementsSection } from './methodology/ProvenanceSections'
-import { SectionNav } from './methodology/SectionNav'
+import { SECTIONS } from './methodology/sections'
+import { useActiveSection } from './methodology/SectionNav'
 import { SourcesTable } from './methodology/SourcesTable'
 import { VideoCoverageSection } from './methodology/VideoCoverageSection'
 
+const SECTION_IDS = SECTIONS.map((s) => s.id)
+
 export default function Methodology() {
   const { hash } = useLocation()
+  const active = useActiveSection(SECTION_IDS)
   // Lazy routes mount after the browser's native hash jump; scroll once the sections exist.
   useEffect(() => {
     if (!hash) return
@@ -22,8 +27,7 @@ export default function Methodology() {
   return (
     <>
       <PageHeader title="Where the numbers come from" lede="Data status, coverage, sources, metric definitions and the rules behind each view. Mirrored in docs/METHODOLOGY.md and docs/LIMITATIONS.md." />
-      <div className="flex min-w-0 flex-col gap-4 lg:grid lg:grid-cols-[200px_minmax(0,1fr)]">
-        <SectionNav />
+      <SystemMenu label="On this page" items={SECTIONS} activeId={active}>
         <div className="flex min-w-0 flex-col gap-4">
           <DataStatus />
           <CoverageMatrix />
@@ -42,7 +46,7 @@ export default function Methodology() {
           <VideoCoverageSection />
           <LimitationsSection />
         </div>
-      </div>
+      </SystemMenu>
     </>
   )
 }
