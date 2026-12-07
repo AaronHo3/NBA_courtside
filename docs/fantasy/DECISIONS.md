@@ -504,3 +504,23 @@ and a full table with rank overall and at a position. Spec:
   `TrendChart`, `trends.ts`) so the copilot imports only shared game modules (DEC-31). Research
   mounts it at `/trends` and in a profile panel; fantasy at `#/trends`.
 - 2026-27 NBA data was loaded with the existing ingestion CLI (server-side).
+
+## DEC-43 — 2026-12-07 — Game UI phase 4b: Scouting & film, Data pages
+The last pages of the game-mode spec (`docs/superpowers/specs/2026-12-04-courtside-game-ui-design.md`);
+plan `docs/superpowers/plans/2026-12-07-courtside-game-ui-phase4b.md`.
+- Scouting: a shortlist opens as a card binder (full NBA cards with rank, score, eligibility, pin and
+  remove; List keeps the old rows). Reports open with the players' mini cards on top. The shortlist
+  drawer beside the candidates stays a compact list (it is the working tool).
+- Shortlist API responses add `full_name`, `team_abbreviation` and `position` per entry, read from the
+  active namespace's `players` table at request time (null when unknown). Stored shortlists are unchanged;
+  no route or envelope changed.
+- Games: each game a scoreboard tile (List keeps the table); a game page leads with a jumbotron.
+  Play-by-play is a ticker-styled feed (`EventFeed`); "Table view" (`?table=1`) keeps the table.
+- Evidence: footage sits in a film-room frame (`FilmFrame`, dark in both themes; it re-declares the
+  dark ink/surface tokens so Tailwind content inside stays readable) with a replay HUD (`ReplayHud`)
+  naming the segment class at the playhead in words. Timeline colours use the `--c-*` tokens.
+- Data & methods and Fantasy data health use a plain system menu (`SystemMenu`, `SystemRows`): a
+  numbered section menu with ▸ and `aria-current`, key/value rows instead of stat tiles, no cards.
+  In the hash-routed copilot the menu scrolls (`onJump`) instead of following `#id`.
+- Fantasy `base.css` `a` now excludes `gx-` classes like the other element rules (DEC-31 note).
+- Tables are never removed: every table is one toggle away (List view or Table view).

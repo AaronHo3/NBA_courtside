@@ -54,3 +54,40 @@ test.describe('OVR trends', () => {
     expect(overflow).toBeLessThanOrEqual(0)
   })
 })
+
+test.describe('phase 4b: scouting & film, data pages', () => {
+  test('games show scoreboard tiles', async ({ page, request }) => {
+    const status = await (await request.get('/api/analytics/meta/status')).json()
+    await page.goto(`/games?season=${encodeURIComponent(status.data.default_season)}`)
+    await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'Cards' }).click()
+    await expect(page.getByRole('list', { name: 'Games' }).locator('.gx-board--tile').first()).toBeVisible()
+  })
+
+  test('methodology uses the system menu', async ({ page }) => {
+    await page.goto('/methodology')
+    const nav = page.getByRole('navigation', { name: 'On this page' })
+    await expect(nav.locator('.gx-sys-link[aria-current="location"]')).toHaveCount(1)
+    await expect(nav.locator('.gx-sys-link').first()).toContainText('01.')
+  })
+
+  test('shortlist opens as a binder', async ({ page, request }) => {
+    const status = await (await request.get('/api/analytics/meta/status')).json()
+    const res = await request.post('/api/analytics/scouting/shortlists', {
+      data: {
+        label: `e2e binder ${Date.now()}`,
+        season: status.data.default_season,
+        season_type: 'Regular Season',
+        source: { role: 'rebounding_interior_player', min_gp: 5, min_minutes: 100, limit: 4 },
+      },
+    })
+    expect(res.ok()).toBeTruthy()
+    const id = (await res.json()).data.shortlist_id as string
+    await page.goto(`/scouting/shortlists/${id}`)
+    await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'Cards' }).click()
+    const binder = page.getByRole('list', { name: 'Shortlist cards' })
+    await expect(binder).toBeVisible()
+    await expect(binder.locator('.gx-card')).toHaveCount(4)
+    await expect(binder).not.toContainText(/Player \d+/)
+    await request.delete(`/api/analytics/scouting/shortlists/${id}`)
+  })
+})
