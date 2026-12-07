@@ -1503,19 +1503,38 @@ button.gx-trend-name:hover {
    --------------------------------------------------------------------------------------------- */
 
 .gx-film {
-  /* Dark-theme tokens inside the frame in either theme, so Tailwind content inside stays readable. */
+  /* Dark-theme tokens inside the frame in either theme (both the --c-* layer and the Tailwind aliases,
+     which resolve at :root), so content inside keeps ≥ 4.5:1. Mirrors the dark :root values. */
   --c-surface: #19191b;
   --c-raised: #202124;
   --c-line: rgba(255, 255, 255, 0.08);
   --c-ink: #f3efe8;
   --c-ink-2: #b8b2a8;
   --c-ink-3: #a19b91;
+  --c-line-strong: rgba(255, 255, 255, 0.22);
+  --c-control-line: rgba(255, 255, 255, 0.36);
+  --c-accent: #e8742a;
+  --c-accent-soft: rgba(232, 116, 42, 0.14);
+  --c-pos: #2cb9a7;
+  --c-neg: #ef6a5a;
+  --c-amber: #e0a63a;
+  --c-focus: #ffb27a;
   --surface: var(--c-surface);
   --raised: var(--c-raised);
   --line: var(--c-line);
+  --line-strong: var(--c-line-strong);
   --ink: var(--c-ink);
   --ink-2: var(--c-ink-2);
   --ink-3: var(--c-ink-3);
+  --accent: var(--c-accent);
+  --accent-soft: var(--c-accent-soft);
+  --pos: var(--c-pos);
+  --neg: var(--c-neg);
+  --good: var(--c-pos);
+  --warning: var(--c-amber);
+  --critical: var(--c-neg);
+  --demo: var(--c-amber);
+  --focus: var(--c-focus);
   overflow: hidden;
   border: 1px solid #1d232c;
   border-radius: 8px;
