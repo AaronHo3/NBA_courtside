@@ -108,9 +108,10 @@ _CACHE: dict[tuple[str, datetime | None, str], list[NbaRating]] = {}
 
 
 def cached_nba_ratings(
-    db: Database, namespace: str, generated_at: datetime | None
+    db: Database, namespace: str, generated_at: datetime | None, season: str | None = None
 ) -> tuple[str | None, list[NbaRating]]:
-    season = current_regular_season(db)
+    """Ratings for `season` (default: the current regular season), cached per data version."""
+    season = season or current_regular_season(db)
     if season is None:
         return None, []
     key = (namespace, generated_at, season)

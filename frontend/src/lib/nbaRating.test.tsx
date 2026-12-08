@@ -77,7 +77,7 @@ describe('useNbaRatings', () => {
       </QueryClientProvider>,
     )
     expect(screen.getByRole('group', { name: 'Shai, NBA OVR, Unrated' })).toBeInTheDocument()
-    await vi.waitFor(() => expect(qc.getQueryState(['nba-ratings'])?.status).toBe('error'), { timeout: 3000 })
+    await vi.waitFor(() => expect(qc.getQueryState(['nba-ratings', null])?.status).toBe('error'), { timeout: 3000 })
     expect(screen.getByRole('group', { name: 'Shai, NBA OVR, Unrated' })).toBeInTheDocument()
   })
 

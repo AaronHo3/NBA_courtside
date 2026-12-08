@@ -35,3 +35,25 @@ def test_ratings_are_cached_per_refresh(client, monkeypatch):
     second = client.get("/api/ratings/nba").json()
     assert first["data"] == second["data"]
     assert calls["n"] == 1
+
+
+def test_ratings_for_an_earlier_season(client):
+    latest = client.get("/api/ratings/nba").json()["meta"]["season"]
+    start = int(latest[:4]) - 1
+    earlier = f"{start}-{str(start + 1)[-2:]}"
+    body = client.get("/api/ratings/nba", params={"season": earlier}).json()
+    assert body["meta"]["season"] == earlier
+    assert any(r["ovr"] is not None for r in body["data"])
+    assert body["data"] != client.get("/api/ratings/nba").json()["data"]
+    default = client.get("/api/ratings/nba", params={"season": latest}).json()
+    assert default["data"] == client.get("/api/ratings/nba").json()["data"]
+
+
+def test_ratings_season_is_validated(client):
+    assert client.get("/api/ratings/nba", params={"season": "2025"}).status_code == 422
+
+
+def test_ratings_for_a_season_with_no_rows_is_empty(client):
+    body = client.get("/api/ratings/nba", params={"season": "1999-00"}).json()
+    assert body["meta"]["season"] == "1999-00"
+    assert body["data"] == []

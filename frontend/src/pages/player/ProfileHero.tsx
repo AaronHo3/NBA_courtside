@@ -26,18 +26,23 @@ const RATING_OPTIONS: Array<{ value: RatingChoice; label: string }> = [
   { value: 'fantasy', label: FANTASY_RATING_LABEL },
 ]
 
-/** The player's card: NBA OVR by default; Fantasy OVR on a (not persisted) toggle when the copilot knows the player. */
-function HeroCard({ profile, team, stats, fantasyOvr }: { profile: PlayerProfile; team: string | null; stats: CardStat[]; fantasyOvr: number | null | undefined }) {
-  const ratings = useNbaRatings()
+type HeroCardProps = { profile: PlayerProfile; season: string; team: string | null; stats: CardStat[]; fantasyOvr: number | null | undefined }
+
+/** The player's card: NBA OVR for the profile season (matching the stats beside it); Fantasy OVR on a (not persisted) toggle when the copilot knows the player. */
+function HeroCard({ profile, season, team, stats, fantasyOvr }: HeroCardProps) {
+  const ratings = useNbaRatings(season)
   const status = useStatus()
   const [choice, setChoice] = useState<RatingChoice>('nba')
   const { bio } = profile
-  const nba = nbaCardProps(
+  const base = nbaCardProps(
     { player_id: bio.player_id, full_name: bio.full_name, team_abbreviation: team, position: bio.position },
     ratings.get(bio.player_id),
     ratings.meta,
     status.data?.data.is_demo,
   )
+  // The shared fallback says "current season"; here the ratings are for the profile season.
+  const missing = !ratings.get(bio.player_id) && ratings.meta !== undefined
+  const nba = missing ? { ...base, tags: [{ text: `no ${season} regular season` }] } : base
   const hasFantasy = fantasyOvr !== undefined
   const shown = hasFantasy && choice === 'fantasy' ? { ...nba, ovr: fantasyOvr, ratingLabel: FANTASY_RATING_LABEL, ratingHelp: FANTASY_RATING_HELP, tags: [] } : nba
   return (
@@ -111,7 +116,7 @@ export function ProfileHero({ profile, focusSeason, focusTimeline, playedSeasons
     <header className="rise-in relative -mx-4 mb-5 border-b border-line px-4 pb-5 pt-2 sm:-mx-6 sm:px-6" style={{ ['--team' as string]: colour } as CSSProperties}>
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${colour} 14%, transparent), transparent 60%)` }} />
       <div className="flex flex-wrap items-start gap-5">
-        <HeroCard profile={profile} team={team?.team_abbreviation ?? null} stats={cardStats} fantasyOvr={fantasy.player ? fantasy.player.ovr : undefined} />
+        <HeroCard profile={profile} season={focusSeason} team={team?.team_abbreviation ?? null} stats={cardStats} fantasyOvr={fantasy.player ? fantasy.player.ovr : undefined} />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 className="display text-[34px] font-semibold leading-none tracking-tight text-ink sm:text-[40px]">{bio.full_name}</h1>
