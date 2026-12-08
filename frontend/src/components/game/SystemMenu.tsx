@@ -9,12 +9,14 @@ export interface SystemMenuItem {
  * Plain "system menu" layout for the data pages: a numbered section menu on the left (current item
  * marked with ▸ and aria-current) and the sections on the right. No cards, no glow, no tiers.
  */
-export function SystemMenu({ label, items, activeId, onJump, children }: {
+export function SystemMenu({ label, items, activeId, onJump, hrefOf = (id) => `#${id}`, children }: {
   label: string
   items: ReadonlyArray<SystemMenuItem>
   activeId: string | null
   /** Scroll to a section instead of following the #id (for hash-routed apps, where #id would change route). */
   onJump?: (id: string) => void
+  /** Link target for an item (hash-routed apps point every item at their own route so a new tab lands on the page). */
+  hrefOf?: (id: string) => string
   children: ReactNode
 }): JSX.Element {
   return (
@@ -26,7 +28,7 @@ export function SystemMenu({ label, items, activeId, onJump, children }: {
             return (
               <li key={it.id}>
                 <a
-                  href={`#${it.id}`}
+                  href={hrefOf(it.id)}
                   className="gx-sys-link"
                   aria-current={on ? 'location' : undefined}
                   onClick={

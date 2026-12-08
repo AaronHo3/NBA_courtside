@@ -13,6 +13,8 @@ function shortDate(iso: string): string {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 }
 
+const capitalise = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
+
 /** Scoreboard sides for a game: away on the left, home on the right; '–' for both scores until both exist. */
 export function gameBoardProps(game: Game, teams: Team[] | undefined): GameBoard {
   const scored = game.home_score !== null && game.away_score !== null
@@ -20,6 +22,6 @@ export function gameBoardProps(game: Game, teams: Team[] | undefined): GameBoard
     left: { label: abbr(teams, game.away_team_id), score: scored ? game.away_score : '–' },
     right: { label: abbr(teams, game.home_team_id), score: scored ? game.home_score : '–' },
     center: shortDate(game.game_date),
-    centerSub: game.neutral_site ? 'Neutral site' : scored ? 'Final' : game.status,
+    centerSub: scored ? (game.neutral_site ? 'Final · Neutral site' : 'Final') : game.neutral_site ? 'Neutral site' : capitalise(game.status),
   }
 }

@@ -16,6 +16,6 @@ describe('TierBadge', () => {
     expect(badge).toHaveClass('gx-tier--unrated')
     expect(badge).toHaveAttribute('title', 'not enough games')
     expect(screen.getByText('—')).toBeInTheDocument()
-    expect(screen.getByText('unrated')).toHaveClass('gx-sr')
+    expect(screen.getByText('unrated: not enough games')).toHaveClass('gx-sr')
   })
 })

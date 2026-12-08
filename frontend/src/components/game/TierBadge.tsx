@@ -14,7 +14,7 @@ export function TierBadge({ ovr, reason }: TierBadgeProps): JSX.Element {
     return (
       <span className="gx-tier gx-tier--unrated" title={reason ?? undefined}>
         <span aria-hidden="true">—</span>
-        <span className="gx-sr">unrated</span>
+        <span className="gx-sr">{reason ? `unrated: ${reason}` : 'unrated'}</span>
       </span>
     )
   }

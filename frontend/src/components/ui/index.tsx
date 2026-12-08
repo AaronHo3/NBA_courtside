@@ -113,9 +113,9 @@ export function Badge({ children, tone = 'neutral', className }: { children: Rea
 }
 
 /** A titled section. `question` is the basketball question the panel answers; `method` is one line on how. */
-export function Panel({ question, method, actions, children, className, info, tone = 'surface', padded = true, compact = false }: { question: string; method?: string; info?: string; actions?: ReactNode; children: ReactNode; className?: string; tone?: 'surface' | 'plain'; padded?: boolean; /** Tighter header and body padding for dense dashboards. */ compact?: boolean }) {
+export function Panel({ question, method, actions, children, className, info, tone = 'surface', padded = true, compact = false, still = false }: { question: string; method?: string; info?: string; actions?: ReactNode; children: ReactNode; className?: string; tone?: 'surface' | 'plain'; padded?: boolean; /** Tighter header and body padding for dense dashboards. */ compact?: boolean; /** Skip the entrance fade (game pieces never animate on load). */ still?: boolean }) {
   return (
-    <section className={clsx('rise-in', tone === 'surface' ? 'rounded-[var(--radius-panel)] border border-line bg-surface' : 'border-t border-line', className)}>
+    <section className={clsx(!still && 'rise-in', tone === 'surface' ? 'rounded-[var(--radius-panel)] border border-line bg-surface' : 'border-t border-line', className)}>
       <header className={clsx('flex flex-wrap items-start justify-between gap-2', tone === 'surface' ? clsx('border-b border-line', compact ? 'px-3 py-2' : 'px-4 py-3') : compact ? 'py-2' : 'py-3')}>
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold leading-5 text-ink">{question}</h2>

@@ -180,5 +180,8 @@ def cached_nba_trend(
 ) -> tuple[list[date], list[PlayerTrend]]:
     key = (namespace, generated_at, season)
     if key not in _CACHE:
+        # A refresh bumps generated_at: drop this namespace's older data versions so the cache can't grow.
+        for stale in [k for k in _CACHE if k[0] == namespace and k[1] != generated_at]:
+            del _CACHE[stale]
         _CACHE[key] = nba_trend(db, season)
     return _CACHE[key]

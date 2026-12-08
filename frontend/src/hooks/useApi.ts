@@ -12,6 +12,8 @@ import type {
 type Params = Record<string, QueryValue>
 // `useEnvelopeQuery` is a custom hook (name starts with `use`) so the rules-of-hooks lint applies correctly.
 const STATIC = { staleTime: Infinity } as const
+/** Data that changes with each refresh (ratings, trends): refetched at most hourly, so a long-open window catches up. */
+const HOURLY = { staleTime: 60 * 60 * 1000 } as const
 const KEEP = { placeholderData: keepPreviousData } as const
 
 function useEnvelopeQuery<T, M = Record<string, unknown>>(key: unknown[], path: string, params?: Params, options?: Partial<UseQueryOptions<Envelope<T, M>>>) {
@@ -82,7 +84,7 @@ export interface NbaRatings {
 
 /** NBA OVR for every current-season player, fetched once; never blocks a page (get() is undefined until loaded). */
 export function useNbaRatings(): NbaRatings {
-  const q = useEnvelopeQuery<NbaRatingRow[], NbaRatingMeta>(['nba-ratings'], '/api/analytics/ratings/nba', undefined, { ...STATIC, retry: 1 })
+  const q = useEnvelopeQuery<NbaRatingRow[], NbaRatingMeta>(['nba-ratings'], '/api/analytics/ratings/nba', undefined, { ...HOURLY, retry: 1 })
   const rows = q.data?.data
   const byId = useMemo(() => new Map((rows ?? []).map((r) => [r.player_id, r])), [rows])
   const get = useCallback((playerId: number) => byId.get(playerId), [byId])
@@ -91,7 +93,7 @@ export function useNbaRatings(): NbaRatings {
 
 /** NBA OVR trend for a season (server default: latest season with game logs). */
 export const useNbaTrends = (season?: string) =>
-  useEnvelopeQuery<NbaTrendRow[], NbaTrendMeta>(['nba-trends', season ?? null], '/api/analytics/trends/nba', season ? { season } : undefined, { ...STATIC, retry: 1 })
+  useEnvelopeQuery<NbaTrendRow[], NbaTrendMeta>(['nba-trends', season ?? null], '/api/analytics/trends/nba', season ? { season } : undefined, { ...HOURLY, retry: 1 })
 
 export const useLenses = () => useEnvelopeQuery<Lens[], { disclaimer: string }>(['lenses'], '/api/analytics/rankings/lenses', undefined, STATIC)
 export const useRanking = (params: Params, enabled = true) =>

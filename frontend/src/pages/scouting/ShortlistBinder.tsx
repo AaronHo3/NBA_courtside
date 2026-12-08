@@ -6,11 +6,21 @@ import { nbaCardProps } from '@/lib/nbaRating'
 import type { ShortlistEntry } from '@/lib/types'
 import { eligibilityLabel, entryName } from './model'
 
+const NOTE_MAX = 40
+
+/** A note short enough for a card tag: cut at a word before NOTE_MAX characters, full text kept for the tooltip. */
+function noteTag(note: string): CardTag {
+  if (note.length <= NOTE_MAX) return { text: note }
+  const head = note.slice(0, NOTE_MAX - 4)
+  const cut = head.lastIndexOf(' ')
+  return { text: `${(cut > 0 ? head.slice(0, cut) : head).trimEnd()}…`, title: note }
+}
+
 function entryTags(e: ShortlistEntry): CardTag[] {
   const el = eligibilityLabel(e)
   const tags: CardTag[] = [{ text: el.text, tone: el.tone === 'good' ? 'good' : el.tone === 'warning' ? 'bad' : undefined }]
   if (e.pinned) tags.push({ text: 'pinned' })
-  if (e.note) tags.push({ text: e.note })
+  if (e.note) tags.push(noteTag(e.note))
   return tags
 }
 
@@ -24,6 +34,7 @@ export function ShortlistBinder({ entries, season, onPin, onRemove }: {
   const ratings = useNbaRatings()
   const isDemo = useStatus().data?.data.is_demo
   const navigate = useNavigate()
+  if (!entries.length) return null
   const ordered = [...entries].sort((a, b) => a.rank - b.rank)
   return (
     <ul aria-label="Shortlist cards" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
