@@ -328,9 +328,6 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
-.stat-sheet table.grid.profile tbody tr {
-  border-bottom: 1px solid var(--border);
-}
 .stat-sheet table.grid.profile tbody th {
   font-weight: 600;
 }

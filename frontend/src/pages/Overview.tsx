@@ -67,7 +67,8 @@ export default function Overview() {
   const myPower = ov?.power.find((p) => p.is_user)
   const freshness = status.data?.data
   const period = performers.data?.period ?? ov?.current_period ?? 1
-  const performersHref = sid && userId ? fantasyHref('performers', sid, { team: userId, week: String(period) }) : ''
+  // Your team's performers when the user's team is known; otherwise the whole league's for the week.
+  const performersHref = sid ? fantasyHref('performers', sid, userId ? { team: userId, week: String(period) } : { week: String(period) }) : ''
   const briefData = brief?.data
   const hand = rosterRows(performers.data, briefData)
   const byId = playersById(hand, briefData)

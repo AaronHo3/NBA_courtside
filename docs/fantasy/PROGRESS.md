@@ -7,6 +7,9 @@
 - Shortlist binder: long notes shortened on the card (full text in the tooltip); empty list renders only the empty state.
 - Fantasy data health: the menu marker follows scrolling (`useActiveSection`, moved to `components/game`); links point at `#/health`.
 - Ratings: unrated reason is read by screen readers; browser refetches ratings/trends hourly; server caches drop older data versions.
+- Overview: a card without an NBA id opens the week's Performers even when the user's team is unknown.
+- Draft shortlist cards: pressing the previewed card again clears the preview.
+- Trends table: the name cell is a row header (no row aria-label); demo leagues' empty state no longer asks for a log refresh.
 
 ## 2026-12-07 — Game UI phase 4b: Scouting & film, Data pages (DEC-43)
 - Analytics: shortlist entries in responses carry name, team and position (3 new API tests).

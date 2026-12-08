@@ -65,6 +65,17 @@ describe('ShortlistTable', () => {
     expect(screen.getByRole('list', { name: 'Recommendations' })).toBeInTheDocument()
   })
 
+  it('pressing the previewed card again clears the preview', () => {
+    render(<ShortlistTable />)
+    fireEvent.click(screen.getByRole('button', { name: 'Cards' }))
+    const card = () => within(screen.getByRole('list', { name: 'Recommendations' })).getAllByRole('button')[1]
+    fireEvent.click(card())
+    expect(card()).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(card())
+    expect(useDraftStore.getState().previewPlayerId).toBeNull()
+    expect(card()).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('tags cards in the same draft tier as the top pick', () => {
     window.localStorage.setItem('courtside.view.draft-shortlist', 'cards')
     render(<ShortlistTable />)
