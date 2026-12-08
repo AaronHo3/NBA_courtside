@@ -283,6 +283,27 @@ describe('Overview lobby', () => {
     expect(screen.getByTestId('probe')).toHaveTextContent('/fantasy?session=demo1#/performers?team=m05&week=1')
   })
 
+  it('card without an NBA id still opens performers when the user team is unknown', () => {
+    const noId = player('espn:77', 'Two Way Guy', 61, null)
+    mockData.current = {
+      ctx: { sessionId: 'demo1', isComplete: true, isDemo: false },
+      overview: q(overview()),
+      performers: q(performersOf([{ p: noId, onRoster: true }])),
+      predictions: q(predictions(0)),
+      brief: { data: makeBrief(), isLoading: false, error: null, refetch: vi.fn() },
+      userId: null,
+      linked: true,
+    }
+    function Probe() {
+      const loc = useLocation()
+      return <p data-testid="probe">{loc.pathname + loc.search + loc.hash}</p>
+    }
+    const router = createMemoryRouter([{ path: '/', element: <Overview /> }, { path: '*', element: <Probe /> }], { initialEntries: ['/'] })
+    render(<QueryClientProvider client={new QueryClient()}><RouterProvider router={router} /></QueryClientProvider>)
+    fireEvent.click(screen.getByRole('button', { name: /Two Way Guy/ }))
+    expect(screen.getByTestId('probe')).toHaveTextContent('/fantasy?session=demo1#/performers?week=1')
+  })
+
   it('card with an NBA id opens the profile with a way back to the Overview', () => {
     const p = player('nba:201939', 'Shooter Guy', 88)
     mockData.current = {

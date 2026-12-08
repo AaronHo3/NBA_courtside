@@ -96,6 +96,8 @@ export function ShortlistTable() {
           <PlayerCardGrid
             items={shortlistCards(rows, players, rec?.highlighted?.tier ?? null, rec?.highlighted?.player_id ?? null)}
             onOpen={(id) => {
+              // A toggle, like the list's Preview button: pressing the previewed card again clears it.
+              if (previewPlayerId === id) return setPreview(null)
               const c = rows.find((r) => r.player_id === id)
               if (c) setPreview(id, c)
             }}
