@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-08 — Game UI polish (deferred minors from phases 4a/4b)
+- Overview's matchup and outlook panels no longer fade in on load (`Panel still`; spec anti-goal).
+- Game tiles: a finished neutral-site game says "Final · Neutral site"; unplayed status is capitalised.
+- Replay HUD: unknown segment classes read "NO SEGMENT" (`hudModeOf`, own-property check).
+- Shortlist binder: long notes shortened on the card (full text in the tooltip); empty list renders only the empty state.
+- Fantasy data health: the menu marker follows scrolling (`useActiveSection`, moved to `components/game`); links point at `#/health`.
+- Ratings: unrated reason is read by screen readers; browser refetches ratings/trends hourly; server caches drop older data versions.
+
 ## 2026-12-07 — Game UI phase 4b: Scouting & film, Data pages (DEC-43)
 - Analytics: shortlist entries in responses carry name, team and position (3 new API tests).
 - Frontend: `ShortlistBinder`, `ReportCards`, game tiles and jumbotron (`gameBoardProps`), `EventFeed`,
