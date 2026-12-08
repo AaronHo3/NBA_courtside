@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-07 — Game UI phase 4b: Scouting & film, Data pages (DEC-43)
+- Analytics: shortlist entries in responses carry name, team and position (3 new API tests).
+- Frontend: `ShortlistBinder`, `ReportCards`, game tiles and jumbotron (`gameBoardProps`), `EventFeed`,
+  `FilmFrame`/`ReplayHud`, `SystemMenu`/`SystemRows` on Data & methods and Fantasy data health.
+- E2E: games list switches to List for row tests; new tests for tiles, the feed, the binder, the
+  methodology menu and the data-health menu (with a link-colour cascade guard).
+
 ## 2026-10-25 — Actual vs projected on the Free agents tab (DEC-33)
 - Backend: `app/season/game_logs.py` (stored logs, `actual_lines`, `scope_window`), `GET/POST
   /season/game-logs[/refresh]`, `free-agents?actuals=`; `openpyxl` added for the CLI report.

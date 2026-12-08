@@ -43,7 +43,7 @@ h3 {
   font-weight: 600;
   color: var(--ink);
 }
-a {
+a:where(:not([class*="gx-"])) {
   color: var(--teal);
   text-underline-offset: 2px;
 }

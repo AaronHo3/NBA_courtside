@@ -173,3 +173,24 @@ test('game components keep their own look inside .fantasy-root', async ({ page }
 
   await page.unrouteAll({ behavior: 'ignoreErrors' })
 })
+
+test('data health uses the system menu with its own link colours', async ({ page }) => {
+  await page.goto('/fantasy#/health')
+  const nav = page.getByRole('navigation', { name: 'On this page' })
+  await expect(nav.locator('.gx-sys-link[aria-current="location"]')).toContainText('Status')
+  expect(await styleOf(page, '.fantasy-root .gx-sys-list', 'font-family')).toContain('IBM Plex Mono')
+  const [linkColour, tealColour] = await page.evaluate(() => {
+    const root = document.querySelector('.fantasy-root')!
+    const probe = document.createElement('span')
+    probe.style.color = 'var(--teal)'
+    root.appendChild(probe)
+    const teal = getComputedStyle(probe).color
+    probe.remove()
+    const link = document.querySelector('.fantasy-root .gx-sys-link:not([aria-current])')!
+    return [getComputedStyle(link).color, teal]
+  })
+  expect(linkColour).not.toBe(tealColour)
+  await nav.getByRole('link', { name: /Snapshots/ }).click()
+  await expect(page).toHaveURL(/#\/health/)
+  await expect(nav.locator('.gx-sys-link[aria-current="location"]')).toContainText('Snapshots')
+})

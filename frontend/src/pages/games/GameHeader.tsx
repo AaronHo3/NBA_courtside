@@ -1,5 +1,7 @@
+import { Scoreboard } from '@/components/game/Scoreboard'
 import { Badge, Stat, TeamMark } from '@/components/ui'
 import type { Game, GameCoverage, Team } from '@/lib/types'
+import { gameBoardProps } from './gameBoard'
 
 export function teamLabel(teams: Team[] | undefined, id: number): string {
   const t = teams?.find((x) => x.team_id === id)
@@ -18,18 +20,16 @@ function TeamSide({ teams, id }: { teams: Team[] | undefined; id: number }) {
 
 /** Teams, score, date and what the data layer holds for this game. */
 export function GameHeader({ game, coverage, teams }: { game: Game; coverage: GameCoverage; teams: Team[] | undefined }) {
-  const date = game.game_date.slice(0, 10)
-  const score = game.home_score !== null && game.away_score !== null ? `${game.away_score}–${game.home_score}` : 'score unknown'
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="inline-flex flex-wrap items-center gap-2 text-lg font-semibold text-ink">
+      <Scoreboard variant="jumbotron" {...gameBoardProps(game, teams)} />
+      <div className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
+        <span className="inline-flex flex-wrap items-center gap-2">
           <TeamSide teams={teams} id={game.away_team_id} />
-          <span className="font-normal text-ink-3">{game.neutral_site ? 'vs' : 'at'}</span>
+          <span className="text-ink-3">{game.neutral_site ? 'vs' : 'at'}</span>
           <TeamSide teams={teams} id={game.home_team_id} />
-        </h2>
-        <span className="tnum text-base text-ink-2">{score}</span>
-        <span className="text-sm text-ink-3">{date}</span>
+        </span>
+        <span className="text-ink-3">{game.game_date.slice(0, 10)}</span>
         {game.neutral_site && <Badge tone="warning">Neutral site: home/away slots are arbitrary</Badge>}
         <Badge>{game.status}</Badge>
       </div>

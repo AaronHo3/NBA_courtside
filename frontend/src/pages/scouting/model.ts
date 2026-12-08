@@ -65,3 +65,8 @@ export function roleLabel(roles: ReadonlyArray<{ role_id: string; label: string 
   if (!id) return ''
   return roles.find((r) => r.role_id === id)?.label ?? id
 }
+
+/** Display name of a shortlist entry; the id stands in when the player is unknown in this namespace. */
+export function entryName(e: { player_id: number; full_name?: string | null }): string {
+  return e.full_name ?? `Player ${e.player_id}`
+}

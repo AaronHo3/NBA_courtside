@@ -6,6 +6,7 @@ import { useReport, useScoutingMutations } from '@/hooks/useApi'
 import type { ClaimType, ReportSection } from '@/lib/types'
 import { ClaimList } from './scouting/ClaimList'
 import { TYPE_LABEL } from './scouting/model'
+import { ReportCards } from './scouting/ReportCards'
 import { TraitTable } from './scouting/TraitTable'
 
 function Section({ s }: { s: ReportSection }) {
@@ -46,6 +47,7 @@ export default function ReportView() {
         lede={<>Season {r.season} ({r.season_type}) · <Badge tone={r.status === 'final' ? 'good' : 'neutral'}>{r.status}</Badge> <Badge>{r.llm_mode === 'none' ? 'deterministic draft, no language model' : `model: ${r.model_id ?? r.llm_mode}`}</Badge>{r.shortlist && <> · from <Link to={`/scouting/shortlists/${r.shortlist.shortlist_id}`} className="text-accent hover:underline">{r.shortlist.label}</Link></>}</>}
         actions={<><Button onClick={download}>Download Markdown</Button><Button variant="primary" onClick={() => m.patchReport.mutate({ id: r.report_id, body: { status: r.status === 'final' ? 'draft' : 'final' } })}>{r.status === 'final' ? 'Reopen draft' : 'Mark final'}</Button></>}
       />
+      <ReportCards report={r} />
       <div className="flex flex-col gap-4">
         {r.sections.map((s) => (
           <Panel key={s.key} question={s.title} method={s.method}>

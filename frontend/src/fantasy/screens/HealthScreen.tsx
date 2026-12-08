@@ -1,16 +1,23 @@
 import { useEffect, useState } from 'react'
+import { SystemMenu, SystemRows } from '../../components/game/SystemMenu'
 import { api } from '../api/client'
 import type { HealthView } from '../api/types'
 import { Badge } from '../components/common/Badge'
 import { PageHeader } from '../components/ui/PageHeader'
-import { StatCard, StatRow } from '../components/ui/StatCard'
 import { ErrorState, LoadingState } from '../components/ui/States'
 import { fmtDate } from '../lib/format'
+
+const SECTIONS = [
+  { id: 'status', title: 'Status' },
+  { id: 'snapshots', title: 'Snapshots' },
+  { id: 'data-health', title: 'Data health report' },
+] as const
 
 /** Backend status, every projection snapshot with provenance, and the data-health report. */
 export function HealthScreen() {
   const [health, setHealth] = useState<HealthView | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [active, setActive] = useState<string>('status')
 
   useEffect(() => {
     api
@@ -21,20 +28,28 @@ export function HealthScreen() {
 
   if (error) return <ErrorState title="Backend unreachable">{error}</ErrorState>
   if (!health) return <LoadingState title="Loading /api/health" />
+  const jump = (id: string) => {
+    setActive(id)
+    document.getElementById(id)?.scrollIntoView({ block: 'start' })
+  }
   const demoOnly = health.snapshots.length > 0 && health.snapshots.every((s) => s.is_demo)
   return (
     <div className="stack">
       <PageHeader title="Data health" description="Where the numbers come from: snapshots, their sources and freshness, and the backend's own health report." />
+      <SystemMenu label="On this page" items={SECTIONS} activeId={active} onJump={jump}>
+      <section id="status" className="stack">
       {demoOnly && (
         <div className="callout error" role="status">
           <b>Running on demo data.</b> Every snapshot is synthetic (source=demo). Players, projections and ADP are not real; use <code>make refresh</code> to build a real snapshot under <code>data/nba/</code>.
         </div>
       )}
-      <StatRow>
-        <StatCard label="Backend" value={health.status} tone={health.status === 'ok' ? 'good' : 'bad'} detail={<code>{health.data_dir}</code>} />
-        <StatCard label="Sessions" value={health.sessions} detail="stored locally" />
-        <StatCard label="Snapshots" value={health.snapshots.length} detail={<code>{health.default_snapshot_id}</code>} />
-      </StatRow>
+      <SystemRows
+        rows={[
+          { key: 'backend', label: 'Backend', value: health.status, tone: health.status === 'ok' ? 'good' : 'bad', detail: <code>{health.data_dir}</code> },
+          { key: 'sessions', label: 'Sessions', value: health.sessions, detail: 'stored locally' },
+          { key: 'snapshots', label: 'Snapshots', value: health.snapshots.length, detail: <code>{health.default_snapshot_id}</code> },
+        ]}
+      />
       {Object.keys(health.snapshot_errors).length > 0 && (
         <div className="callout error">
           Snapshot errors:
@@ -47,7 +62,8 @@ export function HealthScreen() {
           </ul>
         </div>
       )}
-      <section className="panel">
+      </section>
+      <section id="snapshots" className="panel">
         <div className="section-title">
           <h2>Snapshots</h2>
         </div>
@@ -95,12 +111,13 @@ export function HealthScreen() {
           </table>
         </div>
       </section>
-      <section className="panel">
+      <section id="data-health" className="panel">
         <div className="section-title">
           <h2>Data health report</h2>
         </div>
         <DataHealth value={health.data_health} />
       </section>
+      </SystemMenu>
     </div>
   )
 }

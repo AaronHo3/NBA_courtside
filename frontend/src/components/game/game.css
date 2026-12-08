@@ -1417,3 +1417,329 @@ button.gx-trend-name:hover {
   font-size: 12px;
   font-weight: 600;
 }
+
+/* ---------------------------------------------------------------------------------------------
+   Play-by-play feed (gx-feed): the ticker's strip, one selectable line per action. Static.
+   --------------------------------------------------------------------------------------------- */
+
+.gx-feed {
+  display: flex;
+  flex-direction: column;
+  max-height: 520px;
+  overflow: auto;
+  margin: 0;
+  padding: 4px 0;
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
+  background: var(--c-raised);
+  list-style: none;
+}
+
+.gx-feed-item + .gx-feed-item {
+  border-top: 1px dotted var(--c-line);
+}
+
+.gx-feed-hit {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: baseline;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--c-ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gx-feed-hit:hover {
+  background: var(--c-accent-soft);
+}
+
+.gx-feed-hit:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: -2px;
+}
+
+.gx-feed-hit[aria-pressed='true'] {
+  background: var(--c-accent-soft);
+  box-shadow: inset 3px 0 0 var(--c-accent);
+}
+
+.gx-feed-stamp {
+  color: var(--c-amber);
+  font-weight: 700;
+}
+
+.gx-feed-score {
+  color: var(--c-ink-2);
+}
+
+.gx-feed-flag {
+  padding: 0 5px;
+  border: 1px solid var(--c-line);
+  border-radius: 3px;
+  color: var(--c-ink-3);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.gx-feed-item--muted .gx-feed-hit {
+  color: var(--c-ink-3);
+}
+
+.gx-feed-empty {
+  color: var(--c-ink-3);
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Film room (gx-film) and replay HUD (gx-hud). Dark in both themes; fixed light-on-dark text
+   (#e8ecf2 on #0b0e13 is ~16:1; the mode chips keep their words, never colour alone).
+   --------------------------------------------------------------------------------------------- */
+
+.gx-film {
+  /* Dark-theme tokens inside the frame in either theme (both the --c-* layer and the Tailwind aliases,
+     which resolve at :root), so content inside keeps ≥ 4.5:1. Mirrors the dark :root values. */
+  --c-surface: #19191b;
+  --c-raised: #202124;
+  --c-line: rgba(255, 255, 255, 0.08);
+  --c-ink: #f3efe8;
+  --c-ink-2: #b8b2a8;
+  --c-ink-3: #a19b91;
+  --c-line-strong: rgba(255, 255, 255, 0.22);
+  --c-control-line: rgba(255, 255, 255, 0.36);
+  --c-accent: #e8742a;
+  --c-accent-soft: rgba(232, 116, 42, 0.14);
+  --c-pos: #2cb9a7;
+  --c-neg: #ef6a5a;
+  --c-amber: #e0a63a;
+  --c-focus: #ffb27a;
+  --surface: var(--c-surface);
+  --raised: var(--c-raised);
+  --line: var(--c-line);
+  --line-strong: var(--c-line-strong);
+  --ink: var(--c-ink);
+  --ink-2: var(--c-ink-2);
+  --ink-3: var(--c-ink-3);
+  --accent: var(--c-accent);
+  --accent-soft: var(--c-accent-soft);
+  --pos: var(--c-pos);
+  --neg: var(--c-neg);
+  --good: var(--c-pos);
+  --warning: var(--c-amber);
+  --critical: var(--c-neg);
+  --demo: var(--c-amber);
+  --focus: var(--c-focus);
+  overflow: hidden;
+  border: 1px solid #1d232c;
+  border-radius: 8px;
+  background: #0b0e13;
+  color: #e8ecf2;
+}
+
+.gx-film-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #1d232c;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #aeb6c2;
+}
+
+.gx-film-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e5484d;
+}
+
+.gx-film-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+}
+
+.gx-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px;
+  border: 1px solid #2a313b;
+  border-radius: 4px;
+  background: #11161d;
+  font-size: 12px;
+}
+
+.gx-hud-mode {
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #0b0e13;
+  background: #aeb6c2;
+}
+
+.gx-hud-mode--live {
+  background: #3dd68c;
+}
+
+.gx-hud-mode--replay {
+  background: #f5b74e;
+}
+
+.gx-hud-mode--none {
+  color: #aeb6c2;
+  background: transparent;
+  border: 1px solid #2a313b;
+}
+
+.gx-hud-time {
+  color: #e8ecf2;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   System menu (gx-sys): plain layout for Data & methods and Fantasy data health. A numbered
+   section menu (▸ marks the current one, with aria-current) and key/value rows. No glow, no cards.
+   --------------------------------------------------------------------------------------------- */
+
+.gx-sys {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.gx-sys-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.gx-sys-list {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 4px;
+  overflow-x: auto;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.gx-sys-link {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-height: 28px;
+  padding: 5px 8px;
+  border-left: 2px solid transparent;
+  color: var(--c-ink-2);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.gx-sys-link:hover {
+  color: var(--c-ink);
+  background: var(--c-raised);
+}
+
+.gx-sys-link:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: -2px;
+}
+
+.gx-sys-link[aria-current='location'] {
+  border-left-color: var(--c-accent);
+  color: var(--c-ink);
+  font-weight: 700;
+}
+
+.gx-sys-mark {
+  display: inline-block;
+  width: 1ch;
+  color: var(--c-accent);
+}
+
+.gx-sys-index {
+  color: var(--c-ink-3);
+}
+
+.gx-sys-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-top: 1px solid var(--c-line);
+}
+
+.gx-sys-row {
+  display: grid;
+  grid-template-columns: minmax(8em, 14em) minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--c-line);
+  font-size: 13px;
+}
+
+.gx-sys-key {
+  color: var(--c-ink-2);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 12px;
+}
+
+.gx-sys-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  color: var(--c-ink);
+}
+
+.gx-sys-value--good .gx-sys-tone {
+  color: var(--c-pos);
+}
+
+.gx-sys-value--bad .gx-sys-tone {
+  color: var(--c-neg);
+}
+
+.gx-sys-detail {
+  color: var(--c-ink-3);
+}
+
+@media (min-width: 1024px) {
+  .gx-sys {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+
+  .gx-sys-nav {
+    position: sticky;
+    top: 64px;
+    align-self: start;
+  }
+
+  .gx-sys-list {
+    flex-direction: column;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .gx-sys-link {
+    white-space: normal;
+  }
+}

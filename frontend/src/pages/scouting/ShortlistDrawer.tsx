@@ -63,7 +63,7 @@ export function ShortlistDrawer({ shortlistId, onChoose, season, seasonType, rol
                 <li key={e.player_id} className="flex items-center justify-between gap-2 border-b border-line/60 py-1">
                   <span className="flex items-center gap-2">
                     <span className="tnum text-ink-3">{e.rank}</span>
-                    <Link to={`/players/${e.player_id}`} className="text-ink hover:underline">{playerNames[e.player_id] ?? `Player ${e.player_id}`}</Link>
+                    <Link to={`/players/${e.player_id}`} className="text-ink hover:underline">{e.full_name ?? playerNames[e.player_id] ?? `Player ${e.player_id}`}</Link>
                     {e.pinned && <Badge tone="accent">pinned</Badge>}
                     <Badge tone={el.tone}>{el.text}</Badge>
                   </span>
