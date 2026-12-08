@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-08 — Trend chart: identity beyond colour
+- `TrendChart`: each selected line ends in a slot marker shape (`TrendMark`, also the legend swatch) and,
+  with up to four lines, a direct name label at its end (`spreadLabels` keeps labels 12px apart).
+- Colour slots follow the player (`assignSlots`): removing one never repaints the others.
+- New series palette (`--gx-series-1..6`, dataviz reference hues minus orange/teal/red, which mean action,
+  better/worse and critical here); validated in both themes. Lines are 2px.
+
 ## 2026-12-08 — Game UI polish (deferred minors from phases 4a/4b)
 - Overview's matchup and outlook panels no longer fade in on load (`Panel still`; spec anti-goal).
 - Game tiles: a finished neutral-site game says "Final · Neutral site"; unplayed status is capitalised.

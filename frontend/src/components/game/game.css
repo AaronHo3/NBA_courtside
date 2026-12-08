@@ -76,9 +76,27 @@
   --gx-glow: 0 0 8px rgba(224, 166, 58, 0.35);
   --gx-lift: -2px;
   --gx-fade-ms: 180ms;
+
+  /* Trend chart series (dataviz reference palette, dark steps on #19191b). Order chosen with the
+     palette validator: all checks pass in both themes (worst adjacent CVD ΔE 11.1, normal ≥ 15).
+     Orange, teal/coral and red stay out: they mean action, better/worse and critical here. */
+  --gx-series-1: #338ced; /* blue */
+  --gx-series-2: #e24d8b; /* magenta */
+  --gx-series-3: #d28e05; /* yellow */
+  --gx-series-4: #00a888; /* aqua */
+  --gx-series-5: #9887ef; /* violet */
+  --gx-series-6: #0aac23; /* green */
 }
 
 :root[data-theme="light"] {
+  /* Light steps on #ffffff. Magenta, yellow and aqua sit under 3:1, so lines carry end labels,
+     marker shapes and the table (the validator's relief rule). */
+  --gx-series-1: #257de0;
+  --gx-series-2: #ee7fac;
+  --gx-series-3: #f2a600;
+  --gx-series-4: #00b894;
+  --gx-series-5: #6a4ce2;
+  --gx-series-6: #008a17;
   --gx-tier-pink-diamond-a: #e2559f;
   --gx-tier-pink-diamond-b: #8a4dd8;
   --gx-tier-pink-diamond-ink: #a3236a;
@@ -1319,11 +1337,14 @@ button.gx-trend-name:hover {
 }
 
 .gx-trend-swatch {
-  width: 10px;
-  height: 3px;
-  border-radius: 2px;
-  background: currentColor;
-  color: var(--gx-trend-colour, var(--c-ink-2));
+  flex: none;
+  overflow: visible;
+}
+
+.gx-trend-swatch line {
+  stroke: var(--gx-trend-colour, var(--c-ink-2));
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 .gx-trend-remove {
@@ -1361,21 +1382,34 @@ button.gx-trend-name:hover {
 .gx-trend-line {
   fill: none;
   stroke: var(--gx-trend-colour);
-  stroke-width: 2.5;
+  stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
-.gx-trend-dot {
+/* Colour slots follow the player (see assignSlots), never the list order. */
+.gx-trend-c0 { --gx-trend-colour: var(--gx-series-1); }
+.gx-trend-c1 { --gx-trend-colour: var(--gx-series-2); }
+.gx-trend-c2 { --gx-trend-colour: var(--gx-series-3); }
+.gx-trend-c3 { --gx-trend-colour: var(--gx-series-4); }
+.gx-trend-c4 { --gx-trend-colour: var(--gx-series-5); }
+.gx-trend-c5 { --gx-trend-colour: var(--gx-series-6); }
+
+/* End marker: the slot's colour and shape, with a 2px surface ring so it reads over other lines. */
+.gx-trend-mark circle,
+.gx-trend-mark path {
   fill: var(--gx-trend-colour);
+  stroke: var(--c-surface);
+  stroke-width: 2;
+  paint-order: stroke;
 }
 
-.gx-trend-c0 { --gx-trend-colour: var(--c-accent); }
-.gx-trend-c1 { --gx-trend-colour: var(--gx-tier-sapphire-a); }
-.gx-trend-c2 { --gx-trend-colour: var(--gx-tier-amethyst-a); }
-.gx-trend-c3 { --gx-trend-colour: var(--gx-tier-gold-a); }
-.gx-trend-c4 { --gx-trend-colour: var(--gx-tier-pink-diamond-a); }
-.gx-trend-c5 { --gx-trend-colour: var(--gx-tier-diamond-a); }
+/* End labels wear text ink, not the series colour; the marker beside them carries identity. */
+.gx-trend-label {
+  fill: var(--c-ink-2);
+  font-size: 11px;
+  dominant-baseline: auto;
+}
 
 .gx-trend-table {
   width: 100%;

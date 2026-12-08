@@ -1,5 +1,6 @@
 import { type JSX, type ReactNode, useMemo, useState } from 'react'
 import {
+  assignSlots,
   type Change,
   type Mover,
   movers,
@@ -12,6 +13,7 @@ import {
 } from './trends'
 import { TierBadge } from './TierBadge'
 import { TrendChart } from './TrendChart'
+import { TrendSwatch } from './TrendMark'
 
 export const MAX_CHART_PLAYERS = 6
 const TABLE_PAGE = 100
@@ -139,6 +141,7 @@ export function TrendsBoard({ series, dates, positions, ratingLabel, note, onOpe
   const [win, setWin] = useState<TrendWindow>('7d')
   const [position, setPosition] = useState<string>('All')
   const [picked, setPicked] = useState<string[] | null>(null)
+  const [slots, setSlots] = useState<Record<string, number>>({})
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'ovr', desc: true })
   const [showAll, setShowAll] = useState(false)
 
@@ -152,6 +155,8 @@ export function TrendsBoard({ series, dates, positions, ratingLabel, note, onOpe
 
   const fallback = moves.risers[0]?.series.id ?? rows[0]?.series.id
   const selected = useMemo(() => picked ?? (fallback ? [fallback] : []), [picked, fallback])
+  // Colour slots follow the player (assigned on add, kept until removed), never the list position.
+  const slotMap = useMemo(() => assignSlots(slots, selected), [slots, selected])
   const chartSeries = selected.map((id) => byId.get(id)).filter((s): s is TrendSeries => Boolean(s))
   const contextPos = pos ?? chartSeries[0]?.positions[0] ?? null
   const context = contextPos ? series.filter((s) => s.positions.includes(contextPos) && !selected.includes(s.id)) : []
@@ -173,7 +178,9 @@ export function TrendsBoard({ series, dates, positions, ratingLabel, note, onOpe
   const toggle = (id: string) => {
     const has = selected.includes(id)
     if (!has && selected.length >= MAX_CHART_PLAYERS) return
-    setPicked(has ? selected.filter((x) => x !== id) : [...selected, id])
+    const next = has ? selected.filter((x) => x !== id) : [...selected, id]
+    setPicked(next)
+    setSlots(assignSlots(slotMap, next))
   }
   const sortBy = (key: SortKey) => setSort((s) => ({ key, desc: s.key === key ? !s.desc : key !== 'name' }))
   const ariaSort = (key: SortKey) => (sort.key === key ? (sort.desc ? 'descending' : 'ascending') : 'none')
@@ -200,9 +207,9 @@ export function TrendsBoard({ series, dates, positions, ratingLabel, note, onOpe
 
       <figure className="gx-trend-figure">
         <figcaption className="gx-trend-legend">
-          {chartSeries.map((s, i) => (
-            <span key={s.id} className={`gx-trend-chip gx-trend-c${i}`}>
-              <span className="gx-trend-swatch" aria-hidden="true" />
+          {chartSeries.map((s) => (
+            <span key={s.id} className="gx-trend-chip">
+              <TrendSwatch slot={slotMap[s.id]} />
               {s.name}
               {rankOf(s.id) ? <span className="gx-trend-rank"> · {rankOf(s.id)}</span> : null}
               <button type="button" className="gx-trend-remove" aria-label={`Remove ${s.name} from the chart`} onClick={() => toggle(s.id)}>
@@ -215,7 +222,7 @@ export function TrendsBoard({ series, dates, positions, ratingLabel, note, onOpe
             {contextPos ? ` Faint lines: other ${contextPos}.` : ''}
           </span>
         </figcaption>
-        <TrendChart label={ratingLabel} dates={dates} series={chartSeries} context={context} describe={describe} />
+        <TrendChart label={ratingLabel} dates={dates} series={chartSeries} context={context} describe={describe} slotOf={(s) => slotMap[s.id]} />
       </figure>
 
       <table className="gx-trend-table">
