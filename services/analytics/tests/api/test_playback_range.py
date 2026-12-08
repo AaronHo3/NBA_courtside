@@ -171,3 +171,13 @@ def test_playback_is_refused_without_permission_and_before_a_derivative_exists(s
     r = c.get(f"/api/media/{not_ready}/playback")
     assert r.status_code == 404 and "not ready" in r.json()["error"].lower()
     assert c.get("/api/media/01HZZZZZZZZZZZZZZZZZZZZZZZ/playback").status_code == 404
+
+
+def test_playback_is_never_gzipped(setup):
+    c, ready, _, _ = setup
+    gz = {"Accept-Encoding": "gzip"}
+    full = c.get(f"/api/media/{ready}/playback", headers=gz)
+    part = c.get(f"/api/media/{ready}/playback", headers={**gz, "Range": "bytes=0-99"})
+    assert "content-encoding" not in full.headers
+    assert "content-encoding" not in part.headers
+    assert full.headers["content-length"] == str(len(BODY))

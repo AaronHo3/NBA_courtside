@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 import app.jobs.handlers.all  # noqa: F401, E402 - registers built-in job handlers
 from app.api.envelope import install_error_handlers
@@ -100,6 +101,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    # JSON payloads (the season trend is ~2 MB) compress ~10x; video and 206 ranges are left alone.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     install_error_handlers(app)
     app.state.settings = settings
     app.state.namespace = decision
