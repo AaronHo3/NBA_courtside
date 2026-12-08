@@ -166,3 +166,41 @@ export function tableRows(all: TrendSeries[], w: TrendWindow, latestDate: string
     .map((r) => ({ ...r, tier: tierFor(r.ovr) }))
     .sort((a, b) => b.ovr - a.ovr || a.series.name.localeCompare(b.series.name))
 }
+
+/**
+ * Chart colour slots that follow the player: everyone still selected keeps their slot, a newcomer
+ * takes the lowest free one. Removing a player never repaints the others.
+ */
+export function assignSlots(prev: Readonly<Record<string, number>>, ids: readonly string[]): Record<string, number> {
+  const kept = Object.fromEntries(ids.filter((id) => id in prev).map((id) => [id, prev[id]]))
+  const used = new Set(Object.values(kept))
+  const next: Record<string, number> = { ...kept }
+  for (const id of ids) {
+    if (id in next) continue
+    let slot = 0
+    while (used.has(slot)) slot++
+    used.add(slot)
+    next[id] = slot
+  }
+  return next
+}
+
+/**
+ * Label positions (same order as `ys`) at least `gap` apart, keeping their vertical order and staying
+ * within [min, max] when there is room: push down from the top, then back up from the bottom edge.
+ */
+export function spreadLabels(ys: readonly number[], gap: number, min: number, max: number): number[] {
+  const order = ys.map((y, i) => ({ y, i })).sort((a, b) => a.y - b.y || a.i - b.i)
+  const pos = order.map((o) => o.y)
+  for (let k = 0; k < pos.length; k++) pos[k] = Math.max(pos[k], min, k ? pos[k - 1] + gap : -Infinity)
+  for (let k = pos.length - 1; k >= 0; k--) pos[k] = Math.min(pos[k], k < pos.length - 1 ? pos[k + 1] - gap : max)
+  const out = new Array<number>(ys.length)
+  order.forEach((o, k) => {
+    out[o.i] = pos[k]
+  })
+  return out
+}
+
+/** Marker shape per chart slot: the line's identity without relying on colour. */
+export const MARK_SHAPES = ['circle', 'square', 'triangle', 'diamond', 'triangle-down', 'plus'] as const
+export type MarkShape = (typeof MARK_SHAPES)[number]

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { movers, ordinal, positionRank, rankLabel, tableRows, type TrendSeries, windowChange, windowStart } from './trends'
+import { assignSlots, movers, ordinal, positionRank, rankLabel, spreadLabels, tableRows, type TrendSeries, windowChange, windowStart } from './trends'
 
 function s(id: string, positions: string[], points: Array<[string, number]>): TrendSeries {
   return { id, name: `Player ${id}`, team: 'AAA', positions, points: points.map(([date, ovr]) => ({ date, ovr })) }
@@ -112,5 +112,34 @@ describe('tableRows', () => {
     const rows = tableRows(all, '7d', LATEST, 'G')
     expect(rows.map((r) => r.series.id)).toEqual(['a'])
     expect(rows[0].posLabel).toBe('G')
+  })
+})
+
+describe('assignSlots', () => {
+  it('keeps each player in its slot and gives a newcomer the lowest free one', () => {
+    expect(assignSlots({}, ['a', 'b', 'c'])).toEqual({ a: 0, b: 1, c: 2 })
+    expect(assignSlots({ a: 0, b: 1, c: 2 }, ['b', 'c'])).toEqual({ b: 1, c: 2 })
+    expect(assignSlots({ b: 1, c: 2 }, ['b', 'c', 'd'])).toEqual({ b: 1, c: 2, d: 0 })
+  })
+})
+
+describe('spreadLabels', () => {
+  it('leaves well-separated labels where they are', () => {
+    expect(spreadLabels([20, 80], 12, 0, 200)).toEqual([20, 80])
+  })
+
+  it('pushes colliding labels apart by at least the gap, keeping their order', () => {
+    const ys = spreadLabels([50, 52, 51], 12, 0, 200)
+    const sorted = [...ys].sort((a, b) => a - b)
+    expect(sorted[1] - sorted[0]).toBeGreaterThanOrEqual(12)
+    expect(sorted[2] - sorted[1]).toBeGreaterThanOrEqual(12)
+    expect(ys[0]).toBeLessThan(ys[2])
+    expect(ys[2]).toBeLessThan(ys[1])
+  })
+
+  it('stays inside the plot at the bottom edge', () => {
+    const ys = spreadLabels([198, 199], 12, 0, 200)
+    expect(Math.max(...ys)).toBeLessThanOrEqual(200)
+    expect(Math.abs(ys[0] - ys[1])).toBeGreaterThanOrEqual(12)
   })
 })

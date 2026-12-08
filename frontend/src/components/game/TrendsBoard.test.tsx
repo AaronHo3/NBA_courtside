@@ -78,6 +78,18 @@ describe('TrendsBoard', () => {
     expect(container.querySelectorAll('path.gx-trend-line')).toHaveLength(6)
   })
 
+  it('removing a player does not repaint the others', () => {
+    const { container } = board()
+    const table = screen.getByRole('table')
+    const show = (id: string) => fireEvent.click(within(table).getByRole('button', { name: `Show Player ${id} on the chart` }))
+    show('b')
+    show('c')
+    const colourOf = (name: string) => [...container.querySelectorAll('path.gx-trend-line')].find((p) => p.querySelector('title')?.textContent?.startsWith(name))?.getAttribute('class')
+    const before = colourOf('Player c')
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Player a from the chart' }))
+    expect(colourOf('Player c')).toBe(before)
+  })
+
   it('opening a player calls onOpen', () => {
     const onOpen = vi.fn()
     board({ onOpen })
