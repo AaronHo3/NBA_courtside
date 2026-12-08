@@ -82,9 +82,9 @@ export interface NbaRatings {
   isError: boolean
 }
 
-/** NBA OVR for every current-season player, fetched once; never blocks a page (get() is undefined until loaded). */
-export function useNbaRatings(): NbaRatings {
-  const q = useEnvelopeQuery<NbaRatingRow[], NbaRatingMeta>(['nba-ratings'], '/api/analytics/ratings/nba', undefined, { ...HOURLY, retry: 1 })
+/** NBA OVR for every player in a regular season (default: the current one); never blocks a page (get() is undefined until loaded). */
+export function useNbaRatings(season?: string): NbaRatings {
+  const q = useEnvelopeQuery<NbaRatingRow[], NbaRatingMeta>(['nba-ratings', season ?? null], '/api/analytics/ratings/nba', season ? { season } : undefined, { ...HOURLY, retry: 1 })
   const rows = q.data?.data
   const byId = useMemo(() => new Map((rows ?? []).map((r) => [r.player_id, r])), [rows])
   const get = useCallback((playerId: number) => byId.get(playerId), [byId])

@@ -13,10 +13,13 @@ const meta: NbaRatingMeta = {
 const SGA = 1628983
 const rated: NbaRatingRow = { player_id: SGA, ovr: 97, tier: 'Pink Diamond', reason: null, source: 'derived:balanced-lens', fetched_at: null }
 
-const state: { rating: NbaRatingRow | undefined; fantasy: { ovr: number } | null } = { rating: rated, fantasy: null }
+const state: { rating: NbaRatingRow | undefined; fantasy: { ovr: number } | null; asked: Array<string | undefined> } = { rating: rated, fantasy: null, asked: [] }
 
 vi.mock('@/hooks/useApi', () => ({
-  useNbaRatings: (): NbaRatings => ({ get: () => state.rating, meta, isLoading: false, isError: false }),
+  useNbaRatings: (season?: string): NbaRatings => {
+    state.asked.push(season)
+    return { get: () => state.rating, meta: { ...meta, season: season ?? meta.season }, isLoading: false, isError: false }
+  },
   useStatus: () => ({ data: undefined }),
 }))
 vi.mock('@/lib/fantasyBridge', async (importOriginal) => {
@@ -42,14 +45,14 @@ const profile = {
   timeline: [],
 } as unknown as PlayerProfile
 
-function renderHero() {
+function renderHero(focusSeason = '2025-26') {
   return render(
     <MemoryRouter>
       <ProfileHero
         profile={profile}
-        focusSeason="2025-26"
-        focusTimeline={{ season: '2025-26', stints: [{ season: '2025-26', season_type: 'Regular Season', team_id: 1, team_abbreviation: 'OKC', team_name: 'Thunder', gp: 60, min: 2000 }], traded: false, gp: 60, min: 2000 }}
-        playedSeasons={['2025-26']}
+        focusSeason={focusSeason}
+        focusTimeline={{ season: focusSeason, stints: [{ season: focusSeason, season_type: 'Regular Season', team_id: 1, team_abbreviation: 'OKC', team_name: 'Thunder', gp: 60, min: 2000 }], traded: false, gp: 60, min: 2000 }}
+        playedSeasons={['2023-24', '2025-26']}
         onFocusChange={() => {}}
         cardStats={[{ label: 'PTS', value: '31.4' }]}
       />
@@ -87,6 +90,12 @@ describe('ProfileHero', () => {
     state.rating = undefined
     renderHero()
     const card = screen.getByRole('group', { name: /NBA OVR, Unrated/ })
-    expect(card).toHaveAccessibleDescription(/not in the current season/)
+    expect(card).toHaveAccessibleDescription(/no 2025-26 regular season/)
+  })
+
+  it('the card rates the profile season, not the current one', () => {
+    renderHero('2023-24')
+    expect(state.asked.at(-1)).toBe('2023-24')
+    expect(screen.getByRole('group', { name: /NBA OVR/ })).toHaveAccessibleDescription(/Season: 2023-24/)
   })
 })
