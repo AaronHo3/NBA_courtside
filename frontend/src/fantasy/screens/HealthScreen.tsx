@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { SystemMenu, SystemRows } from '../../components/game/SystemMenu'
+import { useActiveSection } from '../../components/game/useActiveSection'
 import { api } from '../api/client'
 import type { HealthView } from '../api/types'
 import { Badge } from '../components/common/Badge'
@@ -12,12 +13,16 @@ const SECTIONS = [
   { id: 'snapshots', title: 'Snapshots' },
   { id: 'data-health', title: 'Data health report' },
 ] as const
+const SECTION_IDS = SECTIONS.map((s) => s.id)
 
 /** Backend status, every projection snapshot with provenance, and the data-health report. */
 export function HealthScreen() {
   const [health, setHealth] = useState<HealthView | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [active, setActive] = useState<string>('status')
+  const tracked = useActiveSection(SECTION_IDS, health !== null)
+  // A clicked item wins until scrolling reports a different section; then the scroll position does.
+  const [jumped, setJumped] = useState<{ id: string; from: string } | null>(null)
+  const active = jumped && jumped.from === tracked ? jumped.id : tracked
 
   useEffect(() => {
     api
@@ -29,14 +34,14 @@ export function HealthScreen() {
   if (error) return <ErrorState title="Backend unreachable">{error}</ErrorState>
   if (!health) return <LoadingState title="Loading /api/health" />
   const jump = (id: string) => {
-    setActive(id)
+    setJumped({ id, from: tracked })
     document.getElementById(id)?.scrollIntoView({ block: 'start' })
   }
   const demoOnly = health.snapshots.length > 0 && health.snapshots.every((s) => s.is_demo)
   return (
     <div className="stack">
       <PageHeader title="Data health" description="Where the numbers come from: snapshots, their sources and freshness, and the backend's own health report." />
-      <SystemMenu label="On this page" items={SECTIONS} activeId={active} onJump={jump}>
+      <SystemMenu label="On this page" items={SECTIONS} activeId={active} onJump={jump} hrefOf={() => '#/health'}>
       <section id="status" className="stack">
       {demoOnly && (
         <div className="callout error" role="status">

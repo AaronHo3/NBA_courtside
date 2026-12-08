@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 
-/** The section nearest the top of the viewport (the first id until the observer reports). */
-export function useActiveSection(ids: readonly string[]): string {
+/**
+ * The section nearest the top of the viewport (the first id until the observer reports).
+ * `enabled` defers observing until the sections are on the page (e.g. after data loads).
+ */
+export function useActiveSection(ids: readonly string[], enabled = true): string {
   const [active, setActive] = useState<string>(ids[0] ?? '')
   useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return
+    if (!enabled || typeof IntersectionObserver === 'undefined') return
     const visible = new Map<string, number>()
     const io = new IntersectionObserver(
       (entries) => {
@@ -22,6 +25,6 @@ export function useActiveSection(ids: readonly string[]): string {
       if (el) io.observe(el)
     }
     return () => io.disconnect()
-  }, [ids])
+  }, [ids, enabled])
   return active
 }
