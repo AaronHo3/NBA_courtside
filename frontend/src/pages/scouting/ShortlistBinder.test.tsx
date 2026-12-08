@@ -61,4 +61,16 @@ describe('ShortlistBinder', () => {
     expect(screen.getByText('Ineligible: missing oreb_pct')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Unpin Alpha Big' })).toBeInTheDocument()
   })
+
+  it('renders nothing without entries', () => {
+    const { container } = render(<MemoryRouter><ShortlistBinder entries={[]} season="2025-26" onPin={vi.fn()} onRemove={vi.fn()} /></MemoryRouter>)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('a long note is shortened on the card', () => {
+    const note = 'Strong closeout speed but needs to finish better through contact at the rim'
+    binder([entry({ note })])
+    expect(screen.queryByText(note)).toBeNull()
+    expect(screen.getByText(/^Strong closeout speed but needs to…$/)).toHaveAttribute('title', note)
+  })
 })

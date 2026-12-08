@@ -115,10 +115,10 @@ export default function Overview() {
       {sid && ov && linked && (
         <div className="flex flex-col gap-5">
           <div className="grid gap-5 lg:grid-cols-12">
-            <Panel question="This week's matchup" className="lg:col-span-8" actions={<Link to={fantasyHref('season', sid, { tab: 'matchups' })} className="text-xs text-accent hover:underline">Full matchup →</Link>}>
+            <Panel question="This week's matchup" still className="lg:col-span-8" actions={<Link to={fantasyHref('season', sid, { tab: 'matchups' })} className="text-xs text-accent hover:underline">Full matchup →</Link>}>
               <LobbyMatchup ov={ov} brief={briefData} userId={userId} names={names} />
             </Panel>
-            <Panel question="Season outlook" className="lg:col-span-4" actions={<Link to={fantasyHref('season', sid, { tab: 'power' })} className="text-xs text-accent hover:underline">All teams →</Link>}>
+            <Panel question="Season outlook" still className="lg:col-span-4" actions={<Link to={fantasyHref('season', sid, { tab: 'power' })} className="text-xs text-accent hover:underline">All teams →</Link>}>
               {myPower ? (
                 <RankOutlook power={myPower} teams={ov.power.length} categories={ov.league_categories}>
                   <div className="flex flex-col gap-2 border-t border-line pt-3">

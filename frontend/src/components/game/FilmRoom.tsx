@@ -1,4 +1,5 @@
 import type { JSX, ReactNode } from 'react'
+import { type HudMode, MODE_TEXT } from './hudMode'
 
 /** A dark "film room" frame around footage and its timeline. Dark in both themes. */
 export function FilmFrame({ title, children }: { title: string; children: ReactNode }): JSX.Element {
@@ -12,10 +13,6 @@ export function FilmFrame({ title, children }: { title: string; children: ReactN
     </section>
   )
 }
-
-export type HudMode = 'live' | 'replay' | 'unknown' | 'non_game' | null
-
-const MODE_TEXT: Record<Exclude<HudMode, null>, string> = { live: 'LIVE', replay: 'REPLAY', unknown: 'UNKNOWN', non_game: 'NON-GAME' }
 
 /** Replay-style HUD: the segment's class at the playhead (always in words) and the time code. */
 export function ReplayHud({ time, total, mode }: { time: string; total: string; mode: HudMode }): JSX.Element {

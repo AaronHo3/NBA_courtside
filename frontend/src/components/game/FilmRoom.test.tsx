@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { FilmFrame, ReplayHud } from './FilmRoom'
+import { hudModeOf } from './hudMode'
 
 describe('FilmFrame', () => {
   it('frame is a labelled section', () => {
@@ -33,5 +34,24 @@ describe('ReplayHud', () => {
     const hud = screen.getByRole('status')
     expect(hud).toHaveTextContent('NO SEGMENT')
     expect(hud).toHaveTextContent('0:12.0 / 1:00.0')
+  })
+})
+
+describe('hudModeOf', () => {
+  it('passes known segment classes through', () => {
+    expect(hudModeOf('live')).toBe('live')
+    expect(hudModeOf('non_game')).toBe('non_game')
+  })
+
+  it('anything else is no segment', () => {
+    expect(hudModeOf('timeout')).toBeNull()
+    expect(hudModeOf('toString')).toBeNull()
+    expect(hudModeOf(null)).toBeNull()
+    expect(hudModeOf(undefined)).toBeNull()
+  })
+
+  it('an unknown class never renders an empty chip', () => {
+    render(<ReplayHud time="0:01" total="0:10" mode={hudModeOf('timeout')} />)
+    expect(screen.getByRole('status')).toHaveTextContent('NO SEGMENT')
   })
 })

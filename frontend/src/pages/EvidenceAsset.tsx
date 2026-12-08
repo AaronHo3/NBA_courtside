@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { FilmFrame, type HudMode, ReplayHud } from '@/components/game/FilmRoom'
+import { FilmFrame, ReplayHud } from '@/components/game/FilmRoom'
+import { hudModeOf } from '@/components/game/hudMode'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Badge, Button, EmptyState, ErrorState, Loading, Panel, Refetching, Segmented } from '@/components/ui'
 import { useCapabilities } from '@/hooks/useApi'
@@ -58,7 +59,7 @@ export default function EvidenceAsset() {
   const durationMs = duration ?? d?.asset.duration_ms ?? 0
   // The HUD names the class of the segment under the playhead (rejected segments don't count).
   const atPlayhead = (segments.data?.data ?? []).find((s) => s.review_status !== 'rejected' && s.media_start_ms <= timeMs && timeMs < s.media_end_ms)
-  const hudMode: HudMode = (atPlayhead?.classification as HudMode | undefined) ?? null
+  const hudMode = hudModeOf(atPlayhead?.classification)
   const windowMs: [number, number] | null = inMs >= 0 && outMs > inMs ? [inMs, outMs] : null
   const selectedSegment = segments.data?.data.find((s) => s.segment_id === seg) ?? null
   const selectedAnnotation = annotations.data?.data.find((a) => a.annotation_id === ann) ?? null

@@ -21,7 +21,15 @@ describe('gameBoardProps', () => {
     expect(unplayed.left.score).toBe('–')
     expect(unplayed.right?.score).toBe('–')
     expect(unplayed.centerSub).toBe('Scheduled')
-    expect(gameBoardProps(game({ neutral_site: true }), teams).centerSub).toBe('Neutral site')
+  })
+
+  it('a finished neutral-site game still says Final', () => {
+    expect(gameBoardProps(game({ neutral_site: true }), teams).centerSub).toBe('Final · Neutral site')
+  })
+
+  it('an unscored game shows its status capitalised', () => {
+    expect(gameBoardProps(game({ home_score: null, away_score: null, status: 'scheduled' }), teams).centerSub).toBe('Scheduled')
+    expect(gameBoardProps(game({ home_score: null, away_score: null, status: 'scheduled', neutral_site: true }), teams).centerSub).toBe('Neutral site')
   })
 
   it('unknown team falls back to its id', () => {
