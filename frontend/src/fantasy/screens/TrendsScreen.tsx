@@ -12,6 +12,8 @@ import { useDraftStore } from '../store/draftStore'
 const FANTASY_POSITIONS = ['PG', 'SG', 'SF', 'PF', 'C']
 const RATING = 'Fantasy OVR'
 const NO_LOGS = 'No game logs stored yet — refresh game logs on My league.'
+/** Demo leagues run on synthetic logs, so there is nothing to refresh. */
+const NO_DEMO_DAYS = 'The demo league has no game days yet.'
 
 function toSeries(res: TrendsResponse): TrendSeries[] {
   return res.series.map((s) => ({ id: s.player_id, name: s.name, team: s.team ?? null, positions: s.positions, points: s.points }))
@@ -73,7 +75,7 @@ export function TrendsScreen() {
       ) : !data ? (
         <LoadingState title="Rebuilding the season" />
       ) : (
-        <TrendsBoard series={series} dates={data.dates} positions={FANTASY_POSITIONS} ratingLabel={RATING} note={note} empty={data.reason ? NO_LOGS : undefined} />
+        <TrendsBoard series={series} dates={data.dates} positions={FANTASY_POSITIONS} ratingLabel={RATING} note={note} empty={data.reason ? (data.is_demo ? NO_DEMO_DAYS : NO_LOGS) : undefined} />
       )}
     </div>
   )

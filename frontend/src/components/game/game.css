@@ -1386,12 +1386,13 @@ button.gx-trend-name:hover {
 .gx-trend-table th,
 .gx-trend-table td {
   padding: 6px 8px;
+  font-weight: inherit;
   border-bottom: 1px solid var(--c-line);
   text-align: left;
   white-space: nowrap;
 }
 
-.gx-trend-table th {
+.gx-trend-table thead th {
   color: var(--c-ink-2);
   font-size: 11px;
   font-weight: 700;

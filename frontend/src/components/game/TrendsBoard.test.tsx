@@ -61,7 +61,8 @@ describe('TrendsBoard', () => {
 
   it('new players read "new" in the table and stay out of movers', () => {
     board()
-    const row = screen.getByRole('row', { name: /Player n/ })
+    const row = screen.getByRole('rowheader', { name: /Player n/ }).closest('tr')!
+    expect(row).not.toHaveAttribute('aria-label')
     expect(within(row).getByText('new')).toBeInTheDocument()
     expect(within(screen.getByRole('list', { name: 'Risers' })).queryByText(/Player n/)).toBeNull()
   })
@@ -71,7 +72,7 @@ describe('TrendsBoard', () => {
     const { container } = render(<TrendsBoard series={many} dates={D} positions={['G']} ratingLabel="NBA OVR" />)
     expect(container.querySelectorAll('path.gx-trend-line')).toHaveLength(1)
     for (let i = 0; i < 7; i++) {
-      const btn = within(screen.getByRole('row', { name: `Player p${i}` })).getByRole('button', { name: `Show Player p${i} on the chart` })
+      const btn = within(screen.getByRole('table')).getByRole('button', { name: `Show Player p${i} on the chart` })
       if (btn.getAttribute('aria-pressed') !== 'true') fireEvent.click(btn)
     }
     expect(container.querySelectorAll('path.gx-trend-line')).toHaveLength(6)
@@ -80,7 +81,7 @@ describe('TrendsBoard', () => {
   it('opening a player calls onOpen', () => {
     const onOpen = vi.fn()
     board({ onOpen })
-    fireEvent.click(within(screen.getByRole('row', { name: /Player b/ })).getByRole('button', { name: 'Player b' }))
+    fireEvent.click(within(screen.getByRole('rowheader', { name: /Player b/ }).closest('tr')!).getByRole('button', { name: 'Player b' }))
     expect(onOpen).toHaveBeenCalledWith('b')
   })
 

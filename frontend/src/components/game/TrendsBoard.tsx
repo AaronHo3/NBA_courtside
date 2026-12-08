@@ -249,14 +249,14 @@ export function TrendsBoard({ series, dates, positions, ratingLabel, note, onOpe
         </thead>
         <tbody>
           {visible.map((r) => (
-            <tr key={r.series.id} aria-label={r.series.name}>
+            <tr key={r.series.id}>
               <td>
                 <ChartButton s={r.series} on={selected.includes(r.series.id)} onToggle={toggle} />
               </td>
-              <td>
+              <th scope="row">
                 <Name s={r.series} onOpen={onOpen} />
                 {r.series.team ? <span className="gx-trend-team"> {r.series.team}</span> : null}
-              </td>
+              </th>
               <td>{r.series.positions.join('/') || '—'}</td>
               <td>
                 <TierBadge ovr={r.ovr} />

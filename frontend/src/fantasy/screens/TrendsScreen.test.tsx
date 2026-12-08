@@ -56,6 +56,13 @@ describe('TrendsScreen', () => {
     expect(await screen.findByText('No game logs stored yet — refresh game logs on My league.')).toBeInTheDocument()
   })
 
+  it('demo league empty state does not ask for a refresh', async () => {
+    response = make({ series: [], dates: [], reason: 'no game logs stored yet', is_demo: true })
+    render(<TrendsScreen />)
+    expect(await screen.findByText('The demo league has no game days yet.')).toBeInTheDocument()
+    expect(screen.queryByText(/refresh game logs/)).toBeNull()
+  })
+
   it('switching league never shows the previous league\'s board', async () => {
     render(<TrendsScreen />)
     await screen.findByRole('list', { name: 'Risers' })
