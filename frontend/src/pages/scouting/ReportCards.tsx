@@ -16,9 +16,9 @@ function reportPlayers(report: Report): NbaCardPlayer[] {
   return (stat?.players ?? []).map((p) => ({ player_id: p.player_id, full_name: p.full_name }))
 }
 
-/** The players' cards on top of a report; each opens the player's profile for the report's season. */
+/** The players' cards on top of a report, rated for the report's season; each opens the player's profile for that season. */
 export function ReportCards({ report }: { report: Report }) {
-  const ratings = useNbaRatings()
+  const ratings = useNbaRatings(report.season)
   const isDemo = useStatus().data?.data.is_demo
   const navigate = useNavigate()
   const players = reportPlayers(report)

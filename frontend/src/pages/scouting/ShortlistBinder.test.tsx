@@ -5,11 +5,12 @@ import type { NbaRatings } from '@/hooks/useApi'
 import type { ShortlistEntry } from '@/lib/types'
 import { ShortlistBinder } from './ShortlistBinder'
 
+const ratedSeasons = vi.hoisted(() => [] as Array<string | undefined>)
 vi.mock('@/hooks/useApi', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/hooks/useApi')>()
   return {
     ...actual,
-    useNbaRatings: (): NbaRatings => ({
+    useNbaRatings: (season?: string): NbaRatings => (ratedSeasons.push(season), {
       get: (id) => (id === 1 ? { player_id: 1, ovr: 88, tier: 'Amethyst', reason: null, source: 'demo', fetched_at: null } : undefined),
       meta: undefined,
       isLoading: false,
@@ -34,6 +35,12 @@ function binder(entries: ShortlistEntry[], onPin = vi.fn(), onRemove = vi.fn()) 
 }
 
 describe('ShortlistBinder', () => {
+  it("rates the shortlist's season", () => {
+    ratedSeasons.length = 0
+    binder([entry({})])
+    expect(new Set(ratedSeasons)).toEqual(new Set(['2025-26']))
+  })
+
   it('renders one card per entry in rank order', () => {
     binder([entry({ player_id: 2, rank: 2, full_name: 'Bravo Wing' }), entry({})])
     const items = within(screen.getByRole('list', { name: 'Shortlist cards' })).getAllByRole('listitem')

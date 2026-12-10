@@ -824,7 +824,7 @@ export type Report = {
 }
 export type ReportSummary = { report_id: string; title: string; status: string; season: string; season_type: string; shortlist_id: string | null; llm_mode: string; claim_count: number; created_at: string; updated_at: string }
 
-/** One row of GET /api/analytics/ratings/nba (NBA OVR, current regular season). */
+/** One row of GET /api/analytics/ratings/nba (NBA OVR for one regular season; default the current one). */
 export interface NbaRatingRow {
   player_id: number
   ovr: number | null

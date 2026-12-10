@@ -83,7 +83,7 @@ export default function Rankings() {
                 actions={<Button size="sm" onClick={() => downloadCsv(`rankings_${s.season}_${s.isCustom ? 'custom' : s.lens}_${meta.mode}_${meta.normalization}.csv`, csvRows(s.rows, meta))} disabled={!s.rows.length}>Download CSV</Button>}
               >
                 <div className={s.query.isFetching ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
-                  <RankingTable rows={eligible} meta={meta} colors={s.colors} />
+                  <RankingTable rows={eligible} meta={meta} colors={s.colors} season={s.season} />
                 </div>
               </Panel>
 

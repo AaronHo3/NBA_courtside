@@ -5,11 +5,12 @@ import type { NbaRatings } from '@/hooks/useApi'
 import type { Report, ShortlistEntry } from '@/lib/types'
 import { ReportCards } from './ReportCards'
 
+const ratedSeasons = vi.hoisted(() => [] as Array<string | undefined>)
 vi.mock('@/hooks/useApi', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/hooks/useApi')>()
   return {
     ...actual,
-    useNbaRatings: (): NbaRatings => ({ get: () => undefined, meta: undefined, isLoading: false, isError: false }),
+    useNbaRatings: (season?: string): NbaRatings => (ratedSeasons.push(season), { get: () => undefined, meta: undefined, isLoading: false, isError: false }),
     useStatus: () => ({ data: undefined }),
   }
 })
@@ -33,6 +34,12 @@ const names = () =>
     .map((a) => a.getAttribute('aria-label') ?? a.textContent)
 
 describe('ReportCards', () => {
+  it("rates the report's season", () => {
+    ratedSeasons.length = 0
+    render(<MemoryRouter><ReportCards report={report({ season: '2022-23', shortlist: shortlist([entry(1, 1, 'Alpha')]) })} /></MemoryRouter>)
+    expect(new Set(ratedSeasons)).toEqual(new Set(['2022-23']))
+  })
+
   it('cards come from the shortlist in rank order', () => {
     render(<MemoryRouter><ReportCards report={report({ shortlist: shortlist([entry(2, 2, 'Bravo'), entry(1, 1, 'Alpha')]) })} /></MemoryRouter>)
     expect(names()).toEqual([expect.stringContaining('Alpha'), expect.stringContaining('Bravo')])

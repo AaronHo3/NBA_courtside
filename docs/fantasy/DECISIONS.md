@@ -524,3 +524,12 @@ plan `docs/superpowers/plans/2026-12-07-courtside-game-ui-phase4b.md`.
   In the hash-routed copilot the menu scrolls (`onJump`) instead of following `#id`.
 - Fantasy `base.css` `a` now excludes `gx-` classes like the other element rules (DEC-31 note).
 - Tables are never removed: every table is one toggle away (List view or Table view).
+
+## DEC-44 — 2026-12-10 — NBA OVR follows the season a page shows
+Supersedes the "current regular season" part of DEC-41. `GET /api/ratings/nba?season=` rates any
+regular season (cached per season), and every view that shows one season asks for that season:
+player profile, Rankings, Explorer (cards and tier colours), Teams roster hand, Shooting card,
+Scouting shortlist binder and report cards. Compare, Matchups (multi-season) and Data & methods
+keep the default, the current regular season. A player with no row in the rated season reads
+"no <season> regular season". The Explorer's "tier colours are another season" note is gone
+because the mismatch can no longer happen.
