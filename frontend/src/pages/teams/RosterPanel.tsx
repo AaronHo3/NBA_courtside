@@ -66,10 +66,10 @@ function CompareButton({ row }: { row: RosterRow }) {
   )
 }
 
-/** The roster as a hand of mini cards, most minutes first; each opens the player's profile. */
-function RosterHand({ roster, team }: { roster: RosterRow[]; team: string }) {
+/** The roster as a hand of mini cards rated for the team's season, most minutes first; each opens the player's profile for that season. */
+function RosterHand({ roster, team, season }: { roster: RosterRow[]; team: string; season: string }) {
   const navigate = useNavigate()
-  const ratings = useNbaRatings()
+  const ratings = useNbaRatings(season)
   const isDemo = useStatus().data?.data.is_demo
   const byMinutes = useMemo(() => [...roster].sort((a, b) => (num(b.min) ?? -1) - (num(a.min) ?? -1)), [roster])
   if (!byMinutes.length) return null
@@ -77,7 +77,7 @@ function RosterHand({ roster, team }: { roster: RosterRow[]; team: string }) {
     <ul role="list" aria-label={`${team} roster`} className="gx-hand">
       {byMinutes.map((r) => (
         <li key={r.player_id}>
-          <PlayerCard {...nbaCardProps(r, ratings.get(r.player_id), ratings.meta, isDemo)} size="mini" onOpen={() => navigate(`/players/${r.player_id}`)} />
+          <PlayerCard {...nbaCardProps(r, ratings.get(r.player_id), ratings.meta, isDemo)} size="mini" onOpen={() => navigate(`/players/${r.player_id}?season=${encodeURIComponent(season)}`)} />
         </li>
       ))}
     </ul>
@@ -127,7 +127,7 @@ export function RosterPanel({ roster, team, caveat }: { roster: RosterRow[]; tea
       }
     >
       <div className="flex flex-col gap-4">
-        <RosterHand roster={roster} team={team.abbreviation} />
+        <RosterHand roster={roster} team={team.abbreviation} season={team.season} />
         <SharesChart roster={roster} />
         <DataTable key={sortId} data={roster} columns={columns} rowKey={(r) => r.player_id} initialSort={[{ id: sortId, desc: true }]} maxHeight={520} dense pinFirstColumn emptyMessage="No roster rows for this season." />
         <Note>{roster.length} players. {caveat ?? 'Team ratings are provider/derived estimates; player ratings do not add up to them.'} On/off net is raw and not adjusted for teammates, opponents or minutes. Traded players show their stint with this team only.</Note>

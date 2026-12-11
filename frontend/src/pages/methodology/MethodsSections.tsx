@@ -141,9 +141,9 @@ export function RatingsSection() {
             ? balanced.components.map((c, i) => <span key={c.metric}>{i > 0 && ', '}<span>{c.label} (weight {c.weight}{c.higher_is_better ? '' : ', lower is better'})</span></span>)
             : 'loading…'}
           .</>,
-        <>Population: players with at least {meta?.min_gp ?? 10} games and {meta?.min_minutes ?? 100} minutes in the current regular season. The best score in that population is 99, the lowest 40, and everyone else is placed linearly by rank between them.</>,
-        <>Unrated ("—") means the player is under those minimums ("not enough games"), is missing a lens component ("missing components"), or has no current regular-season row ("not in the current season"). An unrated player is never shown as 40.</>,
-        <>Cards always show the current regular season's rating, whatever season a page's tables show. It is recomputed when the data is refreshed.</>,
+        <>Population: players with at least {meta?.min_gp ?? 10} games and {meta?.min_minutes ?? 100} minutes in that regular season. The best score in that population is 99, the lowest 40, and everyone else is placed linearly by rank between them.</>,
+        <>Unrated ("—") means the player is under those minimums ("not enough games"), is missing a lens component ("missing components"), or has no regular-season row that season ("no … regular season", naming the season). An unrated player is never shown as 40.</>,
+        <>Each page rates the season it shows (its regular season, even when the page shows playoffs); pages without a season use the current regular season. Ratings are recomputed when the data is refreshed.</>,
       ]} />
       <h3 className="mt-3 text-sm font-semibold text-ink">Fantasy OVR</h3>
       <P>{FANTASY_RATING_HELP}</P>

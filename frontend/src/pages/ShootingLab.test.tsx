@@ -34,6 +34,7 @@ vi.mock('@/components/court/useContainerWidth', () => ({
   useContainerWidth: () => [{ current: null }, width.value],
 }))
 
+const ratedSeasons = vi.hoisted(() => [] as Array<string | undefined>)
 vi.mock('@/hooks/useApi', () => ({
   useStatus: () => ok({ default_season: '2025-26', default_season_type: 'Regular Season', seasons: ['2025-26'], season_types: ['Regular Season'], coverage: { '2025-26': { 'Regular Season': { shots: 'ok' } } } }),
   useCourt: () => ok(GEOMETRY),
@@ -46,7 +47,7 @@ vi.mock('@/hooks/useApi', () => ({
   useHexbins: () => ok([bin(0, 6, 20, 10), bin(1, 6, 3, 1)], { available: true, total_fga: 23, total_fgm: 11 }),
   useZones: () => ok([zone('Mid-Range', 23, 11), zone('Restricted Area', 40, 26)], { available: true }),
   useShotEvidence: () => idle(),
-  useNbaRatings: () => ({ get: () => ({ player_id: 1, ovr: 81, tier: 'Ruby', reason: null, source: 'demo', fetched_at: null }), meta: undefined, isLoading: false, isError: false }),
+  useNbaRatings: (season?: string) => (ratedSeasons.push(season), { get: () => ({ player_id: 1, ovr: 81, tier: 'Ruby', reason: null, source: 'demo', fetched_at: null }), meta: undefined, isLoading: false, isError: false }),
 }))
 
 const { default: ShootingLab } = await import('./ShootingLab')
@@ -107,6 +108,12 @@ describe('ShootingLab', () => {
     fireEvent.click(row)
     expect(new URLSearchParams(loc.search).get('sel')).toBe('z:Restricted Area')
     expect(screen.getByTestId('zone-outline')).toHaveAttribute('data-zone', 'Restricted Area')
+  })
+
+  it("the shooter's card rates the season on the court", () => {
+    ratedSeasons.length = 0
+    renderAt('/shooting?season=2025-26&player=1')
+    expect(new Set(ratedSeasons)).toEqual(new Set(['2025-26']))
   })
 
   it('shows the player card beside the court', () => {

@@ -20,6 +20,7 @@ const row = (player_id: number, full_name: string, pts: number): PlayerRow => ({
   height_in: null, weight_lb: null, wingspan_in: null, standing_reach_in: null, wingspan_height_ratio: null, on_off_net: null,
   pts, fga: 15, ts_pct: 0.58, usg_pct: 0.24,
 })
+const ratedSeasons = vi.hoisted(() => [] as Array<string | undefined>)
 const ratingsMeta = vi.hoisted(() => ({ current: undefined as undefined | { season: string; method: string } }))
 const ROWS = [row(101, 'Ann Archer', 25), row(202, 'Bo Baker', 18)]
 
@@ -31,7 +32,7 @@ vi.mock('@/hooks/useApi', () => ({
   },
   useTeams: () => ({ data: undefined }),
   useStatus: () => ({ data: undefined }),
-  useNbaRatings: () => ({
+  useNbaRatings: (season?: string) => (ratedSeasons.push(season), {
     get: (id: number) => (id === 101 ? { player_id: 101, ovr: 93, tier: 'Diamond', reason: null, source: 'demo', fetched_at: null } : undefined),
     meta: ratingsMeta.current,
     isLoading: false,
@@ -153,19 +154,14 @@ describe('LeagueExplorer interaction', () => {
     expect(location()).toMatch(/^\/players\/101/)
   })
 
-  it('says which season the tier colours come from when it is not the page season', () => {
-    ratingsMeta.current = { season: '2026-27', method: 'm' }
-    renderPage()
-    fireEvent.change(screen.getByRole('combobox', { name: 'Colour' }), { target: { value: '__tier' } })
-    expect(screen.getByTestId('explorer-tier-season')).toHaveTextContent('2026-27')
-    expect(screen.getByTestId('explorer-encoding')).toHaveTextContent('Colour: Tier (NBA OVR 2026-27)')
-    ratingsMeta.current = undefined
-  })
-
-  it('no season note when the ratings season is the page season', () => {
+  it('cards and tier colours rate the page season, so no season note is needed', () => {
+    ratedSeasons.length = 0
     ratingsMeta.current = { season: '2025-26', method: 'm' }
     renderPage()
     fireEvent.change(screen.getByRole('combobox', { name: 'Colour' }), { target: { value: '__tier' } })
+    fireEvent.click(screen.getAllByRole('button', { name: /Ann Archer/ })[0])
+    expect(ratedSeasons.length).toBeGreaterThan(0)
+    expect(new Set(ratedSeasons)).toEqual(new Set(['2025-26']))
     expect(screen.queryByTestId('explorer-tier-season')).toBeNull()
     ratingsMeta.current = undefined
   })

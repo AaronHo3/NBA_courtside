@@ -14,6 +14,11 @@ export function nbaRatingHelp(meta?: NbaRatingMeta): string {
   return meta.season ? `${method} Season: ${meta.season}.` : method
 }
 
+/** Why a player has no row in loaded ratings: he did not play the rated regular season. */
+export function missingSeasonText(meta: NbaRatingMeta): string {
+  return meta.season ? `no ${meta.season} regular season` : 'not in the rated season'
+}
+
 export interface NbaCardPlayer {
   player_id: number
   full_name: string
@@ -34,8 +39,8 @@ export function nbaCardProps(p: NbaCardPlayer, rating: NbaRatingRow | undefined,
     ovr,
     ratingLabel: NBA_RATING_LABEL,
     ratingHelp: nbaRatingHelp(meta),
-    // Task 1 rates every player with a current regular-season row, so a loaded table without him means he did not play this season.
-    tags: ovr === null && loaded ? [{ text: rating ? (rating.reason ?? 'not enough games') : 'not in the current season' }] : [],
+    // Every player with a regular-season row in the rated season gets a row, so a loaded table without him means he did not play it.
+    tags: ovr === null && loaded ? [{ text: rating ? (rating.reason ?? 'not enough games') : missingSeasonText(meta) }] : [],
     demo: isDemo,
   }
 }

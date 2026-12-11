@@ -34,15 +34,12 @@ function HeroCard({ profile, season, team, stats, fantasyOvr }: HeroCardProps) {
   const status = useStatus()
   const [choice, setChoice] = useState<RatingChoice>('nba')
   const { bio } = profile
-  const base = nbaCardProps(
+  const nba = nbaCardProps(
     { player_id: bio.player_id, full_name: bio.full_name, team_abbreviation: team, position: bio.position },
     ratings.get(bio.player_id),
     ratings.meta,
     status.data?.data.is_demo,
   )
-  // The shared fallback says "current season"; here the ratings are for the profile season.
-  const missing = !ratings.get(bio.player_id) && ratings.meta !== undefined
-  const nba = missing ? { ...base, tags: [{ text: `no ${season} regular season` }] } : base
   const hasFantasy = fantasyOvr !== undefined
   const shown = hasFantasy && choice === 'fantasy' ? { ...nba, ovr: fantasyOvr, ratingLabel: FANTASY_RATING_LABEL, ratingHelp: FANTASY_RATING_HELP, tags: [] } : nba
   return (

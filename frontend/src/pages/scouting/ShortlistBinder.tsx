@@ -31,7 +31,7 @@ export function ShortlistBinder({ entries, season, onPin, onRemove }: {
   onPin: (e: ShortlistEntry) => void
   onRemove: (e: ShortlistEntry) => void
 }) {
-  const ratings = useNbaRatings()
+  const ratings = useNbaRatings(season)
   const isDemo = useStatus().data?.data.is_demo
   const navigate = useNavigate()
   if (!entries.length) return null

@@ -25,7 +25,7 @@ export interface SelectionStripProps {
 /** The act half of select-then-act: who is selected, its plotted values, and the two things you can do with it. */
 export function SelectionStrip({ row, hoverRow = null, season, getMetric, normalization, x, y, inCompare, compareFull, onToggleCompare, onClear }: SelectionStripProps) {
   const navigate = useNavigate()
-  const ratings = useNbaRatings()
+  const ratings = useNbaRatings(season)
   const isDemo = useStatus().data?.data.is_demo
   if (!row) {
     return <p className="text-xs text-ink-3">Click a marker or a table row to select a player.</p>

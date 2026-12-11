@@ -7,9 +7,10 @@ const ratings: Record<number, { player_id: number; ovr: number | null; tier: str
   1: { player_id: 1, ovr: 97, tier: 'Pink Diamond', reason: null, source: 'demo', fetched_at: null },
   2: { player_id: 2, ovr: null, tier: null, reason: 'not enough games', source: 'demo', fetched_at: null },
 }
+const ratedSeasons = vi.hoisted(() => [] as Array<string | undefined>)
 vi.mock('@/hooks/useApi', () => ({
   useMetricIndex: () => ({ get: () => undefined, list: [] }),
-  useNbaRatings: () => ({ get: (id: number) => ratings[id], meta: undefined, isLoading: false, isError: false }),
+  useNbaRatings: (season?: string) => (ratedSeasons.push(season), { get: (id: number) => ratings[id], meta: undefined, isLoading: false, isError: false }),
 }))
 
 // jsdom has no layout; give elements a height so the virtualiser renders rows.
@@ -28,7 +29,7 @@ const row = (rank: number, id: number, name: string, score: number): RankingRow 
 
 describe('Rankings', () => {
   it('pins the player column in the ranking table', () => {
-    render(<MemoryRouter><RankingTable rows={[row(1, 1, 'Alpha Guard', 90), row(2, 2, 'Bravo Wing', 40)]} meta={meta} colors={new Map([['pts', '#f00']])} /></MemoryRouter>)
+    render(<MemoryRouter><RankingTable rows={[row(1, 1, 'Alpha Guard', 90), row(2, 2, 'Bravo Wing', 40)]} meta={meta} colors={new Map([['pts', '#f00']])} season="2024-25" /></MemoryRouter>)
     const [firstHead] = screen.getAllByRole('columnheader')
     expect(firstHead).toHaveTextContent('Player')
     expect(firstHead).toHaveStyle({ position: 'sticky', left: '0px' })
@@ -41,7 +42,7 @@ describe('Rankings', () => {
 
   it('sorts the player column by name', async () => {
     const names = () => screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent)
-    render(<MemoryRouter><RankingTable rows={[row(1, 1, 'Charlie Big', 90), row(2, 2, 'Alpha Guard', 70), row(3, 3, 'Bravo Wing', 40)]} meta={meta} colors={new Map([['pts', '#f00']])} /></MemoryRouter>)
+    render(<MemoryRouter><RankingTable rows={[row(1, 1, 'Charlie Big', 90), row(2, 2, 'Alpha Guard', 70), row(3, 3, 'Bravo Wing', 40)]} meta={meta} colors={new Map([['pts', '#f00']])} season="2024-25" /></MemoryRouter>)
     const rankHead = screen.getByRole('columnheader', { name: /Rank/ })
     expect(rankHead).toHaveAttribute('aria-sort', 'ascending')
     expect(names()[0]).toContain('Charlie Big')
@@ -54,9 +55,10 @@ describe('Rankings', () => {
   })
 
   it("shows each player's NBA OVR tier", () => {
-    render(<MemoryRouter><RankingTable rows={[row(1, 1, 'Alpha Guard', 90), row(2, 2, 'Bravo Wing', 40)]} meta={meta} colors={new Map([['pts', '#f00']])} /></MemoryRouter>)
+    render(<MemoryRouter><RankingTable rows={[row(1, 1, 'Alpha Guard', 90), row(2, 2, 'Bravo Wing', 40)]} meta={meta} colors={new Map([['pts', '#f00']])} season="2024-25" /></MemoryRouter>)
     const ovrHead = screen.getByRole('columnheader', { name: /OVR/ })
-    expect(ovrHead.querySelector('[title]')).toHaveAttribute('title', expect.stringMatching(/^NBA OVR: current regular season, Balanced lens/))
+    expect(ovrHead.querySelector('[title]')).toHaveAttribute('title', expect.stringMatching(/^NBA OVR: 2024-25 regular season, Balanced lens/))
+    expect(new Set(ratedSeasons)).toEqual(new Set(['2024-25']))
     const [, first, second] = screen.getAllByRole('row')
     expect(within(first).getAllByRole('cell')[2]).toHaveTextContent('97 Pink Diamond')
     expect(within(second).getAllByRole('cell')[2]).toHaveTextContent('—')
@@ -65,7 +67,7 @@ describe('Rankings', () => {
 
   it('sorts by OVR with unrated last', () => {
     const names = () => screen.getAllByRole('row').slice(1).map((r) => within(r).getAllByRole('cell')[0].textContent)
-    render(<MemoryRouter><RankingTable rows={[row(1, 2, 'Bravo Wing', 90), row(2, 1, 'Alpha Guard', 40)]} meta={meta} colors={new Map([['pts', '#f00']])} /></MemoryRouter>)
+    render(<MemoryRouter><RankingTable rows={[row(1, 2, 'Bravo Wing', 90), row(2, 1, 'Alpha Guard', 40)]} meta={meta} colors={new Map([['pts', '#f00']])} season="2024-25" /></MemoryRouter>)
     fireEvent.click(screen.getByRole('columnheader', { name: /OVR/ }))
     expect(names()[0]).toContain('Alpha Guard')
     fireEvent.click(screen.getByRole('columnheader', { name: /OVR/ }))

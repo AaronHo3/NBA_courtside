@@ -21,7 +21,7 @@ const CHART_CONFIG: Partial<Config> = { ...baseConfig, modeBarButtons: [['select
 
 export interface ExplorerChartProps {
   rows: PlayerRow[]
-  /** The season the rows describe; tier colours come from the current season's NBA OVR, which may differ. */
+  /** The season the rows describe; tier colours are that season's NBA OVR. */
   season?: string
   getMetric: (key: string) => Metric | undefined
   normalization: Normalization
@@ -76,7 +76,7 @@ export function ExplorerChart(props: ExplorerChartProps) {
   const colorIsPosition = color === POSITION
   const colorIsTier = color === TIER
   const cm = !colorIsPosition && !colorIsTier && color !== NONE ? getMetric(color) : undefined
-  const { get: ratingOf, meta: ratingMeta } = useNbaRatings()
+  const { get: ratingOf, meta: ratingMeta } = useNbaRatings(season)
   const ratingSeason = ratingMeta?.season ?? null
 
   const plotted = useMemo(() => rows.filter((r) => numeric(r, x) !== null && numeric(r, y) !== null), [rows, x, y])
@@ -245,13 +245,10 @@ export function ExplorerChart(props: ExplorerChartProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      {(current?.note || unplotted > 0 || lowCount > 0 || (colorIsTier && ratingSeason && season && ratingSeason !== season)) && (
+      {(current?.note || unplotted > 0 || lowCount > 0) && (
         <p className="text-xs text-ink-2">
           {current?.note && <span>{current.note} </span>}
           {unplotted > 0 && <span>{unplotted} of {rows.length} players lack a value for one of these axes and are not plotted (they stay in the table). </span>}
-          {colorIsTier && ratingSeason && season && ratingSeason !== season && (
-            <span data-testid="explorer-tier-season">Tier colours are each player's {ratingSeason} NBA OVR (the current regular season), not a {season} rating; players without a {ratingSeason} rating are Unrated. </span>
-          )}
           {lowCount > 0 && <span>Faded markers: {lowCount} players below the sample thresholds ({minGp} games, {minMinutes} minutes).</span>}
         </p>
       )}

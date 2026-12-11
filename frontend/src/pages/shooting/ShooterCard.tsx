@@ -9,7 +9,7 @@ export function ShooterCard({ subject }: { subject: Subject }) {
   const navigate = useNavigate()
   const isPlayer = subject.kind === 'player'
   const player = usePlayer(isPlayer ? subject.id : null)
-  const ratings = useNbaRatings()
+  const ratings = useNbaRatings(subject.season)
   const isDemo = useStatus().data?.data.is_demo
   const bio = player.data?.data.bio
   if (!isPlayer || !bio) return null
@@ -20,7 +20,7 @@ export function ShooterCard({ subject }: { subject: Subject }) {
       <PlayerCard
         {...nbaCardProps({ player_id: subject.id, full_name: bio.full_name, team_abbreviation: team, position: bio.position }, ratings.get(subject.id), ratings.meta, isDemo)}
         size="full"
-        onOpen={() => navigate(`/players/${subject.id}`)}
+        onOpen={() => navigate(`/players/${subject.id}?season=${encodeURIComponent(subject.season)}`)}
       />
     </div>
   )
