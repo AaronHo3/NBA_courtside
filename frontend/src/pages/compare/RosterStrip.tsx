@@ -15,12 +15,14 @@ type Props = {
   onRemove: (id: number) => void
   onClear: () => void
   overflow: number
+  /** The season the comparison shows; cards are rated for it. */
+  season: string
 }
 
-export function RosterStrip({ players, colors, onAdd, onRemove, onClear, overflow }: Props) {
+export function RosterStrip({ players, colors, onAdd, onRemove, onClear, overflow, season }: Props) {
   const full = players.length >= MAX_COMPARE
   const navigate = useNavigate()
-  const ratings = useNbaRatings()
+  const ratings = useNbaRatings(season)
   const isDemo = useStatus().data?.data.is_demo
   return (
     <div className="mb-4 flex flex-col gap-3">
@@ -31,7 +33,7 @@ export function RosterStrip({ players, colors, onAdd, onRemove, onClear, overflo
             <PlayerCard
               {...nbaCardProps({ player_id: p.id, full_name: p.name, team_abbreviation: p.team, position: p.position }, ratings.get(p.id), ratings.meta, isDemo)}
               size="full"
-              onOpen={() => navigate(`/players/${p.id}`)}
+              onOpen={() => navigate(`/players/${p.id}?season=${encodeURIComponent(season)}`)}
             />
             <span className="flex items-center gap-2 text-xs text-ink-3">
               <span aria-hidden className="inline-block h-2.5 w-6 rounded-full" style={{ background: colors[i] }} title="Colour on every chart" />

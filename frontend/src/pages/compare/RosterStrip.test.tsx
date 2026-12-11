@@ -13,11 +13,12 @@ const rows: Record<number, NbaRatingRow> = {
   2: { player_id: 2, ovr: 72, tier: 'Emerald', reason: null, source: 'demo', fetched_at: null },
 }
 
+const ratedSeasons = vi.hoisted(() => [] as Array<string | undefined>)
 vi.mock('@/hooks/useApi', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/hooks/useApi')>()
   return {
     ...actual,
-    useNbaRatings: (): NbaRatings => ({ get: (id) => rows[id], meta: undefined, isLoading: false, isError: false }),
+    useNbaRatings: (season?: string): NbaRatings => (ratedSeasons.push(season), { get: (id) => rows[id], meta: undefined, isLoading: false, isError: false }),
     useStatus: () => ({ data: undefined }),
   }
 })
@@ -28,7 +29,7 @@ const players = [
 ] as ComparedPlayer[]
 
 function Probe() {
-  return <span data-testid="where">{useLocation().pathname}</span>
+  return <span data-testid="where">{useLocation().pathname + useLocation().search}</span>
 }
 
 function renderStrip(onRemove = vi.fn()) {
@@ -36,7 +37,7 @@ function renderStrip(onRemove = vi.fn()) {
   render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={['/compare']}>
-        <RosterStrip players={players} colors={['#f00', '#0f0']} onAdd={() => {}} onRemove={onRemove} onClear={() => {}} overflow={0} />
+        <RosterStrip players={players} colors={['#f00', '#0f0']} onAdd={() => {}} onRemove={onRemove} onClear={() => {}} overflow={0} season="2022-23" />
         <Routes>
           <Route path="*" element={<Probe />} />
         </Routes>
@@ -55,6 +56,7 @@ describe('RosterStrip', () => {
     await userEvent.click(screen.getByRole('button', { name: /Remove Player A/ }))
     expect(onRemove).toHaveBeenCalledWith(1)
     await userEvent.click(screen.getByRole('button', { name: /Player B, NBA OVR 72, Emerald/ }))
-    expect(screen.getByTestId('where')).toHaveTextContent('/players/2')
+    expect(screen.getByTestId('where')).toHaveTextContent('/players/2?season=2022-23')
+    expect(new Set(ratedSeasons)).toEqual(new Set(['2022-23']))
   })
 })

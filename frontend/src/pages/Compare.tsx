@@ -119,7 +119,7 @@ export default function Compare() {
   return (
     <>
       <PageHeader title="How do these players stack up?" lede="Two to six players side by side: same-season small multiples with percentiles, a full table, career trajectories and shot profiles." />
-      <RosterStrip players={players} colors={colors} onAdd={onAdd} onRemove={remove} onClear={clear} overflow={overflow} />
+      <RosterStrip players={players} colors={colors} onAdd={onAdd} onRemove={remove} onClear={clear} overflow={overflow} season={season} />
       {!enough && (
         <EmptyState
           title={players.length === 0 ? 'Pick at least two players to compare' : 'Add one more player to start comparing'}
