@@ -209,7 +209,7 @@ export function FreeAgentsTable({ items, categories, selectedId = null, onSelect
                         team={f.player.team}
                         positions={f.player.eligible_positions}
                         espnId={f.player.espn_id}
-                        size={24}
+                        size={36}
                       />
                       <button
                         type="button"

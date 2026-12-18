@@ -70,7 +70,7 @@ export function SeasonScreen() {
   return (
     <div className="stack season-screen" data-testid="season">
       <PageHeader
-        title="Season"
+        title={SEASON_TABS.find((t) => t.id === tab)?.label ?? 'Season'}
         description="This week's matchup odds, power rankings, every team's players, free-agent swaps and ESPN results for your league. Odds come from simulated weeks on real NBA schedules; results come from ESPN."
       />
       {linked ? <SyncBar sessionId={sessionId} /> : <LinkDialog sessionId={sessionId} />}

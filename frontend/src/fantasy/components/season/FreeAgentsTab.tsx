@@ -207,6 +207,8 @@ export function FreeAgentsTab({ sessionId }: { sessionId: string }) {
             : 'Per-minute rates stay projected; only the role changes.'}
         </p>
       )}
+      <div className="fa-split">
+      <div className="fa-main">
       {!freeAgents && faStatus === 'loading' && <FreeAgentsSkeleton rows={5} />}
       {freeAgents && overview && visible.length === 0 && <EmptyState title="No free agents match">Clear the search or position filter to see the full list.</EmptyState>}
       {freeAgents && overview && visible.length > 0 && (
@@ -234,9 +236,11 @@ export function FreeAgentsTab({ sessionId }: { sessionId: string }) {
           )}
         </div>
       )}
+      </div>
       {selected && overview && (
         <SwapPanel ref={panelRef} agent={selected} categories={cats} actuals={actualsMeta} actualMode={actualMode} strategy={strategy} onSaveStrategy={saveStrategy} onOpen={(id) => openDrawer(id)} />
       )}
+      </div>
     </div>
   )
 }

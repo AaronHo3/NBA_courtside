@@ -1,4 +1,5 @@
 import { forwardRef } from 'react'
+import { Portrait } from '../../../components/game/Portrait'
 import type { ActualsMetaView, CategoryDef, FreeAgentView, Strategy } from '../../api/types'
 import { categoryLabel, fmtNum, fmtSigned, positionsText } from '../../lib/format'
 import { minutesTitle } from '../../lib/minutes'
@@ -89,6 +90,9 @@ export const SwapPanel = forwardRef<HTMLDivElement, SwapPanelProps>(function Swa
               <span className="swap-k">
                 <Icon name="arrow-up" size={13} /> Add
               </span>
+              <span className="swap-photo" aria-hidden="true">
+                <Portrait name={agent.player.name} espnId={agent.player.espn_id} team={agent.player.team} variant="cutout" />
+              </span>
               <PlayerIdentity name={agent.player.name} team={agent.player.team} positions={agent.player.eligible_positions} espnId={agent.player.espn_id} size={40} meta={agent.percent_owned != null ? `${fmtNum(agent.percent_owned, 0)}% owned` : undefined} />
               <span className="swap-val" title={VALUE_HELP}>
                 value <b>{fmtNum(agent.score, 2)}</b>
@@ -103,6 +107,9 @@ export const SwapPanel = forwardRef<HTMLDivElement, SwapPanelProps>(function Swa
               </span>
               {drop ? (
                 <>
+                  <span className="swap-photo" aria-hidden="true">
+                    <Portrait name={drop.name} espnId={drop.espn_id} team={drop.team} variant="cutout" />
+                  </span>
                   <PlayerIdentity name={drop.name} team={drop.team} positions={drop.eligible_positions} espnId={drop.espn_id} size={40} />
                   <span className="swap-val" title={VALUE_HELP}>
                     value <b>{fmtNum(agent.drop_value, 2)}</b>
