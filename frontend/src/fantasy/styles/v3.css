@@ -74,6 +74,7 @@ table.grid.fa-table tbody tr.selected > td {
 }
 
 /* swap preview: broadcast faces, big net */
+.chart-head .chart-title h3,
 .swap-frame h3 {
   font-family: var(--font-display);
   font-style: italic;
@@ -146,4 +147,49 @@ table.grid.fa-table tbody tr.selected > td {
   font-size: 48px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+
+/* ── Shared broadcast type: stat numbers, matchup headlines, spotlight cards ── */
+.stat-value {
+  font-style: italic;
+  font-weight: 800;
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+}
+.mc-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 26px;
+  line-height: 1.05;
+}
+.feature-head h3 {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.feature-photo {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 112px;
+  height: 84px;
+  overflow: hidden;
+  border-bottom: 2px solid var(--border-strong);
+}
+.feature-photo .gx-cutout {
+  max-width: none;
+}
+.feature-who b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 26px;
+  line-height: 1;
+}
+.feature-value {
+  font-style: italic;
+  font-weight: 800;
 }
