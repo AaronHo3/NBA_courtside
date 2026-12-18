@@ -1,3 +1,4 @@
+import { NotPlotted } from '../components/performers/NotPlotted'
 import { useEffect, useState } from 'react'
 import { useViewMode, ViewToggle } from '../../components/game/ViewToggle'
 import { api } from '../api/client'
@@ -119,6 +120,7 @@ export function PerformersScreen() {
   const rows = data ? (metric === 'contribution' ? data.contributors : data.overperformers) : []
   const teamName = state.league.managers.find((m) => m.id === managerId)?.name ?? managerId ?? ''
   const withBaseline = data ? data.contributors.filter((r) => r.over_expected !== null) : []
+  const notPlotted = data ? data.contributors.filter((r) => r.over_expected === null) : []
   const totalContribution = data ? data.contributors.reduce((a, r) => a + r.contribution, 0) : 0
   const totalExpected = withBaseline.reduce((a, r) => a + (r.expected_contribution ?? 0), 0)
   const totalOver = withBaseline.reduce((a, r) => a + (r.over_expected ?? 0), 0)
@@ -336,10 +338,11 @@ export function PerformersScreen() {
                 selectedId={selectedId}
                 onSelect={select}
               />
+              <NotPlotted rows={notPlotted} onSelect={select} />
             </ChartFrame>
             <ChartFrame
               title="Performance vs expectation"
-              description="Contribution minus expected, per player, on the same units as the scatter. Right of zero beat the projection; left fell short. Players without a baseline are not shown."
+              description="Contribution minus expected, per player, on the same units as the scatter. Right of zero beat the projection; left fell short."
               help="Expected = projected per-game line × games actually played, so missed games do not count against anyone."
               legend={[
                 { label: 'above expectation', swatch: 'good' },
@@ -359,6 +362,7 @@ export function PerformersScreen() {
                 selectedId={selectedId}
                 onSelect={select}
               />
+              <NotPlotted rows={notPlotted} onSelect={select} />
             </ChartFrame>
           </div>
           <section className="panel" aria-label="All players" data-testid="performers-table">

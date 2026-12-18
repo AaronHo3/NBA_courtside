@@ -330,3 +330,18 @@ table.grid tr.unscored > td {
   align-items: center;
   gap: 10px;
 }
+.not-plotted {
+  margin: var(--s-2) 0 0;
+  padding-top: var(--s-2);
+  border-top: 1px dashed var(--border);
+}
+.not-plotted .player-link {
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
