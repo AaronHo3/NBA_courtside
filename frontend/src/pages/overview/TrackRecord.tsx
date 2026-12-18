@@ -7,14 +7,14 @@ export function TrackRecord({ data }: { data: PredictionsResponse }) {
   const periods = Object.entries(s.by_period ?? {})
     .map(([p, v]) => ({ period: Number(p), decided: Number(v.n_decided ?? v.decided ?? 0), correct: Number(v.n_correct ?? v.correct ?? 0) }))
     .sort((a, b) => a.period - b.period)
-  const w = 320, h = 96, pad = 18
+  const w = 320, h = 84, pad = 18
   const bw = periods.length ? Math.min(28, (w - pad * 2) / periods.length - 6) : 0
   if (s.n_decided === 0) {
     return <p className="text-sm text-ink-2">Results are scored after each scoring period ends; the first arrives after week 1.</p>
   }
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap gap-x-8 gap-y-3">
+      <div className="grid grid-cols-2 gap-4">
         <StatTile label="Projection hit rate" value={s.hit_rate == null ? '—' : `${Math.round(s.hit_rate * 100)}%`} sub={`${s.n_correct} of ${s.n_decided} decided matchups`} tone={s.hit_rate == null ? 'neutral' : s.hit_rate >= 0.5 ? 'pos' : 'neg'} />
         <StatTile label="Brier score" value={s.brier == null ? '—' : s.brier.toFixed(3)} sub="lower is better · 0.25 = coin flip" />
       </div>
@@ -22,7 +22,7 @@ export function TrackRecord({ data }: { data: PredictionsResponse }) {
         <svg viewBox={`0 0 ${w} ${h}`} className="w-full max-w-sm" role="img" aria-label={`Correct projections per week: ${periods.map((p) => `week ${p.period} ${p.correct} of ${p.decided}`).join(', ')}`}>
           {periods.map((p, i) => {
             const x = pad + i * ((w - pad * 2) / periods.length) + 3
-            const full = h - 26
+            const full = h - 36
             const dh = p.decided ? full : 2
             const ch = p.decided ? (p.correct / p.decided) * full : 0
             return (

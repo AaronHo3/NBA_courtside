@@ -48,8 +48,9 @@
   --focus: var(--c-focus);
 
   --font-body: var(--font-sans);
-  --font-display: 'Barlow Semi Condensed', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* the shell's fonts (src/index.css): one type system across both surfaces */
+  --font-display: var(--c-font-display);
+  --font-mono: var(--c-font-mono);
 
   --fs-xs: 12px;
   --fs-sm: 13px;
@@ -59,8 +60,8 @@
   --fs-xl: 24px;
   --fs-2xl: 32px;
 
-  --r-sm: 6px;
-  --r: 10px;
+  --r-sm: 8px;
+  --r: 12px;
   --r-pill: 999px;
   --shadow-float: var(--shadow-float);
 
@@ -70,7 +71,7 @@
   --s-4: 16px;
   --s-5: 24px;
 
-  --sidebar-w: 232px;
+  --sidebar-w: 220px;
   --sidebar-rail: 60px;
 
   --dur-fast: 160ms;

@@ -27,15 +27,15 @@ export function RosterStrip({ players, colors, onAdd, onRemove, onClear, overflo
   return (
     <div className="mb-4 flex flex-col gap-3">
       {/* Cards carry no stats: the comparison table right below has the numbers. */}
-      <ul role="list" aria-label="Players in this comparison" className="flex flex-wrap gap-3">
+      <ul role="list" aria-label="Players in this comparison" className="m-0 grid list-none gap-3 p-0 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
         {players.map((p, i) => (
-          <li key={p.id} className="flex flex-col items-center gap-1.5">
+          <li key={p.id} className="flex min-w-0 flex-col gap-1.5">
             <PlayerCard
               {...nbaCardProps({ player_id: p.id, full_name: p.name, team_abbreviation: p.team, position: p.position }, ratings.get(p.id), ratings.meta, isDemo)}
-              size="full"
+              size="wide"
               onOpen={() => navigate(`/players/${p.id}?season=${encodeURIComponent(season)}`)}
             />
-            <span className="flex items-center gap-2 text-xs text-ink-3">
+            <span className="flex items-center justify-between gap-2 text-xs text-ink-3">
               <span aria-hidden className="inline-block h-2.5 w-6 rounded-full" style={{ background: colors[i] }} title="Colour on every chart" />
               <span className="sr-only">{p.name}: colour on every chart</span>
               <button type="button" aria-label={`Remove ${p.name} from comparison`} onClick={() => onRemove(p.id)} className="t-fast rounded px-1.5 py-0.5 text-ink-3 hover:bg-accent-soft hover:text-critical">Remove</button>

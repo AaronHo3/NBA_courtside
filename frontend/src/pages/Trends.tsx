@@ -22,7 +22,8 @@ export default function Trends() {
   return (
     <>
       <PageHeader
-        title="Who is rising, who is falling?"
+        title="OVR trends"
+        kicker="Who is rising, who is falling?"
         lede="NBA OVR rebuilt for every game date this season: the biggest movers, a chart over time and every player with his rank overall and at his position."
       />
       <div className="mb-4 flex flex-wrap items-end gap-3">

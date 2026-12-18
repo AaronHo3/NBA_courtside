@@ -116,11 +116,21 @@ describe('ShootingLab', () => {
     expect(new Set(ratedSeasons)).toEqual(new Set(['2025-26']))
   })
 
-  it('shows the player card beside the court', () => {
+  it('heads the court with a shooter banner: OVR, name and shooting splits from the zones', () => {
     const { unmount } = renderAt('/shooting?season=2025-26&player=1')
-    expect(within(screen.getByTestId('shooting-court')).getByRole('button', { name: /Test Shooter, NBA OVR 81, Ruby/ })).toBeInTheDocument()
+    const banner = screen.getByRole('region', { name: 'Shooter' })
+    expect(within(banner).getByRole('heading', { name: 'Test Shooter' })).toBeInTheDocument()
+    expect(within(banner).getByText('81')).toHaveAccessibleName('NBA OVR 81')
+    expect(within(banner).getByText('Ruby')).toBeInTheDocument()
+    // 37 of 63 across both zones; no three-point zone, so 3P% is missing rather than 0
+    expect(within(banner).getByRole('definition', { name: 'FG%' })).toHaveTextContent('58.7%')
+    expect(within(banner).getByRole('definition', { name: '3P%' })).toHaveTextContent('—')
+    expect(within(banner).getByRole('definition', { name: 'FGA' })).toHaveTextContent('63')
+    expect(within(banner).getByRole('link', { name: /Test Shooter profile/ })).toHaveAttribute('href', '/players/1?season=2025-26')
     unmount()
     renderAt('/shooting?season=2025-26&team=5')
-    expect(screen.queryByRole('button', { name: /NBA OVR/ })).toBeNull()
+    const teamBanner = screen.getByRole('region', { name: 'Shooter' })
+    expect(within(teamBanner).queryByText(/OVR/)).toBeNull()
+    expect(within(teamBanner).getByRole('definition', { name: 'FG%' })).toHaveTextContent('58.7%')
   })
 })

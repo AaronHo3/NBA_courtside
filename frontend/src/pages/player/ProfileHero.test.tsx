@@ -69,7 +69,7 @@ describe('ProfileHero', () => {
   it('leads with the NBA card', () => {
     renderHero()
     expect(screen.getByRole('group', { name: /Shai Gilgeous-Alexander, NBA OVR 97, Pink Diamond/ })).toBeInTheDocument()
-    expect(screen.getByText('31.4')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: /NBA OVR 97/ })).toHaveAccessibleDescription(/PTS 31.4/)
   })
 
   it('toggles to the fantasy rating', async () => {

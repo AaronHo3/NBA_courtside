@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Scoreboard } from '@/components/game/Scoreboard'
 import { Disclosure } from '@/components/ui/Disclosure'
 import type { BriefResponse, SeasonOverview } from '@/fantasy/api/types'
@@ -24,20 +25,23 @@ function MatchupBlock({ ov, userId, names }: MatchupProps) {
  * The lobby's matchup: today's board as a jumbotron (live score, or the projection before the week has
  * stats), with the simulated odds folded underneath. Without a brief (loading or failed) it is the summary.
  */
-export function LobbyMatchup({ ov, brief, userId, names }: MatchupProps & { brief: BriefResponse | undefined }) {
+export function LobbyMatchup({ ov, brief, userId, names, aside }: MatchupProps & { brief: BriefResponse | undefined; /** A link beside the odds row (Full matchup). */ aside?: ReactNode }) {
   const matchup = brief && ov.user_matchup?.period === brief.period ? ov.user_matchup : null
   const myName = userId ? managerName(names, userId) : 'You'
   const board = brief ? scoreboardForToday(brief, myName, matchup, (id) => managerName(names, id), userId ?? '', ov.league_categories) : null
-  if (!board) return <MatchupBlock ov={ov} userId={userId} names={names} />
+  if (!board) return <div className="flex flex-col gap-2"><MatchupBlock ov={ov} userId={userId} names={names} />{aside}</div>
   const odds = ov.user_matchup?.odds
   return (
     <div className="flex flex-col gap-3">
       <Scoreboard variant="jumbotron" {...board} />
-      {odds && userId && (
-        <Disclosure summary="Simulated odds and chance per category" testId="matchup-odds">
-          <MatchupSummary odds={odds} me={userId} categories={ov.league_categories} names={names} />
-        </Disclosure>
-      )}
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+        {odds && userId && (
+          <Disclosure summary="Simulated odds and chance per category" testId="matchup-odds" className="min-w-0 flex-1">
+            <MatchupSummary odds={odds} me={userId} categories={ov.league_categories} names={names} />
+          </Disclosure>
+        )}
+        {aside && <div className="ml-auto flex min-h-9 items-center">{aside}</div>}
+      </div>
     </div>
   )
 }

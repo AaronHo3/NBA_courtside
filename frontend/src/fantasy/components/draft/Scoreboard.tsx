@@ -1,6 +1,56 @@
+import { useState } from 'react'
+import type { DraftStateView } from '../../api/types'
 import { lastCommittedPick, managerName } from '../../lib/draftState'
 import { useDraftStore } from '../../store/draftStore'
 import { Icon } from '../ui/Icon'
+
+const ORDER_BEFORE = 4
+const ORDER_SPAN = 10
+
+/** Short label for a pick-order slot: "You", or the manager's name. */
+function slotOwner(state: DraftStateView, managerId: string): string {
+  return managerId === state.league.user_manager_id ? 'You' : managerName(state, managerId)
+}
+
+/**
+ * The broadcast pick order: ten slots around the pick on the clock, the active one emphasised, made picks
+ * showing who went. The arrows page the window; it re-centres when the board moves.
+ */
+function PickOrder({ state }: { state: DraftStateView }) {
+  const players = useDraftStore((s) => s.players)
+  const current = state.current_pick?.overall ?? state.schedule.length + 1
+  const [shift, setShift] = useState({ at: current, by: 0 })
+  const by = shift.at === current ? shift.by : 0
+
+  const byOverall = new Map(state.picks.map((p) => [p.overall, p]))
+  const total = state.schedule.length
+  const start = Math.max(0, Math.min(total - ORDER_SPAN, current - 1 - ORDER_BEFORE + by))
+  const slots = state.schedule.slice(start, start + ORDER_SPAN)
+  if (slots.length === 0) return null
+  const page = (d: number) => setShift({ at: current, by: by + d })
+  return (
+    <nav className="pick-order" aria-label="Pick order">
+      <span className="pick-order-k" aria-hidden="true">Pick<br />order</span>
+      <button type="button" className="pick-order-nav" aria-label="Earlier picks" disabled={start === 0} onClick={() => page(-5)}>‹</button>
+      <ol className="pick-order-list">
+        {slots.map((slot) => {
+          const pick = byOverall.get(slot.overall)
+          const active = slot.overall === current
+          const mine = slot.manager_id === state.league.user_manager_id
+          const who = pick ? players[pick.player_id]?.name ?? pick.player_id : null
+          return (
+            <li key={slot.overall} className={['pick-slot', active && 'is-active', mine && 'is-mine', pick && 'is-made'].filter(Boolean).join(' ')} aria-current={active ? 'step' : undefined}>
+              <span className="pick-slot-n tnum">{slot.overall}</span>
+              <span className="pick-slot-who">{slotOwner(state, slot.manager_id)}</span>
+              {who && <span className="pick-slot-player">{who}</span>}
+            </li>
+          )
+        })}
+      </ol>
+      <button type="button" className="pick-order-nav" aria-label="Later picks" disabled={start + ORDER_SPAN >= total} onClick={() => page(5)}>›</button>
+    </nav>
+  )
+}
 
 /** Status strip for time pressure: who is on the clock, round · pick, my next pick, undo. Technical state lives in TechStatus. */
 export function Scoreboard() {
@@ -31,6 +81,11 @@ export function Scoreboard() {
   const picksAway = state.picks_until_user_turn
 
   return (
+    <header className="draft-room-head">
+    <div className="draft-room-title">
+      <h1 className="draft-room-h">Draft room</h1>
+      <p className="draft-room-pick" aria-hidden="true">{cp ? `Round ${cp.round} / Pick ${cp.overall}` : 'Draft complete'}</p>
+    </div>
     <div className="status-strip" role="region" aria-label="Draft status">
       <div className={onClockIsMe ? 'cell clock me' : 'cell clock'}>
         <span className="k">
@@ -79,5 +134,7 @@ export function Scoreboard() {
         </label>
       </div>
     </div>
+    <PickOrder state={state} />
+    </header>
   )
 }

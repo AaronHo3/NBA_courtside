@@ -22,7 +22,7 @@ export function StatTile({ label, value, sub, tone = 'neutral', size = 'md', cla
   return (
     <div className={clsx('flex min-w-0 flex-col gap-0.5', className)} title={title} data-testid={testId}>
       <span className="text-meta uppercase tracking-wide text-ink-3">{label}</span>
-      <span className={clsx('display font-semibold leading-none tnum', size === 'lg' ? 'text-[34px]' : 'text-[26px]', tone === 'accent' && 'text-accent', tone === 'pos' && 'text-pos', tone === 'neg' && 'text-neg', tone === 'warning' && 'text-warning', tone === 'neutral' && 'text-ink')}>{value}</span>
+      <span className={clsx('display font-extrabold italic leading-none tnum', size === 'lg' ? 'text-[44px]' : 'text-[30px]', tone === 'accent' && 'text-accent', tone === 'pos' && 'text-pos', tone === 'neg' && 'text-neg', tone === 'warning' && 'text-warning', tone === 'neutral' && 'text-ink')}>{value}</span>
       {sub && <span className="text-xs text-ink-2">{sub}</span>}
     </div>
   )

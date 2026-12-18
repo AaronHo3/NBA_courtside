@@ -168,7 +168,8 @@ export function ExplorerChart(props: ExplorerChartProps) {
       }
       if (without.length) traces.push(traceFor(`No ${metricLabelWithNorm(cm, color, normalization)}`, without, t.ink3))
     } else {
-      traces.push(traceFor('Players', plotted, t.series[0]))
+      // One series: a neutral blue from the sequential ramp, so orange stays the selection and action colour.
+      traces.push(traceFor('Players', plotted, t.theme === 'dark' ? SEQUENTIAL_BLUE[3] : SEQUENTIAL_BLUE[8]))
     }
 
     // Overlay rings: the comparison group / hovered row in ink, the selected player in accent on top.

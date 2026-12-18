@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { RankingMeta, RankingRow } from '@/lib/types'
 import { RankingTable } from './rankings/RankingTable'
+import { RankingPodium } from './rankings/RankingPodium'
 
 const ratings: Record<number, { player_id: number; ovr: number | null; tier: string | null; reason: string | null; source: string; fetched_at: null }> = {
   1: { player_id: 1, ovr: 97, tier: 'Pink Diamond', reason: null, source: 'demo', fetched_at: null },
@@ -9,6 +10,7 @@ const ratings: Record<number, { player_id: number; ovr: number | null; tier: str
 }
 const ratedSeasons = vi.hoisted(() => [] as Array<string | undefined>)
 vi.mock('@/hooks/useApi', () => ({
+  useStatus: () => ({ data: undefined }),
   useMetricIndex: () => ({ get: () => undefined, list: [] }),
   useNbaRatings: (season?: string) => (ratedSeasons.push(season), { get: (id: number) => ratings[id], meta: undefined, isLoading: false, isError: false }),
 }))
@@ -72,5 +74,25 @@ describe('Rankings', () => {
     expect(names()[0]).toContain('Alpha Guard')
     fireEvent.click(screen.getByRole('columnheader', { name: /OVR/ }))
     expect(names()[names().length - 1]).toContain('Bravo Wing')
+  })
+
+  it('puts the top three on a podium of cards with rank and lens score, rated for the ranked season', () => {
+    ratedSeasons.length = 0
+    const rows = [row(1, 1, 'Alpha Guard', 90), row(2, 2, 'Bravo Wing', 80), row(3, 3, 'Charlie Big', 70), row(4, 4, 'Delta Forward', 60)]
+    render(<MemoryRouter><RankingPodium rows={rows} meta={meta} season="2024-25" lens="Balanced profile" /></MemoryRouter>)
+    const podium = screen.getByRole('list', { name: 'Top 3 by Balanced profile' })
+    const items = within(podium).getAllByRole('listitem')
+    expect(items).toHaveLength(3)
+    expect(items[0]).toHaveTextContent('#1')
+    expect(items[0]).toHaveTextContent('Score 90.0')
+    expect(within(items[0]).getByRole('button', { name: /Alpha Guard, NBA OVR 97/ })).toBeInTheDocument()
+    expect(items[2]).toHaveTextContent('Charlie Big')
+    expect(screen.queryByText('Delta Forward')).toBeNull()
+    expect(new Set(ratedSeasons)).toEqual(new Set(['2024-25']))
+  })
+
+  it('shows no podium when nobody is eligible', () => {
+    const { container } = render(<MemoryRouter><RankingPodium rows={[]} meta={meta} season="2024-25" lens="Balanced profile" /></MemoryRouter>)
+    expect(container).toBeEmptyDOMElement()
   })
 })

@@ -71,7 +71,8 @@ export default function MatchupExplorer() {
   return (
     <>
       <PageHeader
-        title="Who guards whom, and how did it go?"
+        title="Matchups"
+        kicker="Who guards whom, and how did it go?"
         lede="Tracked scorer–defender matchups: how a player's efficiency varied across the defenders he faced, or across the scorers he guarded. Observations, not verdicts."
       />
       <div className="flex flex-col gap-5">

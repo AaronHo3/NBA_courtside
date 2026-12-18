@@ -16,24 +16,41 @@ interface PortraitProps {
   espnId: number | null | undefined
   team: string | null | undefined
   size?: number
-  /** A headshot URL to use instead of the ESPN one (e.g. the NBA CDN for research pages). */
+  /** A headshot URL to try first (e.g. the NBA CDN); the ESPN headshot is the fallback. */
   src?: string | null
+  /** `cutout`: the transparent action cutout that fills a card's art (no frame, no fixed size). */
+  variant?: 'round' | 'cutout'
 }
 
-/** Player headshot with a team-colored initials fallback when there is no id or the image fails. */
-export function Portrait({ name, espnId, team, size = 48, src }: PortraitProps) {
-  const url = src ?? portraitUrl(espnId)
-  // Keyed by URL so a card reused for another player retries its headshot.
-  const [failedUrl, setFailedUrl] = useState<string | null>(null)
-  const failed = failedUrl !== null && failedUrl === url
+/**
+ * Player headshot. Tries `src`, then ESPN's headshot, then shows team-coloured initials; the box keeps its
+ * size throughout, so nothing shifts. Never substitutes another player's image.
+ */
+export function Portrait({ name, espnId, team, size = 48, src, variant = 'round' }: PortraitProps) {
+  const candidates = [src, portraitUrl(espnId)].filter((u, i, all): u is string => Boolean(u) && all.indexOf(u) === i)
+  const key = candidates.join('|')
+  // Keyed by the candidate list so a card reused for another player retries from the first image.
+  const [failed, setFailed] = useState<{ key: string; n: number }>({ key, n: 0 })
+  const n = failed.key === key ? failed.n : 0
+  const url = candidates[n] ?? null
   const color = teamColor(team)
+  if (variant === 'cutout') {
+    if (!url) {
+      return (
+        <span className="gx-cutout gx-cutout--fallback" data-testid="portrait-fallback" role="img" aria-label={name} style={{ color: color.primary }}>
+          <span>{initials(name)}</span>
+        </span>
+      )
+    }
+    return <img className="gx-cutout" src={url} alt={name} loading="lazy" decoding="async" onError={() => setFailed({ key, n: n + 1 })} />
+  }
   const style = { width: size, height: size, borderColor: color.primary }
-  if (!url || failed) {
+  if (!url) {
     return (
       <span className="portrait fallback gx-portrait gx-portrait--fallback" style={{ ...style, background: color.primary, fontSize: Math.max(9, Math.round(size * 0.36)) }} data-testid="portrait-fallback" aria-label={name} role="img">
         {initials(name)}
       </span>
     )
   }
-  return <img className="portrait gx-portrait" src={url} alt={name} width={size} height={size} loading="lazy" style={style} onError={() => setFailedUrl(url)} />
+  return <img className="portrait gx-portrait" src={url} alt={name} width={size} height={size} loading="lazy" style={style} onError={() => setFailed({ key, n: n + 1 })} />
 }

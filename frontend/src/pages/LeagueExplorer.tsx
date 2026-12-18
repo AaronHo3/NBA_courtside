@@ -93,7 +93,9 @@ export default function LeagueExplorer() {
   return (
     <>
       <PageHeader
-        title="Who does what, league-wide?"
+        title="Player explorer"
+        context={population !== null ? <span className="display-x text-[22px] text-ink-2">{population} shown</span> : undefined}
+        kicker="Who does what, league-wide?"
         lede={`Every eligible player for ${season || '…'} ${seasonType} on one plot, with counting stats shown ${normLabel}. Pick two metrics, click a player to select them, or lasso a cluster to compare.`}
       />
       <Disclosure
@@ -112,7 +114,9 @@ export default function LeagueExplorer() {
         </div>
       )}
 
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
       <Panel
+        className="min-w-0"
         question="Where does each player sit on the two things you care about?"
         method="Each marker is one player-season; traded players appear once as their pooled TOT row. Marker size and colour are optional third and fourth metrics."
         info="Counting stats are normalised server-side (totals, per game, per 36 minutes or per 100 possessions). Percentages, rates and ratings are not re-scaled. Combine measurements (wingspan, reach) exist only for players who attended the combine. On/off net rating needs lineup data and is blank for pooled TOT rows."
@@ -178,24 +182,27 @@ export default function LeagueExplorer() {
               onLasso={onLasso}
               onPointHover={setHoverId}
             />
-            <div className="mt-3">
-              <SelectionStrip
-                row={selectedRow}
-                hoverRow={hoverId ? rowById.get(hoverId) ?? null : null}
-                season={season}
-                getMetric={metrics.get}
-                normalization={state.normalization}
-                x={state.x}
-                y={state.y}
-                inCompare={selectedRow ? compareIds.includes(selectedRow.player_id) : false}
-                compareFull={compareIds.length >= MAX_COMPARE}
-                onToggleCompare={onToggleCompare}
-                onClear={() => setSelected(null)}
-              />
-            </div>
           </Refetching>
         )}
       </Panel>
+      {rows.length > 0 && !query.isError && (
+        <aside aria-label="Player inspector" className="xl:sticky xl:top-[calc(var(--shell-header-h)+16px)]">
+          <SelectionStrip
+            row={selectedRow}
+            hoverRow={hoverId ? rowById.get(hoverId) ?? null : null}
+            season={season}
+            getMetric={metrics.get}
+            normalization={state.normalization}
+            x={state.x}
+            y={state.y}
+            inCompare={selectedRow ? compareIds.includes(selectedRow.player_id) : false}
+            compareFull={compareIds.length >= MAX_COMPARE}
+            onToggleCompare={onToggleCompare}
+            onClear={() => setSelected(null)}
+          />
+        </aside>
+      )}
+      </div>
 
       {rows.length > 0 && !query.isError && (
         <Panel

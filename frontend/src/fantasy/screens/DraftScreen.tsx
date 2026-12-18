@@ -191,11 +191,13 @@ export function DraftScreen() {
         </button>
       </div>
       <div className="draft-grid" data-team={drawerMode ? (drawerOpen ? 'drawer-open' : 'drawer') : 'column'}>
+        <div className="col-rec" data-mobile-hidden={pane !== 'picks'}>
+          <RecommendationCard headerAside={launcher} />
+        </div>
         <aside className="col-picker" data-mobile-hidden={pane !== 'find'}>
           <PlayerPicker />
         </aside>
         <div className="col-work" data-mobile-hidden={pane !== 'picks'}>
-          <RecommendationCard headerAside={launcher} />
           <section className="panel" aria-label="Player workspace">
             <Segmented<WorkTab>
               label="Workspace"

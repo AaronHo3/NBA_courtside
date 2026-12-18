@@ -1190,6 +1190,8 @@ button.gx-ticker-link:focus-visible {
 
 .gx-trends {
   display: grid;
+  /* one track that may shrink below its content, so wide children scroll instead of widening the page */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -1409,6 +1411,11 @@ button.gx-trend-name:hover {
   fill: var(--c-ink-2);
   font-size: 11px;
   dominant-baseline: auto;
+}
+
+.gx-trend-table-scroll {
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .gx-trend-table {
@@ -1777,4 +1784,678 @@ button.gx-trend-name:hover {
   .gx-sys-link {
     white-space: normal;
   }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Art cards (redesign v3): the collectible look of the brief's primary references.
+   `.gx-art` is the artwork alone (field, halftone, team watermark, cutout); `.gx-card--full` wraps it
+   with the OVR/tier badge and a dark nameplate. The tier edge is the card's 2px gradient border.
+   The field stays dark in both themes (it is artwork); text on it is white or the tier ink.
+   --------------------------------------------------------------------------------------------- */
+
+.gx-art {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0b0e12;
+  --gx-art-a: var(--gx-card-a, #3a424d);
+  --gx-art-b: var(--gx-card-b, #1b2128);
+}
+
+.gx-art-field {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(120% 85% at 62% 18%, color-mix(in srgb, var(--gx-art-a) 62%, #0b0e12) 0%, transparent 62%),
+    linear-gradient(165deg, color-mix(in srgb, var(--gx-art-b) 78%, #0b0e12) 0%, color-mix(in srgb, var(--gx-art-b) 30%, #07090c) 100%);
+}
+
+/* halftone: fine dots, strongest behind the head, fading out toward the edges */
+.gx-art-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1.5px 1.5px, rgba(255, 255, 255, 0.22) 1.2px, transparent 1.8px);
+  background-size: 7px 7px;
+  -webkit-mask-image: radial-gradient(75% 65% at 68% 28%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 80%);
+  mask-image: radial-gradient(75% 65% at 68% 28%, #000 0%, rgba(0, 0, 0, 0.35) 55%, transparent 80%);
+  opacity: 0.55;
+}
+
+/* a soft diagonal sheen, like a printed foil */
+.gx-art-field::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.06) 45%, transparent 60%);
+}
+
+.gx-art-logo {
+  position: absolute;
+  top: 14%;
+  right: -10%;
+  width: 70%;
+  height: auto;
+  max-width: none;
+  opacity: 0.34;
+  filter: saturate(0.8) brightness(1.1);
+  transform: rotate(-8deg);
+}
+
+.gx-art-photo {
+  position: absolute;
+  inset: 12% 0 0 0;
+  z-index: 1;
+}
+
+.gx-cutout {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+}
+
+.gx-cutout--fallback {
+  inset: 0;
+  left: 0;
+  width: 100%;
+  transform: none;
+  display: grid;
+  place-items: center;
+  filter: none;
+}
+
+.gx-cutout--fallback > span {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(40px, 34cqw, 96px);
+  line-height: 1;
+  color: inherit;
+  opacity: 0.85;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.gx-art-badge {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.gx-art-ovr {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 46px;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.gx-art-tier {
+  max-width: 7ch;
+  padding-left: 8px;
+  border-left: 2px solid color-mix(in srgb, #fff 55%, transparent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--gx-card-ink, #fff);
+}
+
+/* the art card */
+.gx-card--full {
+  width: var(--gx-card-w, 228px);
+  padding: 2px;
+  border-radius: 14px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}
+
+.gx-card--full.gx-card--open:hover {
+  box-shadow: 0 0 0 1px var(--gx-card-a), 0 14px 32px color-mix(in srgb, var(--gx-card-a) 28%, transparent);
+}
+
+.gx-card-art {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0b0e12;
+  container-type: inline-size;
+}
+
+.gx-art-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+}
+
+.gx-art-frame > .gx-art {
+  position: absolute;
+  inset: 0 0 64px 0;
+  --gx-art-a: var(--gx-card-a);
+  --gx-art-b: var(--gx-card-b);
+}
+
+.gx-art-plate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  min-height: 64px;
+  padding: 18px 12px 10px;
+  background: linear-gradient(to top, #090b0e 0%, #090b0e 72%, rgba(9, 11, 14, 0.82) 86%, transparent 100%);
+}
+
+.gx-art-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(20px, 11.5cqw, 30px);
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: #fff;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.gx-art-meta {
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #aab3bf;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gx-art-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px 10px;
+  background: var(--c-surface);
+  border-top: 1px solid var(--c-line);
+}
+
+.gx-card--full .gx-card-demo {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+}
+
+.gx-card--full .gx-card-stats {
+  justify-content: space-between;
+}
+
+/* grids of art cards: cards fill their column */
+.gx-deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gx-deck > li {
+  display: grid;
+  min-width: 0;
+}
+
+.gx-deck .gx-card--full {
+  --gx-card-w: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gx-card--full.gx-card--open:hover { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Broadcast scoreboard (redesign v3, jumbotron variant). Marks and the big score sit on a dark
+   halftone band; wide boards (container ≥ 680px) lay the one category table out as a grid:
+   categories across, a line per team, a ✓ and a bar under each winner. Narrow boards keep rows.
+   --------------------------------------------------------------------------------------------- */
+
+.gx-mark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--gx-mark-size, 64px);
+  height: calc(var(--gx-mark-size, 64px) * 1.125);
+}
+
+.gx-mark-shield {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: color-mix(in srgb, var(--gx-mark) 22%, #0b0e12);
+  stroke: var(--gx-mark);
+  stroke-width: 3;
+}
+
+.gx-mark-text {
+  position: relative;
+  margin-top: -6%;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: calc(var(--gx-mark-size, 64px) * 0.4);
+  line-height: 1;
+  color: var(--gx-mark);
+  letter-spacing: 0.01em;
+}
+
+.gx-board--jumbotron {
+  container: board / inline-size;
+  padding: 0;
+  border-color: var(--c-line);
+  border-radius: 14px;
+  background: var(--c-surface);
+  overflow: hidden;
+  --gx-mark-size: 76px;
+}
+
+.gx-board--jumbotron .gx-board-head {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 16px;
+  padding: 22px 24px 18px;
+  background:
+    radial-gradient(40% 120% at 8% 50%, color-mix(in srgb, var(--c-pos) 16%, transparent), transparent 70%),
+    radial-gradient(40% 120% at 92% 50%, rgba(155, 123, 255, 0.16), transparent 70%),
+    linear-gradient(180deg, #10141a, #0d1116);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.gx-board--jumbotron .gx-board-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1.5px 1.5px, rgba(255, 255, 255, 0.16) 1.1px, transparent 1.7px);
+  background-size: 8px 8px;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 28%, transparent 72%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0%, transparent 28%, transparent 72%, #000 100%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.gx-board--jumbotron .gx-board-side {
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+
+.gx-board--jumbotron .gx-board-side--right {
+  flex-direction: row-reverse;
+}
+
+.gx-board--jumbotron .gx-board-side--left .gx-board-score { margin-left: auto; }
+.gx-board--jumbotron .gx-board-side--right .gx-board-score { margin-right: auto; }
+
+.gx-board--jumbotron .gx-board-name {
+  color: #f5f6f8;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 0.95;
+  letter-spacing: 0.005em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.gx-board--jumbotron .gx-board-side--right .gx-board-name { text-align: right; }
+
+.gx-board--jumbotron .gx-board-score,
+.gx-board--jumbotron .gx-board-score.gx-glow {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 84px;
+  line-height: 0.85;
+  color: #f5f6f8;
+  text-shadow: none;
+}
+
+.gx-board--jumbotron .gx-board-score.gx-lead { color: var(--c-pos); }
+.gx-board--jumbotron .gx-board-score.gx-trail { color: var(--c-neg); }
+
+.gx-board--jumbotron .gx-board-center {
+  position: relative;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.gx-board--jumbotron .gx-board-center::before {
+  content: "–";
+  order: 1;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 64px;
+  line-height: 0.6;
+  color: var(--c-ink-2);
+}
+
+.gx-board--jumbotron .gx-board-week,
+.gx-board--jumbotron .gx-board-week.gx-glow {
+  order: 0;
+  color: var(--c-accent);
+  text-shadow: none;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+}
+
+.gx-board--jumbotron .gx-board-sub {
+  order: 2;
+  color: var(--c-ink-2);
+  font-size: 14px;
+}
+
+.gx-board--jumbotron .gx-board-rows {
+  margin: 0;
+  font-size: 15px;
+}
+
+.gx-board-team {
+  font-weight: 600;
+}
+
+.gx-board--jumbotron .gx-board-row > td,
+.gx-board--jumbotron .gx-board-row > th {
+  padding: 8px 6px;
+}
+
+.gx-board--jumbotron .gx-board-val {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--c-ink-2);
+}
+
+.gx-board--jumbotron .gx-board-cat {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--c-ink-2);
+}
+
+.gx-board-check {
+  margin-left: 4px;
+  font-family: var(--font-sans);
+  font-size: 0.72em;
+  font-weight: 700;
+  vertical-align: 0.12em;
+}
+
+.gx-board-footrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+  padding: 10px 16px 14px;
+}
+
+.gx-board--jumbotron .gx-board-foot {
+  margin: 0;
+  color: var(--c-ink);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.gx-board-cue {
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--c-accent) 55%, transparent);
+  border-radius: 6px;
+  color: var(--c-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* wide: categories across, one line per team */
+@container board (min-width: 680px) {
+  .gx-board--jumbotron .gx-board-rows {
+    display: grid;
+    grid-template-columns: minmax(110px, 170px) repeat(var(--gx-cats, 8), minmax(0, 1fr));
+    padding: 6px 20px 4px;
+  }
+  .gx-board--jumbotron .gx-board-rows > thead,
+  .gx-board--jumbotron .gx-board-rows > tbody,
+  .gx-board--jumbotron .gx-board-rows tr {
+    display: contents;
+  }
+  /* every cell is placed explicitly: column 1 holds the team names, --gx-col the category */
+  .gx-board--jumbotron .gx-board-corner { grid-area: 1 / 1; }
+  .gx-board--jumbotron .gx-board-team--left { grid-area: 2 / 1; }
+  .gx-board--jumbotron .gx-board-team--right { grid-area: 3 / 1; }
+  .gx-board--jumbotron .gx-board-cat { grid-area: 1 / var(--gx-col); }
+  .gx-board--jumbotron .gx-board-row > td:first-child { grid-area: 2 / var(--gx-col); }
+  .gx-board--jumbotron .gx-board-row > td:last-child { grid-area: 3 / var(--gx-col); }
+
+  .gx-board--jumbotron .gx-board-rows th,
+  .gx-board--jumbotron .gx-board-rows td {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    border-top: 0;
+    padding: 10px 4px;
+  }
+  .gx-board--jumbotron .gx-board-corner,
+  .gx-board--jumbotron .gx-board-cat {
+    border-bottom: 1px solid var(--c-line);
+  }
+  .gx-board--jumbotron .gx-board-team {
+    align-items: flex-start;
+    justify-content: center;
+    padding-left: 4px;
+    border-top: 1px solid var(--c-line);
+    color: var(--c-ink);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 22px;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gx-board--jumbotron .gx-board-team--left { border-top: 0; }
+  .gx-board--jumbotron .gx-board-row > td:last-child { border-top: 1px solid var(--c-line); }
+  .gx-board--jumbotron .gx-board-rows td.gx-board-val {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 2px;
+    width: auto;
+    padding-bottom: 12px;
+    font-size: 26px;
+  }
+  /* the winner's bar under its value (colour plus the ✓ and the hidden "leads") */
+  .gx-board--jumbotron .gx-board-val.gx-lead {
+    color: var(--c-ink);
+    background-image: linear-gradient(var(--c-pos), var(--c-pos));
+    background-repeat: no-repeat;
+    background-size: 64% 4px;
+    background-position: 50% calc(100% - 2px);
+  }
+  .gx-board--jumbotron .gx-board-val.gx-lead .gx-board-check { color: var(--c-pos); }
+  .gx-board--jumbotron .gx-board-val.gx-trail { color: var(--c-ink-3); }
+  .gx-board--jumbotron .gx-board-cat {
+    gap: 4px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  .gx-board--jumbotron .gx-board-cat .gx-board-close { margin: 0; }
+  .gx-board--jumbotron .gx-board-row--close > th { box-shadow: inset 0 -2px 0 var(--c-accent); }
+}
+
+/* narrow: stack the head */
+@container board (max-width: 560px) {
+  .gx-board--jumbotron { --gx-mark-size: 48px; }
+  .gx-board--jumbotron .gx-board-head { gap: 8px; padding: 14px 12px; }
+  .gx-board--jumbotron .gx-board-side { flex-direction: column; gap: 6px; }
+  .gx-board--jumbotron .gx-board-side--right { flex-direction: column; }
+  .gx-board--jumbotron .gx-board-side--left .gx-board-score,
+  .gx-board--jumbotron .gx-board-side--right .gx-board-score { margin: 0; }
+  .gx-board--jumbotron .gx-board-name,
+  .gx-board--jumbotron .gx-board-side--right .gx-board-name { font-size: 20px; text-align: center; }
+  .gx-board--jumbotron .gx-board-score { font-size: 60px; }
+  .gx-board--jumbotron .gx-board-center::before { font-size: 40px; }
+}
+
+/* Hero size: the art alone, filling its container (Draft Room recommendation). */
+.gx-card--hero {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.gx-card-hero-in {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gx-card-hero-in > .gx-art {
+  position: absolute;
+  inset: 0;
+}
+
+/* Wide size: landscape versus card (Compare): art on the left, tier / OVR / name on the right. */
+.gx-card--wide {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.gx-card-wide-in {
+  position: relative;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  min-height: 190px;
+  container-type: inline-size;
+}
+.gx-card-wide-in > .gx-wide-art {
+  position: absolute;
+  inset: 0;
+}
+.gx-card-wide-in > .gx-wide-art .gx-art-photo {
+  inset: 8% 48% 0 -4%;
+}
+.gx-wide-text {
+  position: relative;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  padding: 14px 16px 14px 0;
+  text-align: right;
+  min-width: 0;
+}
+.gx-wide-tier {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  /* The art is dark in both themes, so tint white rather than use the theme ink. */
+  color: color-mix(in srgb, var(--gx-card-a) 40%, #fff);
+}
+.gx-wide-ovr {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.85;
+  color: #f5f6f8;
+}
+.gx-wide-ovr-k {
+  font-family: var(--font-sans, inherit);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  color: rgba(245, 246, 248, 0.75);
+}
+.gx-wide-name {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 9cqi, 30px);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.92;
+  text-transform: uppercase;
+  color: #f5f6f8;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.gx-wide-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(245, 246, 248, 0.8);
 }

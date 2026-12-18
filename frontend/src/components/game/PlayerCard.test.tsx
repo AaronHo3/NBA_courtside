@@ -149,11 +149,32 @@ describe('PlayerCard', () => {
     expect(screen.getByRole('button')).toHaveAccessibleDescription(/below expectation/)
   })
 
-  it('uses the given headshot source', () => {
+  it('uses the given headshot source, then the ESPN headshot, then initials', () => {
     const { container } = render(<PlayerCard {...base} espnId={12345} portraitSrc="https://cdn.nba.com/x.png" />)
-    const img = container.querySelector('img')!
-    expect(img).toHaveAttribute('src', 'https://cdn.nba.com/x.png')
-    fireEvent.error(img)
+    const photo = () => container.querySelector<HTMLImageElement>('.gx-cutout')!
+    expect(photo()).toHaveAttribute('src', 'https://cdn.nba.com/x.png')
+    fireEvent.error(photo())
+    expect(photo()).toHaveAttribute('src', 'https://a.espncdn.com/i/headshots/nba/players/full/12345.png')
+    fireEvent.error(photo())
     expect(screen.getByTestId('portrait-fallback')).toHaveTextContent('AM')
+  })
+
+  it('renders the hero size as art only: the same accessible name and description, no text plate', () => {
+    const { container } = render(<PlayerCard {...base} size="hero" />)
+    const card = screen.getByRole('button', { name: /Aday Mara/ })
+    expect(card).toHaveClass('gx-card--hero')
+    expect(card).toHaveAccessibleName(/Fantasy OVR 87, Amethyst/)
+    expect(card).toHaveAccessibleDescription(/OKC · C · yours/)
+    expect(container.querySelector('.gx-art-plate')).toBeNull()
+    expect(container.querySelector('.gx-cutout')).not.toBeNull()
+  })
+
+  it('renders the wide size as art beside the rating and name, with the same accessible name', () => {
+    const { container } = render(<PlayerCard {...base} size="wide" />)
+    const card = screen.getByRole('button', { name: /Aday Mara, Fantasy OVR 87, Amethyst/ })
+    expect(card).toHaveClass('gx-card--wide')
+    expect(container.querySelector('.gx-wide-name')).toHaveTextContent('Aday Mara')
+    expect(container.querySelector('.gx-wide-ovr')).toHaveTextContent('87')
+    expect(container.querySelector('.gx-cutout')).not.toBeNull()
   })
 })

@@ -36,7 +36,7 @@ function MetricSelect({ label, value, onChange, groups, extras }: MetricSelectPr
   return (
     <label className="flex min-w-0 flex-col gap-1 text-xs text-ink-3">
       <span className="whitespace-nowrap">{label}</span>
-      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="control w-full text-sm text-ink sm:w-44">
+      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="control w-full text-sm text-ink sm:w-[136px]">
         {extras}
         {groups.map((g) => (
           <optgroup key={g.kind} label={g.label}>
@@ -77,7 +77,7 @@ export function ChartControls({ groups, normalization, x, y, size, color, median
           groups={groups}
           extras={<><option value={NONE}>None</option><option value={POSITION}>Position (G / F / C)</option><option value={TIER}>{TIER_LABEL}</option></>}
         />
-        <Select label="Normalization" value={normalization} onChange={(e) => onNormalization(e.target.value as Normalization)} className="w-full sm:w-32">
+        <Select label="Normalization" value={normalization} onChange={(e) => onNormalization(e.target.value as Normalization)} className="w-full sm:w-[120px]">
           {NORMALIZATIONS.map((n) => <option key={n} value={n}>{normLabels[n] ?? NORMALIZATION_LABEL[n]}</option>)}
         </Select>
       </div>

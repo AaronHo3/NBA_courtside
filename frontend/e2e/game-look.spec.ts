@@ -18,7 +18,8 @@ test.describe('game look on the NBA research pages', () => {
     const card = page.locator('.gx-card').first()
     await expect(card).toBeVisible()
     await expect(card).toHaveAttribute('aria-label', /NBA OVR \d+/)
-    const bg = await card.evaluate((el) => getComputedStyle(el).backgroundImage)
+    // the tier colours live on the card's art field (redesign v3), not the card root
+    const bg = await card.locator('.gx-art-field').first().evaluate((el) => getComputedStyle(el).backgroundImage)
     expect(bg).toContain('gradient')
   })
 

@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Ticker } from '@/components/game/Ticker'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Badge, EmptyState, ErrorState, Panel, PlayerIdentity, Skeleton } from '@/components/ui'
+import { Badge, EmptyState, ErrorState, Panel, PlayerIdentity, Segmented, Skeleton } from '@/components/ui'
 import { Disclosure } from '@/components/ui/Disclosure'
 import type { BriefResponse, PerformersResponse, PlayerView, SeasonOverview } from '@/fantasy/api/types'
 import { useStatus } from '@/hooks/useApi'
@@ -12,16 +13,16 @@ import { LobbyMatchup } from './overview/LobbyMatchup'
 import { managerName, weakestCategories } from './overview/format'
 import { NextActions, type NextAction } from './overview/NextActions'
 import { RankOutlook } from './overview/RankOutlook'
-import { RosterHand } from './overview/RosterHand'
+import { RosterHand, type RosterView } from './overview/RosterHand'
 import { TrackRecord } from './overview/TrackRecord'
 import { useOverviewData } from './overview/useOverviewData'
 
 /** `still` skips the entrance animation: game pieces never animate on load (game UI spec, anti-goals). */
-function Section({ title, children, aside, still = false }: { title: string; children: React.ReactNode; aside?: React.ReactNode; still?: boolean }) {
+function Section({ title, children, aside, still = false, big = false }: { title: string; children: React.ReactNode; aside?: React.ReactNode; still?: boolean; /** The broadcast section title (My roster); small caps otherwise. */ big?: boolean }) {
   return (
-    <section className={`${still ? '' : 'rise-in '}border-t border-line pt-4`}>
-      <header className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-meta font-semibold uppercase tracking-wide text-ink-3">{title}</h2>
+    <section className={`${still ? '' : 'rise-in '}${big ? '' : 'border-t border-line pt-4'}`}>
+      <header className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 className={big ? 'display-x text-[34px] text-ink sm:text-[40px]' : 'text-meta font-semibold uppercase tracking-wide text-ink-3'}>{title}</h2>
         {aside}
       </header>
       {children}
@@ -59,6 +60,7 @@ export default function Overview() {
   const navigate = useNavigate()
   const status = useStatus()
   const recent = useRecent((s) => s.players)
+  const [rosterView, setRosterView] = useState<RosterView>('cards')
   const sid = ctx.sessionId
   // Until the session's state arrives, isComplete defaults to false: show a skeleton, not "Draft in progress".
   const pending = ctx.isLoading
@@ -94,10 +96,10 @@ export default function Overview() {
   return (
     <>
       <PageHeader
-        title="Overview"
+        title={sid && ov && linked ? 'This week' : 'Overview'}
         lede={lede}
         chips={<>{ctx.isDemo && <Badge tone="warning">Demo data</Badge>}{freshness && <span className="text-xs text-ink-3">NBA data: {freshness.namespace}{freshness.generated_at ? ` · updated ${new Date(freshness.generated_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : ''}</span>}</>}
-        actions={sid && !pending ? <Link to={fantasyHref(ctx.isComplete ? 'season' : 'draft', sid)} className="t-fast rounded-[var(--radius-control)] bg-accent px-3 py-1.5 text-sm font-medium text-accent-ink hover:bg-[var(--c-accent-hover)]">{ctx.isComplete ? 'Open my league' : 'Continue draft'}</Link> : undefined}
+        actions={sid && !pending ? <Link to={fantasyHref(ctx.isComplete ? 'season' : 'draft', sid)} className="t-fast inline-flex h-10 items-center gap-2 rounded-[var(--radius-control)] bg-accent px-4 text-[15px] font-semibold text-accent-ink hover:bg-[var(--c-accent-hover)]">{ctx.isComplete ? 'Open my league' : 'Continue draft'}<span aria-hidden="true">→</span></Link> : undefined}
       />
 
       {!sid && (
@@ -115,11 +117,11 @@ export default function Overview() {
 
       {sid && ov && linked && (
         <div className="flex flex-col gap-5">
-          <div className="grid gap-5 lg:grid-cols-12">
-            <Panel question="This week's matchup" still className="lg:col-span-8" actions={<Link to={fantasyHref('season', sid, { tab: 'matchups' })} className="text-xs text-accent hover:underline">Full matchup →</Link>}>
-              <LobbyMatchup ov={ov} brief={briefData} userId={userId} names={names} />
-            </Panel>
-            <Panel question="Season outlook" still className="lg:col-span-4" actions={<Link to={fantasyHref('season', sid, { tab: 'power' })} className="text-xs text-accent hover:underline">All teams →</Link>}>
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+            <section aria-label="This week's matchup" className="min-w-0">
+              <LobbyMatchup ov={ov} brief={briefData} userId={userId} names={names} aside={<Link to={fantasyHref('season', sid, { tab: 'matchups' })} className="text-sm font-medium text-accent hover:underline">Full matchup →</Link>} />
+            </section>
+            <Panel question="Season outlook" still className="self-start" actions={<Link to={fantasyHref('season', sid, { tab: 'power' })} className="text-xs text-accent hover:underline">All teams →</Link>}>
               {myPower ? (
                 <RankOutlook power={myPower} teams={ov.power.length} categories={ov.league_categories}>
                   <div className="flex flex-col gap-2 border-t border-line pt-3">
@@ -136,11 +138,26 @@ export default function Overview() {
             </Panel>
           </div>
 
-          {tickerItems.length > 0 && <Ticker items={tickerItems} label="Alerts and injuries" />}
+          {tickerItems.length > 0 && (
+            <div className="flex min-w-0 items-stretch overflow-hidden rounded-[var(--radius-panel)] border border-line bg-surface">
+              <span aria-hidden="true" className="display-x flex shrink-0 items-center border-r border-line px-4 text-[20px] text-ink">Watch</span>
+              <div className="min-w-0 flex-1"><Ticker items={tickerItems} label="Alerts and injuries" /></div>
+            </div>
+          )}
 
           {hand.length > 0 && (
-            <Section title="Your roster" still aside={performersHref ? <Link to={performersHref} className="text-xs text-accent hover:underline">Performers →</Link> : undefined}>
-              <RosterHand rows={hand} playingToday={briefData?.playing_today ?? []} slots={briefData?.slots ?? 0} onOpen={openPlayer} />
+            <Section
+              title="My roster"
+              big
+              still
+              aside={
+                <div className="flex items-center gap-4">
+                  {performersHref && <Link to={performersHref} className="text-xs text-accent hover:underline">Performers →</Link>}
+                  <Segmented ariaLabel="Roster view" value={rosterView} onChange={setRosterView} options={[{ value: 'cards', label: 'Cards' }, { value: 'list', label: 'List' }]} />
+                </div>
+              }
+            >
+              <RosterHand rows={hand} playingToday={briefData?.playing_today ?? []} slots={briefData?.slots ?? 0} onOpen={openPlayer} view={rosterView} />
             </Section>
           )}
 

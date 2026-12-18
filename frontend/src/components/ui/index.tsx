@@ -68,7 +68,7 @@ export function Segmented<T extends string>({ value, onChange, options, ariaLabe
           aria-checked={value === o.value}
           title={o.title}
           onClick={() => onChange(o.value)}
-          className={clsx('t-fast min-h-7 px-2.5 py-1 text-xs font-medium border-r border-line-strong last:border-r-0', value === o.value ? 'bg-accent text-accent-ink' : 'bg-surface text-ink-2 hover:bg-raised hover:text-ink')}
+          className={clsx('t-fast min-h-8 px-3.5 py-1 text-[13px] font-semibold border-r border-line-strong last:border-r-0', value === o.value ? 'bg-accent text-accent-ink' : 'bg-surface text-ink-2 hover:bg-raised hover:text-ink')}
         >
           {o.label}
         </button>
@@ -118,7 +118,7 @@ export function Panel({ question, method, actions, children, className, info, to
     <section className={clsx(!still && 'rise-in', tone === 'surface' ? 'rounded-[var(--radius-panel)] border border-line bg-surface' : 'border-t border-line', className)}>
       <header className={clsx('flex flex-wrap items-start justify-between gap-2', tone === 'surface' ? clsx('border-b border-line', compact ? 'px-3 py-2' : 'px-4 py-3') : compact ? 'py-2' : 'py-3')}>
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold leading-5 text-ink">{question}</h2>
+          <h2 className="display-x text-[22px] leading-[1.05] text-ink">{question}</h2>
           {method && (
             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-3">
               <span>{method}</span>

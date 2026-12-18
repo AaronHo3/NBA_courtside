@@ -1,10 +1,12 @@
-import { useId, useState, type JSX } from 'react'
+import { useId, useState, type CSSProperties, type JSX } from 'react'
 
 /**
  * Scoreboard for a contest (spec: docs/superpowers/specs/2026-12-04-courtside-game-ui-design.md,
  * "Shared components" item 2). `jumbotron` for one featured contest, `tile` for many small ones.
  * Styles live in ./game.css under `gx-board`; no Tailwind here, so fantasy code can import it.
- * The amber glow (`gx-glow`) is used only here: on the two scores and the centre label.
+ * Broadcast look (redesign v3): team marks, a big italic score, and on wide boards the categories run
+ * across with one line per team and a ✓ on each winner; narrow boards keep one row per category. It is
+ * one table either way (explicit ARIA table roles, so the grid layout keeps its semantics).
  */
 
 export interface BoardSide {
@@ -100,6 +102,38 @@ interface SideViewProps {
   you: boolean
 }
 
+const MARK_HUES = ['#9b7bff', '#5f8ff0', '#e24d8b', '#f2b33d', '#4cc3f0', '#c07a4a']
+
+/** A stable hue for a team name (identity only; "you" is always teal). */
+function markHue(label: string): string {
+  let h = 0
+  for (const ch of label) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return MARK_HUES[h % MARK_HUES.length]
+}
+
+function markInitials(label: string): string {
+  const words = label.replace(/\(you\)/i, '').trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return '?'
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase()
+  // "Manager 05" → "05": a numbered placeholder name is told apart by its number, not "MO" for every team.
+  const last = words[words.length - 1]
+  if (/^\d{1,3}$/.test(last)) return last
+  return (words[0][0] + last[0]).toUpperCase()
+}
+
+/** Team mark: a shield with stable initials (fantasy teams have no logos). Decorative; the name is text beside it. */
+function TeamMark({ label, you }: { label: string; you: boolean }): JSX.Element {
+  const style = { '--gx-mark': you ? 'var(--c-pos)' : markHue(label) } as CSSProperties
+  return (
+    <span className="gx-mark" style={style} aria-hidden="true">
+      <svg viewBox="0 0 64 72" className="gx-mark-shield">
+        <path d="M32 3 59 12v24c0 17-11.5 27.5-27 33C16.5 63.5 5 53 5 36V12Z" />
+      </svg>
+      <span className="gx-mark-text">{markInitials(label)}</span>
+    </span>
+  )
+}
+
 function SideView({ side, data, leader, you }: SideViewProps): JSX.Element {
   const className = ['gx-board-side', `gx-board-side--${side}`, you ? 'gx-board-side--you' : ''].filter(Boolean).join(' ')
   if (!data) {
@@ -111,6 +145,7 @@ function SideView({ side, data, leader, you }: SideViewProps): JSX.Element {
   }
   return (
     <span className={className}>
+      <TeamMark label={data.label} you={you} />
       <span className="gx-board-name">{data.label}</span>
       {data.score !== null && <ScoreDigits value={data.score} className={['gx-board-score', toneClass(side, leader)].filter(Boolean).join(' ')} />}
     </span>
@@ -127,24 +162,33 @@ function cellClass(side: Side, leader: BoardRow['leader']): string {
   return ['gx-board-val', 'gx-digits', toneClass(side, leader)].filter(Boolean).join(' ')
 }
 
+const Check = () => <span className="gx-board-check" aria-hidden="true">✓</span>
+
 function Rows({ rows, leftLabel, rightLabel }: RowsProps): JSX.Element {
+  // Explicit roles: on wide boards the table is laid out as a grid (categories across), which would
+  // otherwise drop its table semantics in some browsers. DOM order stays one row per category.
   return (
-    <table className="gx-board-rows">
-      <thead>
-        <tr>
-          <th scope="col" className="gx-sr">{leftLabel}</th>
-          <th scope="col" className="gx-sr">Category</th>
-          <th scope="col" className="gx-sr">{rightLabel}</th>
+    <table className="gx-board-rows" role="table" style={{ '--gx-cats': rows.length } as CSSProperties}>
+      <thead role="rowgroup">
+        <tr role="row" className="gx-board-headrow">
+          <th scope="col" role="columnheader" className="gx-board-team gx-board-team--left">{leftLabel}</th>
+          <th scope="col" role="columnheader" className="gx-board-corner"><span className="gx-sr">Category</span></th>
+          <th scope="col" role="columnheader" className="gx-board-team gx-board-team--right">{rightLabel}</th>
         </tr>
       </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.key} className="gx-board-row">
-            <td className={cellClass('left', row.leader)}>
+      <tbody role="rowgroup">
+        {rows.map((row, i) => (
+          <tr
+            key={row.key}
+            role="row"
+            className={`gx-board-row${row.close ? ' gx-board-row--close' : ''}`}
+            style={{ '--gx-col': i + 2 } as CSSProperties}
+          >
+            <td role="cell" className={cellClass('left', row.leader)}>
               {row.left}
-              {row.leader === 'left' && <span className="gx-sr"> leads</span>}
+              {row.leader === 'left' && <><Check /><span className="gx-sr"> leads</span></>}
             </td>
-            <th scope="row" className="gx-board-cat">
+            <th scope="row" role="rowheader" className="gx-board-cat">
               {row.label}
               {row.leader === 'tie' && <span className="gx-sr"> tied</span>}
               {row.close && (
@@ -154,15 +198,22 @@ function Rows({ rows, leftLabel, rightLabel }: RowsProps): JSX.Element {
                 </>
               )}
             </th>
-            <td className={cellClass('right', row.leader)}>
+            <td role="cell" className={cellClass('right', row.leader)}>
               {row.right}
-              {row.leader === 'right' && <span className="gx-sr"> leads</span>}
+              {row.leader === 'right' && <><Check /><span className="gx-sr"> leads</span></>}
             </td>
           </tr>
         ))}
       </tbody>
     </table>
   )
+}
+
+/** "Blocks +1" for a close counting category; the name alone when the margin is not a plain count. */
+function closeCue(row: BoardRow): string {
+  const a = Number(row.left), b = Number(row.right)
+  if (Number.isFinite(a) && Number.isFinite(b) && Number.isInteger(a) && Number.isInteger(b) && a !== b) return `${row.label} ${a > b ? '+' : '−'}${Math.abs(a - b)}`
+  return row.label
 }
 
 export function Scoreboard(props: ScoreboardProps): JSX.Element {
@@ -197,7 +248,14 @@ export function Scoreboard(props: ScoreboardProps): JSX.Element {
     <>
       {head}
       {rows.length > 0 && <Rows rows={rows} leftLabel={left.label} rightLabel={right?.label ?? 'bye'} />}
-      {footer && <p className="gx-board-foot">{footer}</p>}
+      {(footer || rows.some((row) => row.close)) && (
+        <div className="gx-board-footrow">
+          {rows.filter((row) => row.close).map((row) => (
+            <span key={row.key} className="gx-board-cue" aria-hidden="true">{closeCue(row)} · close</span>
+          ))}
+          {footer && <p className="gx-board-foot">{footer}</p>}
+        </div>
+      )}
       {detail && (
         <span id={detailId} className="gx-sr">
           {detail}

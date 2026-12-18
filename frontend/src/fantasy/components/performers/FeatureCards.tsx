@@ -88,7 +88,9 @@ export function FeatureCard({ title, row, metric, perGame, categories, selected,
         <NbaProfileLink nbaId={row.player.nba_id} back={back} />
       </div>
       <button type="button" className="feature-body" onClick={() => onSelect(row.player.player_id)} aria-pressed={selected} aria-label={`${row.player.name}: ${headline} ${unit}`}>
-        <Portrait name={row.player.name} espnId={row.player.espn_id} team={row.player.team} size={64} />
+        <span className="feature-photo">
+          <Portrait name={row.player.name} espnId={row.player.espn_id} team={row.player.team} variant="cutout" />
+        </span>
         <span className="feature-who">
           <b>{row.player.name}</b>
           <span className="muted">
