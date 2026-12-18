@@ -9,6 +9,7 @@ import { IneligiblePanel } from './rankings/IneligiblePanel'
 import { LensExplainer } from './rankings/LensExplainer'
 import { csvRows, TOP_N_OPTIONS, type TopN } from './rankings/model'
 import { RankingControls } from './rankings/RankingControls'
+import { RankingPodium } from './rankings/RankingPodium'
 import { RankingTable } from './rankings/RankingTable'
 import { useRankingState } from './rankings/useRankingState'
 
@@ -23,7 +24,8 @@ export default function Rankings() {
   return (
     <>
       <PageHeader
-        title="Who is best, by which lens?"
+        title="Rankings"
+        kicker="Who is best, by which lens?"
         lede="No single best player: each lens is a user-defined index of components, weights and population, and every score is shown as the sum of its parts."
       />
 
@@ -60,6 +62,7 @@ export default function Rankings() {
             <Loading label="Scoring the population" />
           ) : (
             <div className="flex min-w-0 flex-col gap-4">
+              <RankingPodium rows={eligible} meta={meta} season={s.season} lens={title} />
               <Panel
                 question={`Top ${Math.min(s.top, eligible.length)} by ${title}: what makes up each score?`}
                 method={`Each bar is the composite score split into component contributions (share × ${meta.normalization === 'zscore' ? 'z-score' : 'percentile'}). Hover a segment for raw value, normalised value, weight and population.`}

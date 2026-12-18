@@ -36,6 +36,7 @@ export default function Scouting() {
     <>
       <PageHeader
         title="Scouting workspace"
+        kicker="Who fits the role?"
         lede="Rank candidates by match to a role's criteria, keep a shortlist and draft a validated report. Scores match criteria within one season; they are not forecasts."
         actions={status.data?.data.is_demo ? <Badge tone="warning">Demo data</Badge> : undefined}
       />

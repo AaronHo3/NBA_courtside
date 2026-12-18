@@ -18,7 +18,8 @@ export default function Teams() {
   return (
     <>
       <PageHeader
-        title="How is each team built, and does it work?"
+        title="Teams"
+        kicker="How is each team built, and does it work?"
         lede="Ratings and four factors for one season, roster shape against results, and team comparisons: descriptive associations across 30 teams, never causes."
         context={<Badge tone="accent">{season || 'Season'}</Badge>}
       />
