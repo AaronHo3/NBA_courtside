@@ -225,6 +225,8 @@ export function TrendsBoard({ series, dates, positions, ratingLabel, note, onOpe
         <TrendChart label={ratingLabel} dates={dates} series={chartSeries} context={context} describe={describe} slotOf={(s) => slotMap[s.id]} />
       </figure>
 
+      {/* keyboard-scrollable on narrow screens; the caption names the table */}
+      <div className="gx-trend-table-scroll" tabIndex={0} role="region" aria-label={`${ratingLabel} table`}>
       <table className="gx-trend-table">
         <caption className="gx-sr">
           {ratingLabel} for every player, {TREND_WINDOWS.find((w) => w.id === win)?.label.toLowerCase()} change
@@ -275,6 +277,7 @@ export function TrendsBoard({ series, dates, positions, ratingLabel, note, onOpe
           ))}
         </tbody>
       </table>
+      </div>
       {sorted.length > TABLE_PAGE && !showAll ? (
         <button type="button" className="gx-trend-more" onClick={() => setShowAll(true)}>
           Show all {sorted.length}

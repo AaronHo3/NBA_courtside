@@ -1190,6 +1190,8 @@ button.gx-ticker-link:focus-visible {
 
 .gx-trends {
   display: grid;
+  /* one track that may shrink below its content, so wide children scroll instead of widening the page */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -1409,6 +1411,11 @@ button.gx-trend-name:hover {
   fill: var(--c-ink-2);
   font-size: 11px;
   dominant-baseline: auto;
+}
+
+.gx-trend-table-scroll {
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .gx-trend-table {

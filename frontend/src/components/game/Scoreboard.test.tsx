@@ -164,4 +164,15 @@ describe('Scoreboard', () => {
     const { container } = render(<Scoreboard {...base} />)
     expect(container.firstElementChild).toHaveClass('gx-board', 'gx-board--jumbotron')
   })
+
+  it('nine categories: every category gets its own column, in order, none collapsed', () => {
+    const cats = ['PTS', 'REB', 'AST', 'STL', 'BLK', '3PM', 'FG%', 'FT%', 'TO']
+    const rows = cats.map((c, i) => ({ key: c, label: c, left: String(10 + i), right: String(20 - i), leader: c === 'TO' ? ('left' as const) : ('right' as const) }))
+    const { container } = render(<Scoreboard {...base} rows={rows} />)
+    const placed = [...container.querySelectorAll<HTMLElement>('.gx-board-rows tbody tr')].map((tr) => tr.style.getPropertyValue('--gx-col'))
+    expect(placed).toEqual(cats.map((_, i) => String(i + 2)))
+    // turnovers: the caller decides lower is better, the board shows that side leading
+    expect(within(rowNamed('TO')).getAllByRole('cell')[0]).toHaveClass('gx-lead')
+  })
 })
+

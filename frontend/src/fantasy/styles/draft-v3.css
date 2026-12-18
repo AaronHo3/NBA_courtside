@@ -341,9 +341,21 @@
   font-weight: 800;
 }
 
-@container (max-width: 640px) {
+/* Mid widths (the 1280px layout): stay side by side but shorter, so the draft action stays on the first screen. */
+@container (max-width: 760px) {
+  .rec-hero, .rec-hero-art { min-height: 340px; }
+  .rec-hero-ovr { font-size: clamp(56px, 11cqi, 84px); }
+  .rec-hero-name { font-size: clamp(32px, 6cqi, 44px); }
+  .rec-hero-info { gap: 6px; padding: var(--s-3); }
+  .rec-hero-stats { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); }
+  .rec-hero-stats > div { padding: 0 4px; }
+  .rec-hero-stats dd { font-size: 20px; }
+}
+@container (max-width: 500px) {
   .rec-hero { grid-template-columns: minmax(0, 1fr); }
-  .rec-hero-art { min-height: 300px; }
+  .rec-hero-art { min-height: 260px; }
+}
+@container (max-width: 640px) {
   .rec-reasons-wrap--why { grid-template-columns: minmax(0, 1fr); }
   .rec-reasons-wrap--why > :not(.rec-why-title) { grid-column: 1; }
 }

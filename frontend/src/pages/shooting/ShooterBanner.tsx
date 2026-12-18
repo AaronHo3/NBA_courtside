@@ -14,7 +14,7 @@ interface Split { label: string; value: string }
 const isThree = (zone: string) => /\b3\b/.test(zone) || zone === 'Backcourt'
 
 /** FG%, 3P% and FGA summed from the zone rows, so they follow the same filters as the court. */
-export function shootingSplits(zones: ZoneSummary[]): Split[] {
+function shootingSplits(zones: ZoneSummary[]): Split[] {
   const sum = (rows: ZoneSummary[]) => rows.reduce((a, z) => ({ fga: a.fga + z.fga, fgm: a.fgm + z.fgm }), { fga: 0, fgm: 0 })
   const pct = ({ fga, fgm }: { fga: number; fgm: number }) => (fga > 0 ? `${((fgm / fga) * 100).toFixed(1)}%` : '—')
   const all = sum(zones)
@@ -46,8 +46,8 @@ export function ShooterBanner({ subject, label, zones }: ShooterBannerProps) {
   const meta = isPlayer ? [team, bio?.position].filter(Boolean).join(' · ') : `Team · ${subject.season}`
 
   return (
-    <section aria-label="Shooter" className={`gx-card--tier-${tierSlug(tier)} grid items-end gap-x-6 gap-y-4 border-y border-line py-3 md:grid-cols-[auto_minmax(0,1fr)_auto]`}>
-      <div className="flex items-end gap-4">
+    <section aria-label="Shooter" className={`gx-card--tier-${tierSlug(tier)} grid items-end gap-x-6 gap-y-4 border-y border-line py-3 xl:grid-cols-[minmax(0,1fr)_auto]`}>
+      <div className="flex min-w-0 items-end gap-4">
         {isPlayer && (
           <div className="relative -mb-3 h-[112px] w-[150px] shrink-0 overflow-hidden" aria-hidden="true">
             <Portrait name={name} espnId={null} team={team} src={nbaHeadshotUrl(subject.id)} variant="cutout" />
@@ -67,10 +67,9 @@ export function ShooterBanner({ subject, label, zones }: ShooterBannerProps) {
           </p>
         </div>
       </div>
-      <span className="hidden md:block" />
-      <dl className="grid grid-cols-3 divide-x divide-line pb-1">
+      <dl className="grid w-fit grid-cols-3 divide-x divide-line pb-1">
         {shootingSplits(zones).map((s, i) => (
-          <div key={s.label} className="flex flex-col gap-1 px-5 first:pl-0 md:first:pl-5">
+          <div key={s.label} className="flex flex-col gap-1 px-5 first:pl-0 xl:first:pl-5">
             <dt id={`${uid}-${i}`} className="text-[13px] font-semibold uppercase tracking-[0.1em] text-ink-2">{s.label}</dt>
             <dd aria-labelledby={`${uid}-${i}`} className="display-x text-[34px] leading-none text-ink sm:text-[42px]">{s.value}</dd>
           </div>
