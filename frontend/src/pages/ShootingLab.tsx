@@ -16,7 +16,7 @@ import { ShotEvidencePanel } from './shooting/ShotEvidencePanel'
 import { ShotTable } from './shooting/ShotTable'
 import { SubjectPicker } from './shooting/SubjectPicker'
 import { ViewControls } from './shooting/ViewControls'
-import { ShooterCard } from './shooting/ShooterCard'
+import { ShooterBanner } from './shooting/ShooterBanner'
 import { subjectParams, useShootingState } from './shooting/state'
 import { useSubjectLabel, useSubjectShots } from './shooting/useSubjectShots'
 import type { ZoneRow } from './shooting/ZoneTable'
@@ -149,7 +149,8 @@ export default function ShootingLab() {
   return (
     <>
       <PageHeader
-        title="Shooting lab"
+        title="Shot chart"
+        kicker="Where do the shots come from, and do they go in?"
         lede="Shot locations as hexbins, zones, raw markers or density. Size carries frequency, colour carries accuracy on a fixed range, and every FG% has a Wilson interval."
       />
       <div className="flex flex-col gap-5">
@@ -180,6 +181,7 @@ export default function ShootingLab() {
 
         {st.subjectA && A.available && (
           <>
+            <ShooterBanner subject={st.subjectA} label={labelA} zones={zonesA} />
             <Panel
               question={question}
               method={LAYER_METHOD[st.layer]}
@@ -192,16 +194,11 @@ export default function ShootingLab() {
               <div className="mb-4 border-b border-line pb-4"><ViewControls st={st} /></div>
               <CourtLayout
                 court={<>
-                  <div className="flex flex-col gap-4 md:flex-row md:items-start">
-                    <ShooterCard subject={st.subjectA} />
-                    <div className="min-w-0 flex-1">
-                      {!geometry ? <Loading label="Loading court geometry" /> : (
-                        <Refetching loading={loadingA || (st.subjectB ? loadingB : false)} error={errorA} retry={() => { void A.hexbins.refetch(); void A.zones.refetch() }}>
-                          {courts}
-                        </Refetching>
-                      )}
-                    </div>
-                  </div>
+                  {!geometry ? <Loading label="Loading court geometry" /> : (
+                    <Refetching loading={loadingA || (st.subjectB ? loadingB : false)} error={errorA} retry={() => { void A.hexbins.refetch(); void A.zones.refetch() }}>
+                      {courts}
+                    </Refetching>
+                  )}
                   {st.view === 'diff' && st.layer !== 'hex' && <p className="mt-2 text-xs text-ink-3">The difference view always uses hexbins; switch the view to see {st.layer} for A alone or side by side.</p>}
                 </>}
                 aside={<CourtAside

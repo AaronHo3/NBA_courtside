@@ -168,4 +168,13 @@ describe('PlayerCard', () => {
     expect(container.querySelector('.gx-art-plate')).toBeNull()
     expect(container.querySelector('.gx-cutout')).not.toBeNull()
   })
+
+  it('renders the wide size as art beside the rating and name, with the same accessible name', () => {
+    const { container } = render(<PlayerCard {...base} size="wide" />)
+    const card = screen.getByRole('button', { name: /Aday Mara, Fantasy OVR 87, Amethyst/ })
+    expect(card).toHaveClass('gx-card--wide')
+    expect(container.querySelector('.gx-wide-name')).toHaveTextContent('Aday Mara')
+    expect(container.querySelector('.gx-wide-ovr')).toHaveTextContent('87')
+    expect(container.querySelector('.gx-cutout')).not.toBeNull()
+  })
 })

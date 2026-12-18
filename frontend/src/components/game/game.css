@@ -2368,3 +2368,87 @@ button.gx-trend-name:hover {
   position: absolute;
   inset: 0;
 }
+
+/* Wide size: landscape versus card (Compare): art on the left, tier / OVR / name on the right. */
+.gx-card--wide {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.gx-card-wide-in {
+  position: relative;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  min-height: 190px;
+  container-type: inline-size;
+}
+.gx-card-wide-in > .gx-wide-art {
+  position: absolute;
+  inset: 0;
+}
+.gx-card-wide-in > .gx-wide-art .gx-art-photo {
+  inset: 8% 48% 0 -4%;
+}
+.gx-wide-text {
+  position: relative;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  padding: 14px 16px 14px 0;
+  text-align: right;
+  min-width: 0;
+}
+.gx-wide-tier {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  /* The art is dark in both themes, so tint white rather than use the theme ink. */
+  color: color-mix(in srgb, var(--gx-card-a) 40%, #fff);
+}
+.gx-wide-ovr {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.85;
+  color: #f5f6f8;
+}
+.gx-wide-ovr-k {
+  font-family: var(--font-sans, inherit);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  color: rgba(245, 246, 248, 0.75);
+}
+.gx-wide-name {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 9cqi, 30px);
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.92;
+  text-transform: uppercase;
+  color: #f5f6f8;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.gx-wide-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(245, 246, 248, 0.8);
+}

@@ -11,8 +11,8 @@ import { tierFor, tierSlug, type TierName } from './tiers'
  * and `gx-art`; no Tailwind here, so fantasy code can import it.
  */
 
-/** hero: art only, for layouts that set the name and stats beside it (Draft Room); full: collectible card; mini and row: compact. */
-export type CardSize = 'hero' | 'full' | 'mini' | 'row'
+/** wide: landscape versus card (Compare); hero: art only, for layouts that set the name and stats beside it (Draft Room); full: collectible card; mini and row: compact. */
+export type CardSize = 'hero' | 'wide' | 'full' | 'mini' | 'row'
 
 export interface CardStat {
   label: string
@@ -106,7 +106,7 @@ function ArtBadge({ ovr, tier, help }: { ovr: number | null | undefined; tier: T
     </span>
   )
 }
-const PORTRAIT_SIZE: Record<CardSize, number> = { hero: 72, full: 72, mini: 36, row: 36 }
+const PORTRAIT_SIZE: Record<CardSize, number> = { hero: 72, wide: 72, full: 72, mini: 36, row: 36 }
 
 function hasRating(ovr: number | null | undefined): ovr is number {
   return ovr != null && !Number.isNaN(ovr)
@@ -225,7 +225,24 @@ export function PlayerCard(props: PlayerCardProps): JSX.Element {
     </span>
   )
 
-  const body: ReactNode = size === 'hero' ? heroBody : size === 'full' ? artBody : (
+  const wideBody: ReactNode = (
+    <span className="gx-card-in gx-card-wide-in">
+      <CardArt name={name} team={team} espnId={espnId} portraitSrc={portraitSrc} ovr={ovr} badge={false} className="gx-wide-art" />
+      <span className="gx-wide-text">
+        <span className="gx-wide-tier">{tierLabel}</span>
+        <span className="gx-wide-ovr" title={ratingHelp}>
+          <span className="gx-wide-ovr-k">OVR</span>
+          {rated ? ovr : '—'}
+        </span>
+        <span className="gx-wide-name">{name}</span>
+        {meta && <span className="gx-wide-meta">{meta}</span>}
+      </span>
+      {demo && <span className="gx-card-demo">demo</span>}
+      <span id={helpId} className="gx-sr">{description}</span>
+    </span>
+  )
+
+  const body: ReactNode = size === 'hero' ? heroBody : size === 'wide' ? wideBody : size === 'full' ? artBody : (
     <span className="gx-card-in">
       <span className="gx-card-top">
         <span className="gx-card-ovr gx-digits" title={ratingHelp}>

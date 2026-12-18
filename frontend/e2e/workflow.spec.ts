@@ -14,7 +14,7 @@ test.describe('core research workflow', () => {
   test('filter the league explorer and open a player profile', async ({ page }) => {
     const errors = await noConsoleErrors(page)
     await page.goto(`/explorer?season=${SEASON}`)
-    await expect(page.getByRole('heading', { name: 'Who does what, league-wide?' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Player explorer' })).toBeVisible()
     // population filters sit in a collapsed disclosure above the chart toolbar
     await page.getByTestId('explorer-population').locator('summary').click()
     await page.getByRole('combobox', { name: 'Position' }).selectOption('C')
@@ -43,7 +43,7 @@ test.describe('core research workflow', () => {
     await page.getByRole('button', { name: 'Compare · 2/6' }).click()
     await page.getByRole('dialog', { name: 'Comparison group' }).getByRole('link', { name: 'Open comparison' }).click()
     await expect(page).toHaveURL(/\/compare\?ids=\d+,\d+/)
-    await expect(page.getByRole('heading', { name: 'How do these players stack up?' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Compare players' })).toBeVisible()
     await expect(page.getByLabel('Players in this comparison').getByRole('button', { name: /Remove .* from comparison/ })).toHaveCount(2)
     await expect(page.getByText(/Rank 1 of 2|best/i).first()).toBeVisible({ timeout: 15_000 })
   })
