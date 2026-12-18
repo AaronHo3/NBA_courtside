@@ -104,6 +104,26 @@ describe('PerformersScreen', () => {
     expect(screen.getAllByTestId('performer-row')).toHaveLength(3)
   })
 
+  it('names the players left off both expectation charts, and why', async () => {
+    renderScreen()
+    for (const id of ['chart-scatter', 'chart-diverging']) {
+      const note = within(await screen.findByTestId(id)).getByTestId('not-plotted')
+      expect(note).toHaveTextContent('Not plotted: Prior Guy (2 GP)')
+      expect(note).toHaveTextContent(/placeholder projection/)
+      expect(within(note).queryByText(/Star Player|Role Player/)).toBeNull()
+    }
+    // the name opens that player, so his actual numbers are one click away
+    fireEvent.click(within(screen.getByTestId('chart-scatter')).getByRole('button', { name: 'Prior Guy' }))
+    expect(await screen.findByRole('dialog', { name: /Prior Guy/ })).toBeInTheDocument()
+  })
+
+  it('shows no not-plotted note when every player has a baseline', async () => {
+    response = { ...makeResponse([role, star]), contributors: [star, role] }
+    renderScreen()
+    await screen.findByTestId('chart-scatter')
+    expect(screen.queryByTestId('not-plotted')).toBeNull()
+  })
+
   it('captions carry the active unit mode', async () => {
     renderScreen()
     await screen.findByTestId('heatmap')
