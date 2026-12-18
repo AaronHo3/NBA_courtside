@@ -141,7 +141,7 @@ export function PlayerPicker() {
   return (
     <section className="panel" aria-labelledby="picker-h">
       <div className="panel-head">
-        <h3 id="picker-h">Find player</h3>
+        <h3 id="picker-h">Available players</h3>
         <span className="muted small-text">
           <span className="kbd">/</span> search · <span className="kbd">↑↓</span> · <span className="kbd">Enter</span> select, again to record · <span className="kbd">Esc</span>
         </span>

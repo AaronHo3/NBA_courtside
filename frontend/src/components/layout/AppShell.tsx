@@ -28,13 +28,25 @@ function useCmdK(toggle: () => void) {
   }, [toggle])
 }
 
+/** The wordmark's ball: a solid orange basketball with dark seams (shared with the favicon's look). */
+function BallMark() {
+  return (
+    <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" className="shrink-0">
+      <circle cx="16" cy="16" r="15" fill="var(--c-accent)" />
+      <g fill="none" stroke="var(--c-page)" strokeWidth="1.8" strokeLinecap="round">
+        <path d="M1.6 16h28.8M16 1.4v29.2" />
+        <path d="M6.2 5.2c4.2 3.6 6.2 7.2 6.2 10.8s-2 7.2-6.2 10.8" />
+        <path d="M25.8 5.2c-4.2 3.6-6.2 7.2-6.2 10.8s2 7.2 6.2 10.8" />
+      </g>
+    </svg>
+  )
+}
+
 function Brand() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 px-3 py-1 text-ink" aria-label="Courtside home">
-      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent text-accent-ink" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9" /><path d="M5 7c3 1.5 5 4 5 8M19 7c-3 1.5-5 4-5 8M3 12h18M12 3v18" /></svg>
-      </span>
-      <span className="display text-[17px] font-semibold tracking-tight">Courtside</span>
+    <Link to="/" className="flex items-center gap-2.5 px-4 py-1 text-ink" aria-label="Courtside home">
+      <BallMark />
+      <span className="display-x text-[30px] leading-none tracking-[0.01em]">Courtside</span>
     </Link>
   )
 }
@@ -48,7 +60,7 @@ function useLocationHash(): string {
   return useSyncExternalStore(onLocationChange, () => window.location.hash)
 }
 
-const NAV_LINK = 't-fast relative z-10 flex items-center gap-2.5 rounded-[var(--radius-control)] px-2 py-[7px] text-[13px] leading-4'
+const NAV_LINK = 't-fast relative z-10 flex items-center gap-3 rounded-[var(--radius-control)] px-3 py-[8px] text-[15px] leading-5'
 
 /** "My league" sub-items: the season tabs, shown only while the league is the active page. */
 function SeasonSubNav({ item, sessionId, activeTab, onNavigate }: { item: NavItem; sessionId: string | null; activeTab: SeasonTabId; onNavigate?: () => void }) {
@@ -62,7 +74,7 @@ function SeasonSubNav({ item, sessionId, activeTab, onNavigate }: { item: NavIte
               href={`${navHref(item, sessionId)}?tab=${t.id}`}
               aria-current={active ? 'page' : undefined}
               onClick={onNavigate}
-              className={clsx(NAV_LINK, 'py-[5px] pl-[34px] text-xs', active ? 'font-medium text-ink' : 'text-ink-2 hover:bg-raised hover:text-ink')}
+              className={clsx(NAV_LINK, 'py-[6px] pl-[42px] text-[14px]', active ? 'font-semibold text-accent-ink' : 'text-ink-2 hover:bg-raised hover:text-ink')}
             >
               <span className="truncate">{t.label}</span>
             </a>
@@ -87,11 +99,11 @@ function SideNav({ activeId, activeTab, sessionId, isComplete, onNavigate }: { a
   useEffect(() => { window.addEventListener('resize', measure); return () => window.removeEventListener('resize', measure) }, [measure])
   const visible = (i: NavItem) => !i.afterDraft || isComplete
   return (
-    <nav ref={navRef} aria-label="Primary" className="relative flex flex-1 flex-col gap-4 overflow-y-auto px-2 py-2">
-      {pill && <span aria-hidden="true" className="pointer-events-none absolute left-2 right-2 rounded-[var(--radius-control)] bg-accent-soft transition-[top,height] duration-[var(--dur-panel)] ease-[var(--ease)]" style={{ top: pill.top, height: pill.height }} />}
+    <nav ref={navRef} aria-label="Primary" className="relative flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-2">
+      {pill && <span aria-hidden="true" className="pointer-events-none absolute left-3 right-3 rounded-[var(--radius-control)] bg-accent transition-[top,height] duration-[var(--dur-panel)] ease-[var(--ease)]" style={{ top: pill.top, height: pill.height }} />}
       {NAV_GROUPS.map((g) => (
-        <div key={g.id} className="relative flex flex-col gap-px">
-          {g.label && <p className="px-2 pb-1 text-meta font-semibold uppercase tracking-[0.1em] text-ink-3">{g.label}</p>}
+        <div key={g.id} className={clsx('relative flex flex-col gap-0.5', g.label && 'border-t border-line pt-3')}>
+          {g.label && <p className="px-3 pb-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink-3">{g.label}</p>}
           {g.items.filter(visible).map((i) => {
             const Icon = i.icon
             const active = i.id === activeId
@@ -103,10 +115,10 @@ function SideNav({ activeId, activeTab, sessionId, isComplete, onNavigate }: { a
                   href={navHref(i, sessionId)}
                   aria-current={sub ? 'true' : active ? 'page' : undefined}
                   onClick={onNavigate}
-                  className={clsx(NAV_LINK, active ? 'font-medium text-ink' : 'text-ink-2 hover:bg-raised hover:text-ink')}
+                  className={clsx(NAV_LINK, active && !sub ? 'font-semibold text-accent-ink' : active ? 'font-semibold text-ink' : 'text-ink-2 hover:bg-raised hover:text-ink')}
                   title={i.hint}
                 >
-                  <Icon size={15} strokeWidth={1.75} className={clsx('shrink-0', active ? 'text-accent' : 'text-ink-3')} aria-hidden="true" />
+                  <Icon size={18} strokeWidth={1.75} className={clsx('shrink-0', active && !sub ? 'text-accent-ink' : active ? 'text-accent' : 'text-ink-3')} aria-hidden="true" />
                   <span className="truncate">{i.label}</span>
                 </a>
                 {sub && <SeasonSubNav item={i} sessionId={sessionId} activeTab={activeTab} onNavigate={onNavigate} />}
@@ -121,7 +133,7 @@ function SideNav({ activeId, activeTab, sessionId, isComplete, onNavigate }: { a
 
 function Breadcrumb({ crumbs }: { crumbs: ShellCrumb[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-[13px] sm:flex">
+    <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-2 text-[15px] sm:flex">
       {crumbs.map((c, i) => {
         const last = i === crumbs.length - 1
         const body = last
@@ -174,13 +186,13 @@ export function AppShell() {
 
   const sidebar = (onNavigate?: () => void) => (
     <>
-      <div className="flex items-center justify-between py-3 pr-2">
+      <div className="flex items-center justify-between pb-3 pt-4 pr-2">
         <Brand />
         {onNavigate && <button type="button" aria-label="Close navigation" onClick={onNavigate} className="t-fast rounded p-1 text-ink-3 hover:text-ink"><X size={16} /></button>}
       </div>
       <div className="px-3 pb-2">
-        <button type="button" onClick={() => setPaletteOpen(true)} className="t-fast flex w-full items-center gap-2 rounded-[var(--radius-control)] border border-line bg-raised/60 px-2 py-1.5 text-xs text-ink-3 hover:border-line-strong hover:text-ink-2">
-          <Search size={13} aria-hidden="true" /><span className="flex-1 text-left">Search players, pages</span><kbd className="font-mono text-meta text-ink-3">⌘K</kbd>
+        <button type="button" onClick={() => setPaletteOpen(true)} className="t-fast flex h-10 w-full items-center gap-2.5 rounded-[var(--radius-control)] border border-line-strong bg-surface px-3 text-[14px] text-ink-2 hover:border-control-line hover:text-ink">
+          <Search size={16} aria-hidden="true" /><span className="flex-1 text-left">Search</span><kbd className="rounded border border-line-strong px-1.5 font-sans text-[12px] text-ink-3">⌘K</kbd>
         </button>
       </div>
       <SideNav activeId={activeId} activeTab={activeTab} sessionId={fantasy.sessionId} isComplete={fantasy.isComplete} onNavigate={onNavigate} />
@@ -194,7 +206,7 @@ export function AppShell() {
   return (
     <div className="flex min-h-full">
       <a href="#main-content" className="skip-link" onClick={(e) => { e.preventDefault(); document.getElementById('main-content')?.focus() }}>Skip to content</a>
-      <aside className="sticky top-0 hidden h-screen w-[var(--sidebar-w)] shrink-0 flex-col border-r border-line bg-page lg:flex">{sidebar()}</aside>
+      <aside className="sticky top-0 hidden h-screen w-[var(--sidebar-w)] shrink-0 flex-col border-r border-line bg-[var(--c-page)] lg:flex">{sidebar()}</aside>
       {drawerOpen && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="absolute inset-0 bg-black/50" onClick={() => setDrawerOpen(false)} />
@@ -209,7 +221,7 @@ export function AppShell() {
             <Link to="/methodology" className="ml-auto whitespace-nowrap text-accent hover:underline">How to load real data</Link>
           </div>
         )}
-        <header className="z-20 flex min-h-12 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-page/90 px-4 py-2 backdrop-blur sm:sticky sm:top-0">
+        <header className="z-20 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-page/95 px-4 py-2 backdrop-blur sm:sticky sm:top-0 lg:px-6">
           <button type="button" aria-label="Open navigation" onClick={() => setDrawerOpen(true)} className="t-fast -ml-2 inline-flex h-10 w-10 items-center justify-center rounded text-ink-2 hover:bg-raised lg:hidden"><Menu size={18} /></button>
           <Breadcrumb crumbs={crumbs} />
           <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">

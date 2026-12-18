@@ -6,7 +6,15 @@ export const FANTASY_RATING_LABEL = 'Fantasy OVR'
 export const FANTASY_RATING_HELP =
   "Per-game value in this league's categories (summed category z-scores). Players in the rosterable pool are ranked by percentile to 60–99; everyone else maps to 40–59. 60+ means rosterable here."
 
-type CardIdentity = Pick<PlayerCardProps, 'name' | 'team' | 'espnId' | 'positions' | 'ovr' | 'ratingLabel' | 'ratingHelp' | 'preseasonOvr'>
+type CardIdentity = Pick<PlayerCardProps, 'name' | 'team' | 'espnId' | 'portraitSrc' | 'positions' | 'ovr' | 'ratingLabel' | 'ratingHelp' | 'preseasonOvr'>
+
+const NBA_HEADSHOT = 'https://cdn.nba.com/headshots/nba/latest/1040x760/'
+
+/** The large NBA headshot for a player with an NBA id (the field, or an `nba:<id>` copilot id); the card falls back to ESPN, then initials. */
+function nbaPortrait(player: PlayerView): string | undefined {
+  const id = player.nba_id ?? (/^nba:(\d+)$/.exec(player.player_id)?.[1] ?? null)
+  return id != null ? `${NBA_HEADSHOT}${id}.png` : undefined
+}
 
 /** The card props every fantasy surface shares: who the player is and the one Fantasy OVR rating convention. */
 export function fantasyCardProps(player: PlayerView): CardIdentity {
@@ -14,6 +22,7 @@ export function fantasyCardProps(player: PlayerView): CardIdentity {
     name: player.name,
     team: player.team,
     espnId: player.espn_id,
+    portraitSrc: nbaPortrait(player),
     positions: player.eligible_positions,
     ovr: player.ovr,
     ratingLabel: FANTASY_RATING_LABEL,

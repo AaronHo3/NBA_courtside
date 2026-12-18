@@ -12,8 +12,8 @@ export function PageHeader({ title, lede, context, actions, tabs, chips, classNa
     <div className={clsx('mb-5', className)}>
       <div className="flex flex-wrap items-stretch justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 max-w-3xl">
-          <h1 className="display text-[30px] font-semibold leading-none tracking-tight text-ink sm:text-[34px]">{title}</h1>
-          {lede && <p className="mt-2 max-w-[72ch] text-[13px] leading-5 text-ink-2">{lede}</p>}
+          <h1 className="display-x text-[38px] text-ink sm:text-[48px]">{title}</h1>
+          {lede && <p className="mt-2 max-w-[72ch] text-[14px] leading-[21px] text-ink-2">{lede}</p>}
           {chips && <div className="mt-2 flex flex-wrap items-center gap-1.5">{chips}</div>}
         </div>
         {side && (

@@ -20,6 +20,13 @@ describe('fantasyCardProps', () => {
     })
     expect(FANTASY_RATING_LABEL).toBe('Fantasy OVR')
   })
+
+  it('uses the NBA headshot when the player has an NBA id, from the field or the copilot id', () => {
+    const big = 'https://cdn.nba.com/headshots/nba/latest/1040x760/'
+    expect(fantasyCardProps({ ...star, nba_id: 1628983 }).portraitSrc).toBe(`${big}1628983.png`)
+    expect(fantasyCardProps({ ...star, player_id: 'nba:201939' }).portraitSrc).toBe(`${big}201939.png`)
+    expect(fantasyCardProps(star).portraitSrc).toBeUndefined()
+  })
 })
 
 describe('PlayerCardGrid', () => {

@@ -1,0 +1,25 @@
+/* Redesign v3, fantasy-wide: the broadcast type scale on page titles and panel headings
+   (matches the shell's .display-x), set after the feature sheets so it wins on equal specificity. */
+h1 {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+.panel-head h2,
+.panel-head h3,
+.section-title h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+@media (max-width: 760px) {
+  h1 { font-size: 38px; }
+}
